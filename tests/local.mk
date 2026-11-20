@@ -774,6 +774,7 @@ all_tests =					\
   tests/ls/infloop.sh				\
   tests/ls/line-separator.sh			\
   tests/ls/inode.sh				\
+  tests/ls/invalid-name-width.sh		\
   tests/ls/m-option.sh				\
   tests/ls/w-option.sh				\
   tests/ls/multihardlink.sh			\
