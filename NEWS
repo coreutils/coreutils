@@ -211,6 +211,13 @@ GNU coreutils NEWS                                    -*- outline -*-
   lookup on a file without an ACL.
   [bug introduced in coreutils-9.6]
 
+  'ls -C', 'ls -x', and 'ls --sort=width' no longer miscalculate the width
+  of file names containing invalid or unprintable multi-byte characters
+  when output without quoting.  Previously the width wrapped to SIZE_MAX,
+  causing column output to exceed the line width and such names to be
+  sorted as the narrowest.
+  [bug introduced in coreutils-9.5]
+
   'mkfifo' and 'mknod' no longer have a race when setting the mode specified by
   --mode.  Previously, they used lchmod, which follows symbolic links in the
   leading path components, to ensure the mode was properly set in the presence

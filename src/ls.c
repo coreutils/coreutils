@@ -4688,8 +4688,9 @@ quote_name_buf (char **inbuf, size_t bufsize, char *name,
     {
       if (MB_CUR_MAX > 1)
         {
-          displayed_width = mbsnwidth (buf, len, MBSWIDTH_FLAGS);
-          displayed_width = MAX (0, displayed_width);
+          /* NAME is output as is, so count rather than reject invalid
+             and unprintable characters.  A -1 return would wrap here.  */
+          displayed_width = mbsnwidth (buf, len, 0);
         }
       else
         {
