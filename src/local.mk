@@ -778,9 +778,9 @@ src/speedlist.h: src/termios.c lib/config.h src/speedgen
 
 # Generates a list of macro invocations like:
 #   SINGLE_BINARY_PROGRAM(program_name_str, main_name)
-# once for each program list on $(single_binary_progs). Note that
-# for [ the macro invocation is:
+# once for each program in $(single_binary_progs), using its installed name:
 #   SINGLE_BINARY_PROGRAM("[", lbracket)
+#   SINGLE_BINARY_PROGRAM("install", ginstall)
 DISTCLEANFILES += src/coreutils.h
 src/coreutils.h: Makefile
 	$(AM_V_GEN)rm -f $@
@@ -788,11 +788,11 @@ src/coreutils.h: Makefile
 	$(AM_V_at)for prog in x $(single_binary_progs); do	\
 	  test $$prog = x && continue;				\
 	  prog=`basename $$prog`;				\
-	  main=`if test $$prog = '['; then			\
-		  echo lbracket;				\
-		else						\
-		  echo $$prog;					\
-		fi`;						\
+	  main=$$prog;						\
+	  case $$prog in					\
+	    '[') main=lbracket ;;				\
+	    ginstall) prog=install ;;				\
+	  esac;							\
 	  echo "SINGLE_BINARY_PROGRAM(\"$$prog\", $$main)";	\
 	done | sort > $@t
 	$(AM_V_at)chmod a-w $@t

@@ -27,6 +27,12 @@ echo 'y' > exp &&
 coreutils --coreutils-prog=yes | head -n10 | uniq > out || framework_failure_
 compare exp out || fail=1
 
+# The installed name 'install' selects the ginstall built-in.
+if coreutils --coreutils-prog=ginstall --version > exp 2>/dev/null; then
+  coreutils --coreutils-prog=install --version > out || fail=1
+  compare exp out || fail=1
+fi
+
 # Ensure empty arg is rejected
 returns_ 1 coreutils $unset_command || fail=1
 

@@ -70,7 +70,6 @@ Execute the PROGRAM_NAME built-in program with the given PARAMETERS.\n\
       oputs (VERSION_OPTION_DESCRIPTION);
 
 #ifdef SINGLE_BINARY
-/* XXX: Ideally we'd like to present "install" here, not "ginstall".  */
       char const *prog_name_list =
 # define SINGLE_BINARY_PROGRAM(prog_name_str, main_name) " " prog_name_str
 # include "coreutils.h"
@@ -100,6 +99,11 @@ launch_program (char const *prog_name, int prog_argc, char **prog_argv)
     return;
 
 #ifdef SINGLE_BINARY
+  /* Also accept the internal name for "install", as "ginstall"
+     was the only accepted --coreutils-prog argument from v8.23 to v9.12.  */
+  if (streq (prog_name, "ginstall"))
+    prog_name = "install";
+
   if (false);
   /* Look up the right main program.  */
 # define SINGLE_BINARY_PROGRAM(prog_name_str, main_name) \
@@ -131,11 +135,6 @@ main (int argc, char **argv)
 {
   char *prog_name = last_component (argv[0]);
   int optc;
-
-  /* Map external name to internal name.  */
-  char ginstall[] = "ginstall";
-  if (streq (prog_name, "install"))
-    prog_name = ginstall;
 
   /* If this program is called directly as "coreutils" or if the value of
      argv[0] is an unknown tool (which "coreutils" is), we proceed and parse
