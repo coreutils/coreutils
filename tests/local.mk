@@ -297,6 +297,7 @@ all_tests =					\
   tests/date/date-next-dow.pl			\
   tests/ptx/ptx-overrun.sh			\
   tests/ptx/word-regex-loop.sh			\
+  tests/ptx/context-regex.sh			\
   tests/misc/xstrtol.pl				\
   tests/tail/overlay-headers.sh			\
   tests/tail/pid.sh				\
