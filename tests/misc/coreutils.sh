@@ -27,11 +27,27 @@ echo 'y' > exp &&
 coreutils --coreutils-prog=yes | head -n10 | uniq > out || framework_failure_
 compare exp out || fail=1
 
+# A dispatcher name, including a prefixed one, takes a program operand.
+ln -s blah gcoreutils || framework_failure_
+echo 'two words ls' > exp || framework_failure_
+for cu in coreutils ./gcoreutils; do
+  $cu yes 'two words' ls | head -n1 > out
+  compare exp out || fail=1
+done
+
 # The installed name 'install' selects the ginstall built-in.
 if coreutils --coreutils-prog=ginstall --version > exp 2>/dev/null; then
   coreutils --coreutils-prog=install --version > out || fail=1
   compare exp out || fail=1
+  coreutils install --version > out || fail=1
+  compare exp out || fail=1
 fi
+
+# A link named after a built-in passes even a known program name through.
+ln -s blah yes || framework_failure_
+echo yes > exp || framework_failure_
+./yes yes | head -n1 > out
+compare exp out || fail=1
 
 # Ensure empty arg is rejected
 returns_ 1 coreutils $unset_command || fail=1
@@ -41,10 +57,14 @@ echo "coreutils: unknown program 'blah'" > exp || framework_failure_
 
 returns_ 1 coreutils --coreutils-prog='blah' --help 2>err || fail=1
 compare exp err || fail=1
+returns_ 1 coreutils blah --help 2>err || fail=1
+compare exp err || fail=1
 
 returns_ 1 ./blah 2>err || fail=1
 compare exp err || fail=1
 returns_ 1 ./blah --version 2>err || fail=1
+compare exp err || fail=1
+returns_ 1 ./blah yes --version 2>err || fail=1
 compare exp err || fail=1
 
 Exit $fail

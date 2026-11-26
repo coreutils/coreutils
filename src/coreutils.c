@@ -61,8 +61,9 @@ usage (int status)
   else
     {
       printf (_("\
-Usage: %s --coreutils-prog=PROGRAM_NAME [PARAMETERS]... \n"),
-              program_name);
+Usage: %s PROGRAM_NAME [PARAMETERS]...\n\
+  or:  %s --coreutils-prog=PROGRAM_NAME [PARAMETERS]...\n"),
+              program_name, program_name);
       fputs (_("\
 Execute the PROGRAM_NAME built-in program with the given PARAMETERS.\n\
 \n"), stdout);
@@ -82,7 +83,7 @@ Built-in programs:\n\
 
       printf (_("\
 \n\
-Use: '%s --coreutils-prog=PROGRAM_NAME --help' for individual program help.\n"),
+Use: '%s PROGRAM_NAME --help' for individual program help.\n"),
               program_name);
       emit_ancillary_info (PROGRAM_NAME);
     }
@@ -136,17 +137,11 @@ main (int argc, char **argv)
   char *prog_name = last_component (argv[0]);
   int optc;
 
-  /* If this program is called directly as "coreutils" or if the value of
-     argv[0] is an unknown tool (which "coreutils" is), we proceed and parse
-     the options.  */
+  /* A built-in selected by argv[0] takes precedence over argv[1].  */
   launch_program (prog_name, argc, argv);
 
-  /* No known program was selected via argv[0].  Try parsing the first
-     argument as --coreutils-prog=PROGRAM to determine the program.  The
-     invocation for this case should be:
-       path/to/coreutils --coreutils-prog=someprog someprog ...
-     The third argument is what the program will see as argv[0].  */
-
+  /* Accept a positional program name only when invoked as the dispatcher.  */
+  bool is_coreutils = str_endswith (prog_name, PROGRAM_NAME);
   size_t nskip = 0;
   if (argc >= 2)
     {
@@ -168,6 +163,11 @@ main (int argc, char **argv)
           else
             arg_name = prog_name;
         }
+      else if (is_coreutils && argv[1][0] != '-')
+        {
+          nskip = 1;
+          arg_name = prog_name = argv[1];
+        }
 
       if (nskip)
         {
@@ -178,7 +178,7 @@ main (int argc, char **argv)
 
   /* Only process options if calling multi-call binary directly,
      otherwise `foo --version` would succeed.  */
-  if (nskip || (prog_name && !str_endswith (prog_name, "coreutils")))
+  if (nskip || !is_coreutils)
     {
       fprintf (stderr, _("%s: unknown program %s\n"),
                PROGRAM_NAME, quote (prog_name));

@@ -1686,12 +1686,20 @@ you can work around the compatibility problems by setting
 
 The @command{coreutils} command invokes an individual utility, either
 implicitly selected by the last component of the name used to invoke
-@command{coreutils}, or explicitly with the
-@option{--coreutils-prog} option.  Synopsis:
+@command{coreutils}, or explicitly with these invocations.
+Synopsis:
 
 @example
-coreutils @option{--coreutils-prog=PROGRAM} @dots{}
+coreutils @var{program} @dots{}
+coreutils @option{--coreutils-prog=@var{program}} @dots{}
 @end example
+
+The first explicit form, e.g. @samp{coreutils ls} requires that
+the multi-call binary is invoked through name ending in @samp{coreutils}.
+
+The second explicit form with the @option{--coreutils-prog=@var{program}} option
+gives the additional flexibility of invoking the multi-call binary
+through a name that does not end with @samp{coreutils}.
 
 The @command{coreutils} command is not installed by default, so
 portable scripts should not rely on its existence.
