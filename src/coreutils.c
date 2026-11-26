@@ -166,7 +166,14 @@ launch_program (char const *prog_name, int prog_argc, char **prog_argv)
 int
 main (int argc, char **argv)
 {
-  char *prog_name = last_component (argv[0]);
+  /* A login shell can have '-' prepended to argv[0].
+     It's important we match e.g. "false" so that
+     we don't fall through and run --coreutils-prog=...
+     as that would bypass a configured /bin/false shell.  */
+  char const *invocation = argv[0];
+  if (*invocation == '-')
+    invocation++;
+  char *prog_name = last_component (invocation);
   int optc;
 
   /* A built-in selected by argv[0] takes precedence over argv[1].  */

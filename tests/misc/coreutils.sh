@@ -49,6 +49,27 @@ echo yes > exp || framework_failure_
 ./yes yes | head -n1 > out
 compare exp out || fail=1
 
+# A login-style argv[0] selects the built-in before processing arguments.
+coreutils --list > progs || fail=1
+if grep '^true$' progs >/dev/null; then
+  env -a -true ./blah >out 2>&1 || fail=1
+  compare /dev/null out || fail=1
+fi
+if grep '^false$' progs >/dev/null; then
+  for name in -false -/bin/false; do
+    returns_ 1 env -a "$name" ./blah >out 2>&1 || fail=1
+    compare /dev/null out || fail=1
+  done
+fi
+
+# Strip just one leading '-', and leave a '-' after a slash intact.
+echo "coreutils: unknown program '-false'" > exp || framework_failure_
+returns_ 1 env -a --false ./blah 2>err || fail=1
+compare exp err || fail=1
+ln -s blah ./-false || framework_failure_
+returns_ 1 ./-false 2>err || fail=1
+compare exp err || fail=1
+
 # Ensure empty arg is rejected
 returns_ 1 coreutils $unset_command || fail=1
 

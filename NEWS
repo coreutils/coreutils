@@ -419,6 +419,12 @@ GNU coreutils NEWS                                    -*- outline -*-
   contain path components.
   [bug introduced with multi-call binary support in coreutils-8.23]
 
+  The multi-call binary now recognizes login-shell names such as '-false'.
+  Previously, when an account's shell was 'false' linked to the multi-call
+  binary, an authenticated caller could pass arguments to the login shell
+  and run commands as that account.
+  [bug introduced with multi-call binary support in coreutils-8.23]
+
 ** New Features
 
   The multi-call binary accepts 'coreutils PROGRAM [ARG]...' as a shorthand
