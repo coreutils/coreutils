@@ -1694,12 +1694,20 @@ coreutils @var{program} @dots{}
 coreutils @option{--coreutils-prog=@var{program}} @dots{}
 @end example
 
-The first explicit form, e.g. @samp{coreutils ls} requires that
+The first explicit form, e.g. @samp{coreutils ls}, requires that
 the multi-call binary is invoked through name ending in @samp{coreutils}.
 
 The second explicit form with the @option{--coreutils-prog=@var{program}} option
 gives the additional flexibility of invoking the multi-call binary
 through a name that does not end with @samp{coreutils}.
+
+The program accepts the following options.  Also see @ref{Common options}.
+
+@table @samp
+@optItem{coreutils,--list,}
+The @option{--list} option prints the names of the supported programs,
+one per line.
+@end table
 
 The @command{coreutils} command is not installed by default, so
 portable scripts should not rely on its existence.

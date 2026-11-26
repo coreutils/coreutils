@@ -45,13 +45,46 @@
 #define AUTHORS \
   proper_name ("Alex Deymo")
 
+enum { LIST_OPTION = CHAR_MAX + 1 };
+
 static struct option const long_options[] =
 {
+  {"list", no_argument, NULL, LIST_OPTION},
   {GETOPT_HELP_OPTION_DECL},
   {GETOPT_VERSION_OPTION_DECL},
   {NULL, 0, NULL, 0}
 };
 
+/* Print the program names separated by SEP, wrapping at 80 columns for ' '.  */
+static void
+list_programs (char sep)
+{
+  static char const names[] =
+#ifdef SINGLE_BINARY
+# define SINGLE_BINARY_PROGRAM(prog_name_str, main_name) prog_name_str "\0"
+# include "coreutils.h"
+# undef SINGLE_BINARY_PROGRAM
+#endif
+    "";
+
+  size_t width = 0;
+  for (char const *p = names; *p; )
+    {
+      size_t len = strlen (p);
+      if (sep == ' ' && 80 < width + 1 + len)
+        {
+          putchar ('\n');
+          width = 0;
+        }
+      if (sep == ' ' || p != names)
+        putchar (sep);
+      fputs (p, stdout);
+      width += len + 1;
+      p += len + 1;
+    }
+  if (*names)
+    putchar ('\n');
+}
 
 void
 usage (int status)
@@ -62,23 +95,22 @@ usage (int status)
     {
       printf (_("\
 Usage: %s PROGRAM_NAME [PARAMETERS]...\n\
-  or:  %s --coreutils-prog=PROGRAM_NAME [PARAMETERS]...\n"),
-              program_name, program_name);
+  or:  %s --coreutils-prog=PROGRAM_NAME [PARAMETERS]...\n\
+  or:  %s OPTION\n"),
+              program_name, program_name, program_name);
       fputs (_("\
 Execute the PROGRAM_NAME built-in program with the given PARAMETERS.\n\
 \n"), stdout);
+      oputs (_("\
+      --list\n\
+         list supported programs, one per line\n\
+"));
       oputs (HELP_OPTION_DESCRIPTION);
       oputs (VERSION_OPTION_DESCRIPTION);
 
 #ifdef SINGLE_BINARY
-      char const *prog_name_list =
-# define SINGLE_BINARY_PROGRAM(prog_name_str, main_name) " " prog_name_str
-# include "coreutils.h"
-# undef SINGLE_BINARY_PROGRAM
-      ;
-      printf ("\n\
-Built-in programs:\n\
-%s\n", prog_name_list);
+      fputs ("\nSupported programs:\n", stdout);
+      list_programs (' ');
 #endif
 
       printf (_("\
@@ -193,13 +225,27 @@ main (int argc, char **argv)
   textdomain (PACKAGE);
   atexit (close_stdout);
 
-  if ((optc = getopt_long (argc, argv, "", long_options, NULL)) != -1)
+  bool list = false;
+  while ((optc = getopt_long (argc, argv, "", long_options, NULL)) != -1)
     switch (optc)
       {
+      case LIST_OPTION:
+        list = true;
+        break;
+
       case_GETOPT_HELP_CHAR;
 
       case_GETOPT_VERSION_CHAR (PROGRAM_NAME, AUTHORS);
+
+      default:
+        usage (EXIT_FAILURE);
       }
+
+  if (list)
+    {
+      list_programs ('\n');
+      return EXIT_SUCCESS;
+    }
 
   usage (EXIT_FAILURE);
 }
