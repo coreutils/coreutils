@@ -257,6 +257,11 @@ GNU coreutils NEWS                                    -*- outline -*-
   the end of a heap buffer.
   [This bug was present in "the beginning".]
 
+  'ptx' no longer fails with a "regular expression has a match of length zero"
+  diagnostic when an end of sentence or end of line separator starts a
+  context, as happens with 'ptx -G' on input containing a blank line.
+  [bug introduced in coreutils-8.29]
+
   'realpath' without -s, or 'readlink' with -e,-f,-m no longer
   loop infinitely when resolving a symbolic link which
   resolves to a path beginning with the symbolic link itself.

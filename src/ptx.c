@@ -792,13 +792,15 @@ find_occurs_in_text (int file_index)
           case -1:
             break;
 
-          case 0:
-            error (EXIT_FAILURE, 0,
-                   _("error: regular expression has a match of length zero:"
-                     " %s"),
-                   quote (context_regex.string));
-
           default:
+            /* Only a match ending at offset zero leaves the cursor
+               unchanged, which would loop forever.  */
+            if (context_regs.end[0] == 0)
+              error (EXIT_FAILURE, 0,
+                     _("error: regular expression has a match of length zero:"
+                       " %s"),
+                     quote (context_regex.string));
+
             next_context_start = cursor + context_regs.end[0];
             break;
           }
