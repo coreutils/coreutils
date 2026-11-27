@@ -23,6 +23,7 @@
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ truncate
 skip_if_root_
+getlimits_
 
 
 d1=no
@@ -39,5 +40,11 @@ truncate -s0 $dir > out 2>&1 && fail=1
 #The following can be returned at least
 #truncate: cannot open '$dir' for writing: Not a directory
 #truncate: cannot open '$dir' for writing: Is a directory
+
+# Up to and including v9.12, with stderr closed, a diagnostic
+# would overwrite the file.
+echo x > exp && cp exp file || framework_failure_
+returns_ 1 truncate -s+"$OFF_T_MAX" file 2>&- || fail=1
+compare exp file || fail=1
 
 Exit $fail

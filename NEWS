@@ -342,6 +342,12 @@ GNU coreutils NEWS                                    -*- outline -*-
   it would have failed if the control flag encoding was different.
   [This bug was present in "the beginning".]
 
+  'sync' and 'truncate' now ensure that opened file descriptors do not
+  become standard input, output, or error. Previously, a system call
+  failure could be written to a file, for example, if a system call
+  failed.
+  [This bug was present in "the beginning".]
+
   'tac' no longer silently drops data from files that report a size smaller than
   their contents, or the edge case of seekable files that return short reads.
   [bug introduced in coreutils-8.24]

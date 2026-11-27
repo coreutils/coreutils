@@ -17,7 +17,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
-print_ver_ csplit
+print_ver_ csplit test
 
 
 # csplit could get a failed assertion to 2.0.17
@@ -196,5 +196,26 @@ vm=$(get_min_ulimit_v_ csplit -z f %b%1) && {
     compare exp-xx01 xx01 || fail=1
   fi
 }
+
+# Ensure output files are not opened on a closed standard descriptor,
+# otherwise diagnostics or byte counts would be written to the files.
+printf '%s\n' '#a' 1 >exp-xx01 &&
+printf '%s\n' '#b' 2 >exp-xx02 &&
+cat exp-xx01 exp-xx02 >in || framework_failure_
+
+# 2>&- and >&- are not effective on some systems.
+if env test -w /dev/stderr 2>/dev/null && env test ! -w /dev/stderr 2>&-; then
+  rm -f xx?? || framework_failure_
+  returns_ 1 csplit -k -s in '/^#/' '{9}' 2>&- || fail=1
+  compare /dev/null xx00 || fail=1
+  compare exp-xx01 xx01 || fail=1
+  compare exp-xx02 xx02 || fail=1
+fi
+if env test -w /dev/stdout >/dev/null && env test ! -w /dev/stdout >&-; then
+  rm -f xx?? || framework_failure_
+  returns_ 1 csplit -k in '/#b/' '/2/-9' >&- 2>err || fail=1
+  compare exp-xx01 xx00 || fail=1
+  compare /dev/null xx01 || fail=1
+fi
 
 Exit $fail

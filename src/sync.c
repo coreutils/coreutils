@@ -23,6 +23,7 @@
 
 #include "system.h"
 #include "assure.h"
+#include "fcntl--.h"
 
 /* The official name of this program (e.g., no 'g' prefix).  */
 #define PROGRAM_NAME "sync"

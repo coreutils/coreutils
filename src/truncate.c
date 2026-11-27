@@ -26,6 +26,7 @@
 #include <sys/types.h>
 
 #include "system.h"
+#include "fcntl--.h"
 #include "quote.h"
 #include "stat-size.h"
 #include "xdectoint.h"

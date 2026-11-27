@@ -28,6 +28,7 @@
 #include <regex.h>
 
 #include "c-ctype.h"
+#include "fcntl--.h"
 #include "fd-reopen.h"
 #include "quote.h"
 #include "safe-read.h"
