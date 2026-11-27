@@ -95,9 +95,8 @@ usage (int status)
     {
       printf (_("\
 Usage: %s PROGRAM_NAME [PARAMETERS]...\n\
-  or:  %s --coreutils-prog=PROGRAM_NAME [PARAMETERS]...\n\
   or:  %s OPTION\n"),
-              program_name, program_name, program_name);
+              program_name, program_name);
       fputs (_("\
 Execute the PROGRAM_NAME built-in program with the given PARAMETERS.\n\
 \n"), stdout);

@@ -1684,18 +1684,16 @@ you can work around the compatibility problems by setting
 @cindex combined
 @cindex calling combined multi-call program
 
-The @command{coreutils} command invokes an individual utility, either
-implicitly selected by the last component of the name used to invoke
-@command{coreutils}, or explicitly with these invocations.
+The @command{coreutils} command selects a utility from the last component
+of its invocation name or from its first argument.
 Synopsis:
 
 @example
 coreutils @var{program} @dots{}
-coreutils @option{--coreutils-prog=@var{program}} @dots{}
 @end example
 
-The explicit forms, e.g. @samp{coreutils ls}, requires that
-the multi-call binary is invoked through name ending in @samp{coreutils}.
+To select a utility by argument, as in @samp{coreutils ls},
+ensure the binary is invoked under a name ending in @samp{coreutils}.
 
 The program accepts the following options.  Also see @ref{Common options}.
 

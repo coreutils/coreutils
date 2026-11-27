@@ -429,10 +429,9 @@ GNU coreutils NEWS                                    -*- outline -*-
 
 ** New Features
 
-  The multi-call binary accepts 'coreutils PROGRAM [ARG]...' as a shorthand
-  for 'coreutils --coreutils-prog=PROGRAM [ARG]...', as long as the
-  multi-call binary is named or has a name ending with "coreutils".
-  'coreutils --list' lists the built-in programs, one per line.
+  The multi-call binary now accepts 'coreutils PROGRAM [ARG]...'
+  to explicitly invoke PROGRAM.  Also the multi-call binary accepts
+  the '--list' option to list the built-in programs, one per line.
 
   'env' and 'printenv' now support the --quoting-style option
   to control the format of printed environment variables.
