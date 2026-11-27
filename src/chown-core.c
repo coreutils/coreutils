@@ -25,6 +25,7 @@
 #include "system.h"
 #include "assure.h"
 #include "chown-core.h"
+#include "fcntl--.h"
 #include "fts-missing.h"
 #include "ignore-value.h"
 #include "root-dev-ino.h"

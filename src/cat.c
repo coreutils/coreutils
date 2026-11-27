@@ -37,6 +37,7 @@
 #include "assure.h"
 #include "ioblksize.h"
 #include "fadvise.h"
+#include "fcntl--.h"
 #include "full-write.h"
 #include "isapipe.h"
 #include "splice.h"

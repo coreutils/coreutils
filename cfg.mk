@@ -588,6 +588,20 @@ sc_prohibit_short_facl_mode_spec:
 	halt='setfacl mode string length < 3; extend with hyphen(s)'	\
 	  $(_sc_search_regexp)
 
+# Ensure that "fcntl--.h" is used where appropriate.
+sc_require_fcntl_safer:
+	@if $(VC_LIST_EXCEPT) | grep -l '\.[ch]$$' > /dev/null; then	\
+	  files=$$(grep -El						\
+		 '(^|[^[:alnum:]_])$(begword)(open(at)?|creat) ?\('	\
+		 $$($(VC_LIST_EXCEPT)					\
+	      | grep '\.[ch]$$'));					\
+	  test -n "$$files" && grep -LE 'include "fcntl--.h"' $$files	\
+	      | grep . &&						\
+	  { echo '$(ME): the above files should use "fcntl--.h"'	\
+		1>&2; exit 1; } || :;					\
+	else :;								\
+	fi
+
 # Require "stdio--.h" for the fopen-safer and freopen-safer modules.
 sc_require_stdio_safer:
 	@if $(VC_LIST_EXCEPT) | grep -l '\.[ch]$$' > /dev/null; then	\

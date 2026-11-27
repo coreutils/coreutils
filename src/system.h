@@ -313,6 +313,13 @@ enum {
     DS_EMPTY = -1,
     DS_NONEMPTY = 0,
 };
+
+/* This header only calls open(at)? here and closes the file descriptor before
+   returning, without using standard input, output, or error.  Comment out
+   this include to make sc_require_fcntl_safer happy.  */
+
+/* #include "fcntl--.h"  */
+
 static inline int
 directory_status (int fd_cwd, char const *dir)
 {

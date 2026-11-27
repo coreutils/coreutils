@@ -6,7 +6,8 @@ lib/fd-reopen.c
 lib/fd-reopen.h
 
 Depends-on:
-fcntl-h
+fcntl-safer
+unistd-safer
 
 configure.ac:
 

@@ -23,6 +23,7 @@
 
 #include "system.h"
 #include "canonicalize.h"
+#include "fcntl--.h"
 #include "xfts.h"
 #include "selinux.h"
 

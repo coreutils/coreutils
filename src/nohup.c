@@ -23,6 +23,7 @@
 
 #include "system.h"
 
+#include "fcntl--.h"
 #include "filenamecat.h"
 #include "fd-reopen.h"
 #include "long-options.h"

@@ -43,6 +43,7 @@ tac -r -s '.\|
 
 #include <regex.h>
 
+#include "fcntl--.h"
 #include "filenamecat.h"
 #include "full-read.h"
 #include "full-write.h"

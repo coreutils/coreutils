@@ -33,6 +33,7 @@
 
 #include "assure.h"
 #include "c-ctype.h"
+#include "fcntl--.h"
 #include "full-read.h"
 #include "stat-size.h"
 #include "xbinary-io.h"

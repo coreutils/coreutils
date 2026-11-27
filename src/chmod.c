@@ -25,6 +25,7 @@
 #include "assure.h"
 #include "dev-ino.h"
 #include "filemode.h"
+#include "fcntl--.h"
 #include "fts-missing.h"
 #include "ignore-value.h"
 #include "issymlinkat.h"

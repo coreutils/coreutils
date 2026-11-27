@@ -27,6 +27,7 @@
 #include "system.h"
 #include "assure.h"
 #include "canonicalize.h"
+#include "fcntl--.h"
 #include "fsusage.h"
 #include "human.h"
 #include "mbswidth.h"

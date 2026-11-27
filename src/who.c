@@ -32,6 +32,7 @@
 
 #include "c-ctype.h"
 #include "canon-host.h"
+#include "fcntl--.h"
 #include "readutmp.h"
 #include "hard-locale.h"
 #include "quote.h"

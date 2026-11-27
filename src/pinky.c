@@ -25,6 +25,7 @@
 
 #include "canon-host.h"
 #include "fadvise.h"
+#include "fcntl--.h"
 #include "filenamecat.h"
 #include "full-write.h"
 #include "hard-locale.h"

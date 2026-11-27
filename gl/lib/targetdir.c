@@ -23,9 +23,9 @@
 #include <attribute.h>
 
 #include <errno.h>
-#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "fcntl--.h"
 
 #ifdef O_PATH
 enum { O_PATHSEARCH = O_PATH };

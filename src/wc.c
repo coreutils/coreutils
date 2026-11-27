@@ -38,6 +38,7 @@
 #include "system.h"
 #include "assure.h"
 #include "cpu-supports.h"
+#include "fcntl--.h"
 #include "ioblksize.h"
 #include "stdio--.h"
 #include "wc.h"

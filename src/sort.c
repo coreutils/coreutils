@@ -34,6 +34,7 @@
 #include "assure.h"
 #include "c-ctype.h"
 #include "fadvise.h"
+#include "fcntl--.h"
 #include "filevercmp.h"
 #include "findprog.h"
 #include "flexmember.h"

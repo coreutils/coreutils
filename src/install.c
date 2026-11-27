@@ -31,6 +31,7 @@
 #include "backupfile.h"
 #include "cp-hash.h"
 #include "copy.h"
+#include "fcntl--.h"
 #include "filenamecat.h"
 #include "full-read.h"
 #include "mkancesdirs.h"
