@@ -392,6 +392,7 @@ src_test_SOURCES = src/test.c src/test-test.c
 
 nodist_src_coreutils_SOURCES = src/coreutils.h
 src_coreutils_SOURCES = src/coreutils.c
+src_coreutils_CPPFLAGS = -DEXEEXT='"$(EXEEXT)"' $(AM_CPPFLAGS)
 
 nodist_src_stty_SOURCES = src/speedlist.h
 src_stty_SOURCES = src/stty.c

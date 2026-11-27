@@ -28,9 +28,9 @@ coreutils --coreutils-prog=yes | head -n10 | uniq > out || framework_failure_
 compare exp out || fail=1
 
 # A dispatcher name, including a prefixed one, takes a program operand.
-ln -s blah gcoreutils || framework_failure_
+ln -s blah "gcoreutils$EXEEXT" || framework_failure_
 echo 'two words ls' > exp || framework_failure_
-for cu in coreutils ./gcoreutils; do
+for cu in coreutils "./gcoreutils$EXEEXT"; do
   $cu yes 'two words' ls | head -n1 > out
   compare exp out || fail=1
 done

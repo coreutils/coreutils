@@ -180,7 +180,9 @@ main (int argc, char **argv)
   launch_program (prog_name, argc, argv);
 
   /* Accept a positional program name only when invoked as the dispatcher.  */
-  bool is_coreutils = str_endswith (prog_name, PROGRAM_NAME);
+  bool is_coreutils = (str_endswith (prog_name, PROGRAM_NAME)
+                       || (EXEEXT[0]
+                           && str_endswith (prog_name, PROGRAM_NAME EXEEXT)));
   size_t nskip = 0;
   if (argc >= 2)
     {
