@@ -166,10 +166,7 @@ launch_program (char const *prog_name, int prog_argc, char **prog_argv)
 int
 main (int argc, char **argv)
 {
-  /* A login shell can have '-' prepended to argv[0].
-     It's important we match e.g. "false" so that
-     we don't fall through and run --coreutils-prog=...
-     as that would bypass a configured /bin/false shell.  */
+  /* A login shell can have '-' prepended to argv[0].  */
   char const *invocation = argv[0];
   if (*invocation == '-')
     invocation++;
@@ -179,17 +176,16 @@ main (int argc, char **argv)
   /* A built-in selected by argv[0] takes precedence over argv[1].  */
   launch_program (prog_name, argc, argv);
 
-  /* Accept a positional program name only when invoked as the dispatcher.  */
+  /* Only the dispatcher may select a built-in from its arguments.  */
   bool is_coreutils = (str_endswith (prog_name, PROGRAM_NAME)
                        || (EXEEXT[0]
                            && str_endswith (prog_name, PROGRAM_NAME EXEEXT)));
   size_t nskip = 0;
-  if (argc >= 2)
+  if (is_coreutils && argc >= 2)
     {
       char *arg_name = NULL;
 
-      /* If calling coreutils directly, the "script" name isn't passed.
-         Distinguish the two cases with a -shebang suffix.  */
+      /* --coreutils-prog is deprecated since v9.13.  */
       if (STRPREFIX (argv[1], "--coreutils-prog="))
         {
           nskip = 1;
@@ -204,7 +200,7 @@ main (int argc, char **argv)
           else
             arg_name = prog_name;
         }
-      else if (is_coreutils && argv[1][0] != '-')
+      else if (argv[1][0] != '-')
         {
           nskip = 1;
           arg_name = prog_name = argv[1];

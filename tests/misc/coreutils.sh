@@ -34,6 +34,9 @@ for cu in coreutils "./gcoreutils$EXEEXT"; do
   $cu yes 'two words' ls | head -n1 > out
   compare exp out || fail=1
 done
+"./gcoreutils$EXEEXT" --coreutils-prog-shebang=yes renamed 'two words' ls |
+  head -n1 > out
+compare exp out || fail=1
 
 # The installed name 'install' selects the ginstall built-in.
 if coreutils --coreutils-prog=ginstall --version > exp 2>/dev/null; then
@@ -86,6 +89,10 @@ compare exp err || fail=1
 returns_ 1 ./blah --version 2>err || fail=1
 compare exp err || fail=1
 returns_ 1 ./blah yes --version 2>err || fail=1
+compare exp err || fail=1
+returns_ 1 ./blah --coreutils-prog=yes --version 2>err || fail=1
+compare exp err || fail=1
+returns_ 1 ./blah --coreutils-prog-shebang=yes renamed --version 2>err || fail=1
 compare exp err || fail=1
 
 Exit $fail

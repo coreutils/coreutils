@@ -914,6 +914,15 @@ if test "$gl_single_binary" != no; then
     esac
   done
 
+  # Undo the quoting of '\' and '$' for make.
+  cu_transform=$(printf '%s\n' "$program_transform_name" |
+                 sed 's/\([[\\$]]\)\1/\1/g')
+  case $(echo coreutils | sed "$cu_transform") in
+    *coreutils) ;;
+    *) AC_MSG_ERROR([the installed dispatcher name must end in 'coreutils'
+                     with --enable-single-binary]) ;;
+  esac
+
   # single_binary_libs holds the list of libs required by the selected
   # programs, such as for example -lrt.
   single_binary_libs=`

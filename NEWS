@@ -423,6 +423,8 @@ GNU coreutils NEWS                                    -*- outline -*-
   Previously, when an account's shell was 'false' linked to the multi-call
   binary, an authenticated caller could pass arguments to the login shell
   and run commands as that account.
+  The binary also rejects program-selection options when invoked under an
+  unknown name, as can happen when a login tool supplies its own name.
   [bug introduced with multi-call binary support in coreutils-8.23]
 
 ** New Features
@@ -519,6 +521,9 @@ GNU coreutils NEWS                                    -*- outline -*-
 
   The configure option '--disable-libsmack' is consolidated to
   '--without-libsmack'.  The option '--disable-libsmack' is now deprecated.
+
+  All --enable-single-binary modes require the installed dispatcher name
+  to end in 'coreutils' (before any platform executable suffix).
 
 
 * Noteworthy changes in release 9.12 (2026-09-14) [stable]
