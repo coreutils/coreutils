@@ -26,7 +26,7 @@ require_acl_
 grep '^#define USE_ACL 1' $CONFIG_HEADER > /dev/null ||
   skip_ "insufficient ACL support"
 
-mkdir -p a b || framework_failure_
+mkdir -p a/dir b || framework_failure_
 touch a/file || framework_failure_
 
 # Ensure that setfacl and getfacl work on this file system.
@@ -56,5 +56,19 @@ cp -p --attributes-only a/file b/ || fail=1
 compare /dev/null b/file || fail=1
 acl2=$(cd b && getfacl file) || framework_failure_
 test "$acl1" = "$acl2" || fail=1
+
+# If we can clear the source ACL, overwriting b/file should clear its ACL too.
+if setfacl -b a/file 2> /dev/null; then
+  cp -p a/file b/ || fail=1
+  test "$(cd a && getfacl file)" = "$(cd b && getfacl file)" || fail=1
+  rm -f b/file || framework_failure_
+fi
+
+# If default ACLs are supported, copy a directory and remove its inherited ACLs.
+if setfacl -m default:user:bin:rwx b 2> /dev/null; then
+  cp -rp a/dir b/ || fail=1
+  test "$(cd a && getfacl dir)" = "$(cd b && getfacl dir)" || fail=1
+  rm -rf b/dir || framework_failure_
+fi
 
 Exit $fail
