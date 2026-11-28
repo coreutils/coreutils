@@ -577,7 +577,8 @@ get_ids (void)
         {
           uintmax_t tmp;
           if (xstrtoumax (owner_name, NULL, 0, &tmp, "") != LONGINT_OK
-              || ckd_add (&owner_id, tmp, 0))
+              || ckd_add (&owner_id, tmp, 0)
+              || owner_id == (uid_t) -1)
             error (EXIT_FAILURE, 0, _("invalid user %s"),
                    quoteaf (owner_name));
         }
@@ -595,7 +596,8 @@ get_ids (void)
         {
           uintmax_t tmp;
           if (xstrtoumax (group_name, NULL, 0, &tmp, "") != LONGINT_OK
-              || ckd_add (&group_id, tmp, 0))
+              || ckd_add (&group_id, tmp, 0)
+              || group_id == (gid_t) -1)
             error (EXIT_FAILURE, 0, _("invalid group %s"),
                    quoteaf (group_name));
         }

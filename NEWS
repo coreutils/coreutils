@@ -186,6 +186,11 @@ GNU coreutils NEWS                                    -*- outline -*-
   referenced.
   [This bug was present in "the beginning".]
 
+  'install' now exits with an error when given the maximum value represented by
+  uid_t and gid_t to the --owner and --group options, respectively.  Previously,
+  it would accept them but leave the ownership of created files unchanged.
+  [This bug was present in "the beginning".]
+
   'ln' now avoids races that could lose backup data in unlikely circumstances,
   on systems providing support for atomic rename.
   [This bug was present in "the beginning".]

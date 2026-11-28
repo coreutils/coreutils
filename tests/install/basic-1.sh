@@ -19,6 +19,7 @@
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ ginstall
 skip_if_root_
+getlimits_
 
 dir=dir
 file=file
@@ -193,5 +194,25 @@ ginstall -d testdir --mode='u+rwx,g+rx,o+r' || fail=1
 # Check that testdir has permissions drwxr-xr--
 mode=$(ls -ld testdir|cut -b-10)
 test "$mode" = drwxr-xr-- || fail=1
+
+# coreutils-9.12 and earlier would accept (uid_t) -1 and (gid_t) -1 for the
+# --owner and --group arguments, respectively, while leaving the ownership of
+# created files unchanged, instead of diagnosing them as invalid.  Note that
+# this bug occurred on most platforms where these types are unsigned; however
+# POSIX allows them to be signed, so check that first.
+if test -z "$UID_T_MIN"; then
+  echo "ginstall: invalid user '$UID_T_MAX'" >exp-err || framework_failure_
+  returns_ 1 ginstall --owner $UID_T_MAX file1 testdir >out 2>err || fail=1
+  compare /dev/null out || fail=1
+  compare exp-err err || fail=1
+  returns_ 1 test -f testdir/file1 || fail=1
+fi
+if test -z "$GID_T_MIN"; then
+  echo "ginstall: invalid group '$GID_T_MAX'" >exp-err || framework_failure_
+  returns_ 1 ginstall --group $GID_T_MAX file1 testdir >out 2>err || fail=1
+  compare /dev/null out || fail=1
+  compare exp-err err || fail=1
+  returns_ 1 test -f testdir/file1 || fail=1
+fi
 
 Exit $fail

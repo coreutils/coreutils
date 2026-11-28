@@ -56,6 +56,14 @@
 # define OFF64_T_MIN TYPE_MINIMUM (off64_t)
 #endif
 
+#ifndef UID_T_MIN
+# define UID_T_MIN TYPE_MINIMUM (uid_t)
+#endif
+
+#ifndef GID_T_MIN
+# define GID_T_MIN TYPE_MINIMUM (gid_t)
+#endif
+
 #ifndef SIGRTMIN
 # define SIGRTMIN 0
 # undef SIGRTMAX
@@ -73,8 +81,6 @@
 #define UINT_MIN 0
 #define ULONG_MIN 0
 #define UINTMAX_MIN 0
-#define UID_T_MIN 0
-#define GID_T_MIN 0
 
 void
 usage (int status)
