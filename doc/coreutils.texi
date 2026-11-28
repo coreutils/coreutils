@@ -1706,6 +1706,43 @@ one per line.
 The @command{coreutils} command is not installed by default, so
 portable scripts should not rely on its existence.
 
+Where @command{coreutils} is installed, by default the main binary
+is referenced with small @samp{shebang} scripts for each utility.
+This is the most robust and recommended invocation method, allowing
+arbitrary naming and copying of commands, but has these limitations:
+
+@itemize @w{}
+@item
+Any explicit @code{argv[0]} set e.g. with @code{env --argv0}
+will be lost in the invocation through the @samp{shebang} script.
+
+@item
+On the BSDs and macOS, a shebang wrapper cannot itself serve
+as the interpreter named in another script’s shebang.
+@end itemize
+
+Note individual commands can be installed as a standalone utility,
+to alleviate these edge cases.
+E.g., configure with @code{--enable-single-binary-exceptions=env}.
+
+Invoking the @command{coreutils} command through a symlink or hardlink,
+has these limitations:
+
+@itemize @w{}
+@item
+The link must identify a built-in command name.
+I.e., @code{argv[0]} can't be arbitrarily set with @command{env} @option{-a},
+nor can the links be named or copied to non standard names.
+
+@item
+Having a potentially different utility run depending on @code{argv[0]}
+than might otherwise be implied with the invocation file name,
+is problematic in the context of file name based security like e.g. AppArmor.
+
+@item
+The intent of any intermediate names in symlink chains is lost.
+@end itemize
+
 @node Output of entire files
 @chapter Output of entire files
 

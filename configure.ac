@@ -113,7 +113,8 @@ AC_ARG_ENABLE([single-binary],
   [AS_HELP_STRING([--enable-single-binary@<:@=shebangs|symlinks|hardlinks@:>@],
      [Compile all the tools in a single binary, reducing the overall size.
       When compiled this way, shebangs (default when enabled), symlinks, or
-      hardlinks are installed for each tool, which point to a single binary])],
+      hardlinks are installed for each tool. "shebangs" is the recommended
+      method, and most closely mimics standalone tools])],
   [gl_single_binary=no ;
    case $enableval in
      yes) gl_single_binary=shebangs ;;
