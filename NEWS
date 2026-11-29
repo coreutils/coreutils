@@ -449,6 +449,9 @@ GNU coreutils NEWS                                    -*- outline -*-
   'env' and 'printenv' now support the --quoting-style option
   to control the format of printed environment variables.
 
+  'timeout' now accepts -q,--quiet to suppress its diagnostics.  This supports
+  more robust operation in edge cases where standard error might stall.
+
   'tr' accepts the undocumented -u option to operate in unbuffered mode,
   for compatibility with FreeBSD and macOS tr(1).
 

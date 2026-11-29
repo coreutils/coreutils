@@ -52,4 +52,19 @@ returns_ 126 env . && { returns_ 126 timeout 10 . || fail=1; }
 # no such command
 returns_ 127 timeout 10 no_such || fail=1
 
+# Quiet mode still diagnoses invalid arguments.
+for args in '--bad 1 true' '-s bad 1 true' '-k bad 1 true' 'bad true' '1'; do
+  timeout -q $args 2>err
+  test $? = 125 && test -s err || fail=1
+done
+
+# Suppress execution errors while preserving the reason for failure.
+timeout -q 10 ./no_such 2>err
+test $? = 127 || fail=1
+compare /dev/null err || fail=1
+touch non-executable || framework_failure_
+timeout --quiet 10 ./non-executable 2>err
+test $? = 126 || fail=1
+compare /dev/null err || fail=1
+
 Exit $fail

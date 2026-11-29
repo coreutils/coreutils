@@ -94,7 +94,7 @@ static pid_t monitored_pid;
 static double kill_after;
 static bool foreground;      /* whether to use another program group.  */
 static bool preserve_status; /* whether to use a timeout status or not.  */
-static bool verbose;         /* whether to diagnose timeouts or not.  */
+static enum { V_quiet, V_normal, V_verbose } verbosity = V_normal;
 static char const *command;
 
 static struct option const long_options[] =
@@ -102,6 +102,7 @@ static struct option const long_options[] =
   {"foreground", no_argument, NULL, 'f'},
   {"kill-after", required_argument, NULL, 'k'},
   {"preserve-status", no_argument, NULL, 'p'},
+  {"quiet", no_argument, NULL, 'q'},
   {"signal", required_argument, NULL, 's'},
   {"verbose", no_argument, NULL, 'v'},
   {GETOPT_HELP_OPTION_DECL},
@@ -256,7 +257,7 @@ static void
 cleanup (int sig)
 {
   /* Don't diagnose signals that the diagnostic itself could generate.  */
-  bool diagnose = verbose && sig != SIGPIPE;
+  bool diagnose = verbosity == V_verbose && sig != SIGPIPE;
 #ifdef SIGXFSZ
   diagnose &= sig != SIGXFSZ;
 #endif
@@ -352,6 +353,11 @@ Start COMMAND, and kill it if still running after DURATION.\n\
          even when the command times out\n\
 "));
       oputs (_("\
+  -q, --quiet\n\
+         suppress diagnostics, which supports more robust operation\n\
+         in the edge case where output to standard error may stall\n\
+"));
+      oputs (_("\
   -s, --signal=SIGNAL\n\
          specify the signal to be sent on timeout;\n\
          SIGNAL may be a name like 'HUP' or a number;\n\
@@ -359,7 +365,7 @@ Start COMMAND, and kill it if still running after DURATION.\n\
 "));
       oputs (_("\
   -v, --verbose\n\
-         diagnose to standard error any signal sent upon timeout\n\
+         report signals sent upon timeout, and less important warnings\n\
 "));
 
       oputs (HELP_OPTION_DESCRIPTION);
@@ -455,7 +461,8 @@ unblock_signal (int sig)
   sigset_t unblock_set;
   sigemptyset (&unblock_set);
   sigaddset (&unblock_set, sig);
-  if (sigprocmask (SIG_UNBLOCK, &unblock_set, NULL) != 0)
+  if (sigprocmask (SIG_UNBLOCK, &unblock_set, NULL) != 0
+      && verbosity != V_quiet)
     error (0, errno, _("warning: sigprocmask"));
 }
 
@@ -536,7 +543,8 @@ block_cleanup_and_chld (int sigterm, sigset_t *old_set)
 
   sigaddset (&block_set, SIGCHLD);
 
-  if (sigprocmask (SIG_BLOCK, &block_set, old_set) != 0)
+  if (sigprocmask (SIG_BLOCK, &block_set, old_set) != 0
+      && verbosity != V_quiet)
     error (0, errno, _("warning: sigprocmask"));
 }
 
@@ -559,8 +567,18 @@ disable_core_dumps (void)
   return false;
 #endif
 
-  error (0, errno, _("warning: disabling core dumps failed"));
+  if (verbosity == V_verbose)
+    error (0, errno, _("warning: disabling core dumps failed"));
   return false;
+}
+
+static void
+close_output (void)
+{
+  /* Once the arguments are valid, quiet mode writes to neither stream.
+     Keep checking output from --help, --version, and usage errors.  */
+  if (!command || verbosity != V_quiet)
+    close_stdout ();
 }
 
 int
@@ -576,9 +594,9 @@ main (int argc, char **argv)
   textdomain (PACKAGE);
 
   initialize_exit_failure (EXIT_CANCELED);
-  atexit (close_stdout);
+  atexit (close_output);
 
-  while ((c = getopt_long (argc, argv, "+fk:ps:v", long_options, NULL))
+  while ((c = getopt_long (argc, argv, "+fk:pqs:v", long_options, NULL))
          != -1)
     {
       switch (c)
@@ -595,6 +613,10 @@ main (int argc, char **argv)
           preserve_status = true;
           break;
 
+        case 'q':
+          verbosity = V_quiet;
+          break;
+
         case 's':
           term_signal = operand2sig (optarg);
           if (term_signal == -1)
@@ -602,7 +624,7 @@ main (int argc, char **argv)
           break;
 
         case 'v':
-          verbose = true;
+          verbosity = V_verbose;
           break;
 
         case_GETOPT_HELP_CHAR;
@@ -659,7 +681,8 @@ main (int argc, char **argv)
   monitored_pid = fork ();
   if (monitored_pid == -1)
     {
-      error (0, errno, _("fork system call failed"));
+      if (verbosity != V_quiet)
+        error (0, errno, _("fork system call failed"));
       return EXIT_CANCELED;
     }
   else if (monitored_pid == 0)  /* child */
@@ -677,7 +700,8 @@ main (int argc, char **argv)
       /* Restore signal mask for child.  */
       if (sigprocmask (SIG_SETMASK, &orig_set, NULL) != 0)
         {
-          error (0, errno, _("child failed to reset signal mask"));
+          if (verbosity != V_quiet)
+            error (0, errno, _("child failed to reset signal mask"));
           return EXIT_CANCELED;
         }
 
@@ -689,7 +713,8 @@ main (int argc, char **argv)
 
       /* exit like sh, env, nohup, ...  */
       int exit_status = errno == ENOENT ? EXIT_ENOENT : EXIT_CANNOT_INVOKE;
-      error (0, errno, _("failed to run command %s"), quote (command));
+      if (verbosity != V_quiet)
+        error (0, errno, _("failed to run command %s"), quote (command));
       return exit_status;
     }
   else
@@ -697,7 +722,7 @@ main (int argc, char **argv)
       pid_t wait_result;
       int status;
 
-      settimeout (timeout, true);
+      settimeout (timeout, verbosity == V_verbose);
 
       /* Note signals remain blocked in parent here, to ensure
          we don't cleanup() after waitpid() reaps the child,
@@ -717,7 +742,8 @@ main (int argc, char **argv)
       if (wait_result < 0)
         {
           /* shouldn't happen.  */
-          error (0, errno, _("error waiting for command"));
+          if (verbosity != V_quiet)
+            error (0, errno, _("error waiting for command"));
           status = EXIT_CANCELED;
         }
       else
@@ -727,7 +753,7 @@ main (int argc, char **argv)
           else if (WIFSIGNALED (status))
             {
               int sig = WTERMSIG (status);
-              if (WCOREDUMP (status))
+              if (verbosity == V_verbose && WCOREDUMP (status))
                 error (0, 0, _("the monitored command dumped core"));
               if (!timed_out && disable_core_dumps ())
                 {
@@ -746,7 +772,8 @@ main (int argc, char **argv)
           else
             {
               /* shouldn't happen.  */
-              error (0, 0, _("unknown status from command (%d)"), status);
+              if (verbosity != V_quiet)
+                error (0, 0, _("unknown status from command (%d)"), status);
               status = EXIT_FAILURE;
             }
         }

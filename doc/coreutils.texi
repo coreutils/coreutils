@@ -18513,6 +18513,14 @@ Return the exit status of the managed @var{command} on timeout, rather than
 a specific exit status indicating a timeout.  This is useful if the
 managed @var{command} supports running for an indeterminate amount of time.
 
+@optItem{timeout,-q,}
+@optItemx{timeout,--quiet,}
+Suppress diagnostics from @command{timeout}.  This allows for more resilient
+operation in edge cases where the output to standard error may stall.
+It also allows capture of @var{command}'s standard error in isolation.
+If both @option{--quiet} and @option{--verbose} are given,
+the last one takes effect.
+
 @optItem{timeout,-s,@w{ }@var{signal}}
 @optItemx{timeout,--signal,=@var{signal}}
 Send this @var{signal} to @var{command} on timeout, rather than the
@@ -18521,8 +18529,12 @@ or a number.  @xref{Signal specifications}.
 
 @optItem{timeout,-v,}
 @optItemx{timeout,--verbose,}
-Diagnose to standard error, any signal sent upon timeout.
+Report signals sent upon timeout, and less important warnings.
 @end table
+
+If writing a diagnostic to standard error blocks,
+@command{timeout} can be delayed in sending a signal or exiting.
+Use @option{--quiet} to avoid such delays after argument checking.
 
 @cindex time units
 @var{duration} is a floating point number in either the current or the

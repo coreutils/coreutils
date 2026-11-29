@@ -80,11 +80,18 @@ cat > exp <<\EOF
 timeout: sending signal 0 to command 'sleep'
 timeout: sending signal KILL to command 'sleep'
 EOF
-for opt in -v --verbose; do
-  timeout --foreground $opt -s0 -k .1 .1 sleep 10 2> errt
+for opt in -v '--foreground --quiet --verbose'; do
+  timeout $opt -s0 -k .1 .1 sleep 10 2> errt
   sed '/^Killed/d' < errt > err || framework_failure_
   compare exp err || fail=1
 done
+
+# A final --quiet suppresses timeout's diagnostics and preserves the
+# command's stderr and exit status.
+echo child > exp || framework_failure_
+timeout -v --quiet -p -s0 .1 $SHELL -c 'echo child >&2; sleep .3; exit 42' 2>err
+test $? = 42 || fail=1
+compare exp err || fail=1
 
 # Ensure we propagate all terminating signals.
 # Specifically here we're testing that SIGPIPE is handled.
@@ -109,10 +116,10 @@ if (trap - XFSZ && ulimit -f 0) 2>/dev/null; then
   ' || fail=1
 fi
 
-# Signal the command and its group before writing to a blocked stderr.
+# Quiet mode must signal the command and its group even with blocked stderr.
 file_seen() { sleep "$1"; test -s "$file"; }
 file=term.seen
-timeout -v .1 $SHELL -c '
+timeout -q .1 $SHELL -c '
   exec 2>/dev/null  # ensure no "Terminated" message blocks the trap
   trap "echo 1 >term.seen" TERM
   yes  # Fill the pipe
@@ -121,23 +128,26 @@ timeout -v .1 $SHELL -c '
   { retry_delay_ file_seen .1 6 || touch term.missed; }
 test -e term.missed && fail=1
 
-# A group-wide SIGKILL must not wait for the verbose diagnostic either.
+# A group-wide SIGKILL must also work with blocked stderr.
 # Redirect in a subshell so a waiting shell's "Killed" diagnostic
 # cannot block on the filled pipe before recording the exit status.
 file=kill.status
-{ (exec timeout -v -s KILL .1 yes 2>&1)
+{ (exec timeout -q -s KILL .1 yes 2>&1)
   echo $? >kill.status; } |
   { retry_delay_ file_seen .1 6 || touch kill.missed; }
 test -e kill.missed && fail=1
 echo 137 > kill.exp || framework_failure_
 compare kill.exp kill.status || fail=1
 
-# --kill-after must interrupt a blocked diagnostic for the initial signal.
+# Quiet mode must escalate with blocked stderr in either process-group mode.
 file=kill-after.status
-{ (exec timeout -v -k .1 .1 $SHELL -c 'trap "" TERM; exec yes >&2' 2>&1)
-  echo $? >kill-after.status; } |
-  { retry_delay_ file_seen .1 6 || touch kill-after.missed; }
-test -e kill-after.missed && fail=1
-compare kill.exp kill-after.status || fail=1
+for opt in '' --foreground; do
+  rm -f "$file"
+  { (exec timeout -q $opt -k .1 .1 $SHELL -c 'trap "" TERM; exec yes >&2' 2>&1)
+    echo $? >"$file"; } |
+    { retry_delay_ file_seen .1 6 || touch kill-after.missed; }
+  test -e kill-after.missed && fail=1
+  compare kill.exp "$file" || fail=1
+done
 
 Exit $fail
