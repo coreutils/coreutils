@@ -277,6 +277,14 @@ cleanup (int sig)
       /* Send the signal directly to the monitored child,
          in case it has itself become group leader,
          or is not running in a separate group.  */
+      if (diagnose)
+        {
+          char signame[MAX (SIG2STR_MAX, INT_BUFSIZE_BOUND (int))];
+          if (sig == 0 || sig2str (sig, signame) != 0)
+            snprintf (signame, sizeof signame, "%d", sig);
+          error (0, 0, _("sending signal %s to command %s"),
+                 signame, quote (command));
+        }
       send_sig (monitored_pid, sig);
 
       /* The normal case is the job has remained in our
@@ -291,8 +299,7 @@ cleanup (int sig)
             }
         }
 
-      /* Do this after send_sig() so the new SIGALRM can't be discarded,
-         but before diagnosing, as the diagnostic could block.  */
+      /* Do this after send_sig() so the new SIGALRM can't be discarded.  */
       if (kill_after)
         {
           int saved_errno = errno; /* settimeout may reset.  */
@@ -301,30 +308,6 @@ cleanup (int sig)
           settimeout (kill_after, false);
           kill_after = 0; /* Don't let later signals reset kill alarm.  */
           errno = saved_errno;
-        }
-
-      /* Diagnose only after sending signals, since stderr could block.
-         Note this implies we don't diagnose a --kill-after without -f,
-         but being killed will be apparent in the exit status and
-         corresponding shell diagnostic at least.  */
-      if (diagnose)
-        {
-          char signame[MAX (SIG2STR_MAX, INT_BUFSIZE_BOUND (int))];
-          if (sig == 0 || sig2str (sig, signame) != 0)
-            snprintf (signame, sizeof signame, "%d", sig);
-
-          /* Let --kill-after interrupt a blocked diagnostic.  Without -f,
-             its group-wide SIGKILL terminates us before diagnosing again.  */
-          sigset_t alarm_set, old_set;
-          sigemptyset (&alarm_set);
-          sigaddset (&alarm_set, SIGALRM);
-          bool restore_mask = (!foreground
-                               && sigprocmask (SIG_UNBLOCK, &alarm_set,
-                                               &old_set) == 0);
-          error (0, 0, _("sending signal %s to command %s"),
-                 signame, quote (command));
-          if (restore_mask)
-            sigprocmask (SIG_SETMASK, &old_set, NULL);
         }
     }
   else if (monitored_pid == -1)
