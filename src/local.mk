@@ -303,6 +303,10 @@ src_sleep_LDADD += $(NANOSLEEP_LIB)
 src_sort_LDADD += $(NANOSLEEP_LIB)
 src_tail_LDADD += $(NANOSLEEP_LIB)
 
+# for select in iopoll
+src_tail_LDADD += $(SELECT_LIB)
+src_tee_LDADD += $(SELECT_LIB)
+
 # for various GMP functions
 src_basenc_LDADD += $(LIBGMP)
 src_expr_LDADD += $(LIBGMP)
