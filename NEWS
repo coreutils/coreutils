@@ -528,6 +528,10 @@ GNU coreutils NEWS                                    -*- outline -*-
   'od --strings' exits promptly upon receiving a write error,
   which is significant when processing many or large input files.
 
+  'pwd' when outputting to tty, uses shell quoting when required, to more
+  robustly escape presented directory names, honoring $QUOTING_STYLE to
+  adjust or disable quoting.
+
   'tail' ensures prompt output when inotify is not being used, and when
   initial reads finish, but subsequent reads might block, which was seen
   e.g. with fifos on NetBSD 10.

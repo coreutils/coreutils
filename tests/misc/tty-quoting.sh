@@ -17,7 +17,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
-print_ver_ basename cksum dirname du ls readlink realpath printf test
+print_ver_ basename cksum dirname du ls pwd readlink realpath printf test
 require_strace_ ioctl
 
 touch 'b ar' || framework_failure_
@@ -79,6 +79,20 @@ for cmd in 'cksum -a sha1 --untagged' 'cksum -a sha1'; do
   # Ensure unquoted doesn't match quoted
   QUOTING_STYLE=literal run_tty_ $cmd "$file" >full_unquoted || fail=1
   compare full_quoted full_unquoted && fail=1
+done
+
+# pwd has no operands, so enter a problematic directory through a symlink
+# so that the logical and physical names are both quoted, and differ.
+mkdir 'd ir' &&
+ln -s 'd ir' 's ym' &&
+cd 's ym' || framework_failure_
+for opt in -L -P; do
+  run_tty_ pwd $opt >quoted || fail=1
+  QUOTING_STYLE=literal run_tty_ pwd $opt >unquoted || fail=1
+
+  env printf '%q\n' "$(cat unquoted)" >printf_quoted || framework_failure_
+
+  compare quoted printf_quoted || fail=1
 done
 
 Exit $fail

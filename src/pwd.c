@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <sys/types.h>
 
+#include "argmatch.h"  /* argmatch($QUOTING_STYLE).  */
 #include "system.h"
 #include "quote.h"
 #include "root-dev-ino.h"
@@ -35,6 +36,9 @@ struct file_name
   char *buf COUNTED_BY (n_alloc);
   char *start;
 };
+
+/* Quote the output, using the default quoting style.  */
+static bool quote_output;
 
 static struct option const longopts[] =
 {
@@ -315,6 +319,13 @@ logical_getcwd (void)
   return NULL;
 }
 
+/* Output the directory name WD, quoting it if appropriate.  */
+static void
+print_wd (char const *wd)
+{
+  puts (quote_output ? quoteN (wd) : wd);
+}
+
 
 int
 main (int argc, char **argv)
@@ -358,12 +369,24 @@ main (int argc, char **argv)
   if (optind < argc)
     error (0, 0, _("ignoring non-option arguments"));
 
+  if (isatty (STDOUT_FILENO))
+    {
+      int qs = getenv_quoting_style ();
+      if (qs < 0)
+        qs = shell_escape_quoting_style;
+      if (qs != literal_quoting_style)
+        {
+          set_quoting_style (NULL, qs);
+          quote_output = true;
+        }
+    }
+
   if (logical)
     {
       char const *wd = logical_getcwd ();
       if (wd)
         {
-          puts (wd);
+          print_wd (wd);
           return EXIT_SUCCESS;
         }
     }
@@ -371,14 +394,14 @@ main (int argc, char **argv)
   char *wd = xgetcwd ();
   if (wd != NULL)
     {
-      puts (wd);
+      print_wd (wd);
       free (wd);
     }
   else
     {
       struct file_name *file_name = file_name_init ();
       robust_getcwd (file_name);
-      puts (file_name->start);
+      print_wd (file_name->start);
       file_name_free (file_name);
     }
 

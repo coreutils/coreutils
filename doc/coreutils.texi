@@ -14843,6 +14843,12 @@ precedence.  If neither option is given, then this implementation uses
 @option{-P} as the default unless the @env{POSIXLY_CORRECT}
 environment variable is set.
 
+When standard output is a terminal,
+the directory name is quoted using the @samp{shell-escape} style.
+The environment variable @env{QUOTING_STYLE} specifies the quoting style.
+Valid quoting styles are:
+@quotingStyles
+
 @mayConflictWithShellBuiltIn{pwd}
 
 @exitstatus
