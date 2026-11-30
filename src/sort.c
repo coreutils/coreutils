@@ -448,6 +448,7 @@ Write sorted concatenation of all FILE(s) to standard output.\n\
       emit_mandatory_arg_note ();
 
       fputs (_("\
+\n\
 Ordering options:\n\
 \n\
 "), stdout);
@@ -468,16 +469,16 @@ Ordering options:\n\
          compare according to general numerical value\n\
 "));
       oputs (_("\
+  -h, --human-numeric-sort\n\
+         compare human readable numbers (e.g., 2K 1G)\n\
+"));
+      oputs (_("\
   -i, --ignore-nonprinting\n\
          consider only printable characters\n\
 "));
       oputs (_("\
   -M, --month-sort\n\
          compare (unknown) < 'JAN' < ... < 'DEC'\n\
-"));
-      oputs (_("\
-  -h, --human-numeric-sort\n\
-         compare human readable numbers (e.g., 2K 1G)\n\
 "));
       oputs (_("\
   -n, --numeric-sort\n\
@@ -551,6 +552,10 @@ Other options:\n\
          write result to FILE instead of standard output\n\
 "));
       oputs (_("\
+      --parallel=N\n\
+         change the number of sorts run concurrently to N\n\
+"));
+      oputs (_("\
   -s, --stable\n\
          stabilize sort by disabling last-resort comparison\n\
 "));
@@ -567,10 +572,6 @@ Other options:\n\
          use DIR for temporaries, not $TMPDIR or %s;\n\
          multiple options specify multiple directories\n\
 "), DEFAULT_TMPDIR);
-      oputs (_("\
-      --parallel=N\n\
-         change the number of sorts run concurrently to N\n\
-"));
       oputs (_("\
   -u, --unique\n\
          output only the first of lines with equal keys;\n\

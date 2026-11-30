@@ -4781,6 +4781,32 @@ Other options are:
 
 @table @samp
 
+@optItem{sort,--batch-size,=@var{nmerge}}
+@cindex number of inputs to merge, nmerge
+Merge at most @var{nmerge} inputs at once.
+
+When @command{sort} has to merge more than @var{nmerge} inputs,
+it merges them in groups of @var{nmerge}, saving the result in
+a temporary file, which is then used as an input in a subsequent merge.
+
+A large value of @var{nmerge} may improve merge performance and decrease
+temporary storage utilization at the expense of increased memory usage
+and I/O@.  Conversely a small value of @var{nmerge} may reduce memory
+requirements and I/O at the expense of temporary storage consumption and
+merge performance.
+
+The value of @var{nmerge} must be at least 2.  The default value is
+currently 16, but this is implementation-dependent and may change in
+the future.
+
+The value of @var{nmerge} may be bounded by a resource limit for open
+file descriptors.  The commands @samp{ulimit -n} or @samp{getconf
+OPEN_MAX} may display limits for your systems; these limits may be
+modified further if your program already has some files open, or if
+the operating system has other limits on the number of open files.  If
+the value of @var{nmerge} exceeds the resource limit, @command{sort}
+silently uses a smaller value.
+
 @optItem{sort,--compress-program,@w{ }@var{prog}}
 Compress any temporary files with the program @var{prog}.
 
@@ -4796,6 +4822,10 @@ files.
 
 White space and the backslash character should not appear in
 @var{prog}; they are reserved for future use.
+
+@optItem{sort,--debug,}
+Highlight the portion of each line used for sorting.
+Also issue warnings about questionable usage to standard error.
 
 @filesZeroFromOption{sort,,sorted output}
 
@@ -4829,36 +4859,6 @@ Example:  To sort on the second field, use @option{--key=2,2}
 See also the @option{--debug} option to help determine the part
 of the line being used in the sort.
 
-@optItem{sort,--debug,}
-Highlight the portion of each line used for sorting.
-Also issue warnings about questionable usage to standard error.
-
-@optItem{sort,--batch-size,=@var{nmerge}}
-@cindex number of inputs to merge, nmerge
-Merge at most @var{nmerge} inputs at once.
-
-When @command{sort} has to merge more than @var{nmerge} inputs,
-it merges them in groups of @var{nmerge}, saving the result in
-a temporary file, which is then used as an input in a subsequent merge.
-
-A large value of @var{nmerge} may improve merge performance and decrease
-temporary storage utilization at the expense of increased memory usage
-and I/O@.  Conversely a small value of @var{nmerge} may reduce memory
-requirements and I/O at the expense of temporary storage consumption and
-merge performance.
-
-The value of @var{nmerge} must be at least 2.  The default value is
-currently 16, but this is implementation-dependent and may change in
-the future.
-
-The value of @var{nmerge} may be bounded by a resource limit for open
-file descriptors.  The commands @samp{ulimit -n} or @samp{getconf
-OPEN_MAX} may display limits for your systems; these limits may be
-modified further if your program already has some files open, or if
-the operating system has other limits on the number of open files.  If
-the value of @var{nmerge} exceeds the resource limit, @command{sort}
-silently uses a smaller value.
-
 @optItem{sort,-o,@w{ }@var{output-file}}
 @optItemx{sort,--output,=@var{output-file}}
 @cindex overwriting of input, allowed
@@ -4879,6 +4879,15 @@ On newer systems, @option{-o} cannot appear after an input file if
 @env{POSIXLY_CORRECT} is set, e.g., @samp{sort F -o F}@.  Portable
 scripts should specify @option{-o @var{output-file}} before any input
 files.
+
+@optItem{sort,--parallel,=@var{n}}
+@cindex multithreaded sort
+Set the number of sorts run in parallel to @var{n}. By default,
+i.e., without @option{--parallel} specified,  @var{n} is set to
+the number of available processors, but limited to 8,
+as performance gains generally diminish after that.
+Using @var{n} threads increases the memory usage by a factor of log @var{n}.
+Also see @ref{nproc invocation}.
 
 @optItem{sort,--random-source,=@var{file}}
 @cindex random source for sorting
@@ -4945,14 +4954,6 @@ once, temporary files are stored in all the directories given.  If you
 have a large sort or merge that is I/O-bound, you can often improve
 performance by using this option to specify directories on different
 file systems.
-
-@optItem{sort,--parallel,=@var{n}}
-@cindex multithreaded sort
-Set the number of sorts run in parallel to @var{n}. By default,
-@var{n} is set to the number of available processors, but limited
-to 8, as performance gains diminish after that.
-Using @var{n} threads increases the memory usage by
-a factor of log @var{n}.  Also see @ref{nproc invocation}.
 
 @optItem{sort,-u,}
 @optItemx{sort,--unique,}
