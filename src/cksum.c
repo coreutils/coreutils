@@ -1605,10 +1605,6 @@ main (int argc, char **argv)
 
   atexit (close_stdout);
 
-  /* Line buffer stdout to ensure lines are written atomically and immediately
-     so that processes running in parallel do not intersperse their output.  */
-  setvbuf (stdout, NULL, _IOLBF, 0);
-
 #if HASH_ALGO_SUM
   char const *short_opts = "rs";
 #elif HASH_ALGO_CKSUM
@@ -1709,6 +1705,11 @@ main (int argc, char **argv)
       default:
         usage (EXIT_FAILURE);
       }
+
+  /* Flush newline-delimited records promptly
+     so that processes running in parallel avoid interspersing their output.  */
+  if (digest_delim == '\n')
+    setvbuf (stdout, NULL, _IOLBF, 0);
 
   min_digest_line_length = MIN_DIGEST_LINE_LENGTH;
 #if HASH_ALGO_BLAKE2 || HASH_ALGO_CKSUM
