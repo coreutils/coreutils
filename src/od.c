@@ -1604,7 +1604,7 @@ dump_strings (void)
       int c = 1;  /* Init to 1 so can distinguish if NUL read.  */
 
       if (0 <= end_offset
-          && (end_offset < string_min || end_offset - string_min < address))
+          && (end_offset <= address || end_offset - address < string_min))
         break;
 
       /* Store consecutive printable characters to BUF.  */

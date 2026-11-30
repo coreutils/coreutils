@@ -54,6 +54,17 @@ printf '\001%10s\000%10s\000' | od -S10 > out || fail=1
 printf '%07o %10s\n' 1 '' 12 '' > exp || framework_failure_
 compare exp out || fail=1
 
+# coreutils 9.8 to 9.12 would loop forever outputting empty strings
+# once the -N limit was reached.  Use head to bound the output in that case.
+printf 'ab\000cd\000ef' | od -N6 -S0 | head -n9 > out &&
+printf '%07o %s\n' 0 ab 3 cd > exp || framework_failure_
+compare exp out || fail=1
+printf 'abcdefgh' | od -N4 -S0 | head -n9 > out &&
+printf '%07o %s\n' 0 abcd > exp || framework_failure_
+compare exp out || fail=1
+od -N0 -S0 < /dev/null | head -n9 > out || framework_failure_
+compare /dev/null out || fail=1
+
 # Ensure T, P and E suffixes work after a 0 or 0x prefix
 od -An -c in > exp || framework_failure_
 for n in 01T 01P 01E 01TB 01PB 01EB 0x1T 0x1P; do

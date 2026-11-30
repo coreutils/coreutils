@@ -259,6 +259,10 @@ GNU coreutils NEWS                                    -*- outline -*-
   a block of uninitialized or previously output data.
   [bug introduced in coreutils-9.4]
 
+  'od --strings=0' with '-N' no longer loops forever, outputting empty
+  strings, once the -N limit is reached.
+  [bug introduced in coreutils-9.8]
+
   'pr' no longer reads past its internal buffer and crashes when it reads more
   than INT_MAX bytes of column data for a single page.
   [This bug was present in "the beginning".]
