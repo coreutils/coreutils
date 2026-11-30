@@ -589,8 +589,12 @@ simple_strtod_float (char const *input_str,
       if (neg_frac)
         return SSE_INVALID_NUMBER;
 
-      /* number of digits in the fractions.  */
-      ptrdiff_t exponent = ptr2 - *endptr;
+      /* Number of digits in the fraction.  Count the digits rather than
+         the bytes consumed, as simple_strtod_int() skips any grouping
+         characters.  */
+      ptrdiff_t exponent = 0;
+      for (char const *p = *endptr; p < ptr2; p++)
+        exponent += c_isdigit (*p);
 
       val_frac /= powerld (10, exponent);
 

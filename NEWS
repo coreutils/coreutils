@@ -251,6 +251,12 @@ GNU coreutils NEWS                                    -*- outline -*-
   the earlier argument, which could corrupt following command line arguments.
   [bug introduced in coreutils-9.0]
 
+  'numfmt' now correctly reads the fractional part of a number containing
+  the locale's grouping character.  Previously the fraction was scaled by
+  the number of bytes rather than digits read, e.g., in an en_US.UTF-8
+  locale '1.23,4' was read as 1.0234 instead of 1.234.
+  [bug introduced in coreutils-9.9]
+
   'od' now exits gracefully when offsets overflow integer limits.
   [This bug was present in "the beginning".]
 

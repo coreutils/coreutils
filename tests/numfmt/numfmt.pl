@@ -1216,11 +1216,11 @@ my @Locale_Tests =
              {ENV=>"LC_ALL=$locale"}],
 
      # Input with locale's grouping
-     ['lcl-strtod-1', '--from=si 1${lg}234K', {OUT=>"1234000"},
+     ['lcl-strtod-1', "--from=si '1${lg}234K'", {OUT=>"1234000"},
              {ENV=>"LC_ALL=$locale"}],
 
      # Input with locale's grouping.  Note position not validated.
-     ['lcl-strtod-2', '--from=si 12${lg}34K', {OUT=>"1234000"},
+     ['lcl-strtod-2', "--from=si '12${lg}34K'", {OUT=>"1234000"},
              {ENV=>"LC_ALL=$locale"}],
 
      # Input with locale's decimal-point
@@ -1228,7 +1228,16 @@ my @Locale_Tests =
              {ENV=>"LC_ALL=$locale"}],
 
      # Input with locale's grouping and decimal-point
-     ['lcl-strtod-4', '--from=si 1${lg}23,4K', {OUT=>"123400"},
+     ['lcl-strtod-4', "--from=si '1${lg}23,4K'", {OUT=>"123400"},
+             {ENV=>"LC_ALL=$locale"}],
+
+     # Grouping after the decimal-point is ignored like elsewhere,
+     # i.e., it doesn't scale the fraction.
+     ['lcl-strtod-5', "--from=si '1,2${lg}5K'", {OUT=>"1250"},
+             {ENV=>"LC_ALL=$locale"}],
+
+     # Likewise for the precision taken from the input.
+     ['lcl-strtod-6', "'1,2${lg}5'", {OUT=>"1,25"},
              {ENV=>"LC_ALL=$locale"}],
 
      ['lcl-dbl-to-human-1', '--to=si 1100', {OUT=>"1,1k"},
