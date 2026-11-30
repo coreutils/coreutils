@@ -28,6 +28,7 @@
 #include "fcntl--.h"
 #include "fts-missing.h"
 #include "ignore-value.h"
+#include "issymlinkat.h"
 #include "root-dev-ino.h"
 #include "xfts.h"
 
@@ -423,13 +424,22 @@ change_file_owner (FTS *fts, FTSENT *ent,
         {
           ok = (lchownat (fts->fts_cwd_fd, file, uid, gid) == 0);
 
-          /* Ignore any error due to lack of support; POSIX requires
-             this behavior for top-level symbolic links with -h, and
-             implies that it's required for all symbolic links.  */
+          /* Ignore unsupported ownership changes only for symlinks, as POSIX
+             requires for command-line symlinks with -h.  Check the name here
+             since FTS may have followed the link (e.g., with -RhL).  */
           if (!ok && is_ENOTSUP (errno))
             {
-              ok = true;
-              symlink_changed = false;
+              int chown_errno = errno;
+              int is_symlink = issymlinkat (fts->fts_cwd_fd, file);
+              if (is_symlink < 0 && ignore_missing
+                  && ignorable_traversal_errno (errno))
+                return true;
+              if (is_symlink == 1)
+                {
+                  ok = true;
+                  symlink_changed = false;
+                }
+              errno = chown_errno;
             }
         }
       else
