@@ -132,6 +132,7 @@ all_root_tests =				\
   tests/nproc/nproc-quota-systemd.sh		\
   tests/chcon/chcon.sh				\
   tests/chroot/chroot-credentials.sh		\
+  tests/chroot/chroot-userspec-uid.sh		\
   tests/misc/selinux.sh				\
   tests/truncate/truncate-owned-by-other.sh	\
   tests/mkdir/writable-under-readonly.sh	\

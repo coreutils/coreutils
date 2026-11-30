@@ -379,11 +379,17 @@ main (int argc, char **argv)
             gid = pwd->pw_gid;
           username = pwd->pw_name;
         }
-      else if (gid_unset (gid))
+      else
         {
-          error (EXIT_CANCELED, errno,
-                 _("no group specified for unknown uid: %ju"),
-                 (uintmax_t) uid);
+          if (gid_unset (gid))
+            error (EXIT_CANCELED, errno,
+                   _("no group specified for unknown uid: %ju"),
+                   (uintmax_t) uid);
+
+          /* UID is unknown in the chroot, so treat like any unknown ID.  */
+          username = NULL;
+          if (! groups)
+            n_gids = 0;
         }
     }
 
