@@ -489,6 +489,7 @@ all_tests =					\
   tests/sort/sort-locale.sh			\
   tests/sort/sort-merge.pl			\
   tests/sort/sort-merge-fdlimit.sh		\
+  tests/sort/sort-merge-race.sh			\
   tests/sort/sort-month.sh			\
   tests/sort/sort-exit-early.sh			\
   tests/sort/sort-rand.sh			\

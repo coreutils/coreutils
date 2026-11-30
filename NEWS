@@ -327,6 +327,12 @@ GNU coreutils NEWS                                    -*- outline -*-
   the same input file more than once.
   [bug introduced in coreutils-8.8]
 
+  'sort' with multiple threads no longer has a data race, where a thread
+  could use lines that another thread had not yet completely stored.
+  This could theoretically result in invalid memory access or incorrect
+  output on systems with weakly ordered memory, like aarch64.
+  [bug introduced in coreutils-8.8]
+
   'split --hex-suffixes=FROM' now generates consecutive suffixes when FROM
   contains any of the digits a to f.  Previously it read beyond the suffix
   alphabet, giving arbitrary and repeated file names, thus losing output.

@@ -3857,10 +3857,15 @@ write_unique (struct line const *line, FILE *tfp, char const *temp_output)
    merge tree.  Merge a number of lines appropriate for this merge
    level, assuming TOTAL_LINES is the total number of lines.
 
-   If merging at the top level, send output to TFP.  TEMP_OUTPUT is
-   the name of TFP, or is null if TFP is standard output.  */
+   If merging at the top level, send output to TFP, and return NULL.
+   TEMP_OUTPUT is the name of TFP, or is null if TFP is standard output.
 
-static void
+   Otherwise, merge to the parent's buffer and return the new end of
+   the lines available there.  Do not store that into *NODE->dest,
+   as another thread may be merging the parent; the caller must
+   do so while holding the parent's lock.  */
+
+static struct line *
 mergelines_node (struct merge_node *restrict node, size_t total_lines,
                  FILE *tfp, char const *temp_output)
 {
@@ -3869,11 +3874,12 @@ mergelines_node (struct merge_node *restrict node, size_t total_lines,
   size_t to_merge = MAX_MERGE (total_lines, node->level);
   size_t merged_lo;
   size_t merged_hi;
+  struct line *dest = NULL;
 
   if (node->level > MERGE_ROOT)
     {
       /* Merge to destination buffer. */
-      struct line *dest = *node->dest;
+      dest = *node->dest;
       while (node->lo != node->end_lo && node->hi != node->end_hi && to_merge--)
         if (compare (node->lo - 1, node->hi - 1) <= 0)
           *--dest = *--node->lo;
@@ -3889,7 +3895,6 @@ mergelines_node (struct merge_node *restrict node, size_t total_lines,
       else if (node->nlo == merged_lo)
         while (node->hi != node->end_hi && to_merge--)
           *--dest = *--node->hi;
-      *node->dest = dest;
     }
   else
     {
@@ -3922,6 +3927,7 @@ mergelines_node (struct merge_node *restrict node, size_t total_lines,
   merged_hi = hi_orig - node->hi;
   node->nlo -= merged_lo;
   node->nhi -= merged_hi;
+  return dest;
 }
 
 /* Into QUEUE, insert NODE if it is not already queued, and if one of
@@ -3940,15 +3946,18 @@ queue_check_insert (struct merge_node_queue *queue, struct merge_node *node)
     }
 }
 
-/* Into QUEUE, insert NODE's parent if the parent can now be worked on.  */
+/* Make the lines that NODE has merged, which now end at DEST, available
+   to NODE's parent, and into QUEUE, insert the parent if it can now be
+   worked on.  DEST is ignored if NODE is the MERGE_ROOT node.  */
 
 static void
 queue_check_insert_parent (struct merge_node_queue *queue,
-                           struct merge_node *node)
+                           struct merge_node *node, struct line *dest)
 {
   if (node->level > MERGE_ROOT)
     {
       lock_node (node->parent);
+      *node->dest = dest;
       queue_check_insert (queue, node->parent);
       unlock_node (node->parent);
     }
@@ -3981,9 +3990,10 @@ merge_loop (struct merge_node_queue *queue,
           queue_insert (queue, node);
           break;
         }
-      mergelines_node (node, total_lines, tfp, temp_output);
+      struct line *dest = mergelines_node (node, total_lines, tfp,
+                                           temp_output);
       queue_check_insert (queue, node);
-      queue_check_insert_parent (queue, node);
+      queue_check_insert_parent (queue, node, dest);
 
       unlock_node (node);
     }
