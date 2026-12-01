@@ -325,9 +325,19 @@ main (int argc, char **argv)
         error (EXIT_FAILURE, errno, _("cannot stat %s"), quoteaf (ref_file));
       if (usable_st_size (&sb))
         file_size = sb.st_size;
+      else if (S_ISFIFO (sb.st_mode))
+        {
+          /* We know that a subsequent lseek on REF_FILE, assuming it is not
+             replaced before calling open, would fail with ESPIPE.  Set errno
+             here instead of opening REF_FILE to avoid disturbing any process
+             that has opened the REF_FILE FIFO for writing and is waiting for
+             a reader.  */
+          errno = ESPIPE;
+        }
       else
         {
-          /* O_NONBLOCK so we do not hang forever on a FIFO with no writer.  */
+          /* Use O_NONBLOCK, since REF_FILE may have been replaced with a
+             FIFO following the previous stat call.  */
           int ref_fd = open (ref_file, O_RDONLY | O_NONBLOCK);
           if (0 <= ref_fd)
             {

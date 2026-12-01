@@ -18,6 +18,7 @@
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ truncate
+getlimits_
 
 mkfifo_or_skip_ fifo
 
@@ -29,5 +30,24 @@ test "$?" = 124 && fail=1
 touch file || framework_failure_
 timeout 10 truncate --reference=fifo file 2>/dev/null
 test "$?" = 124 && fail=1
+
+rm -f file &&
+echo "truncate: cannot get the size of 'fifo': $ESPIPE" >exp-err &&
+echo a >exp-fifo-out || framework_failure_
+# Terminate any background process.
+cleanup_() { kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; pid=; }
+timeout 10 "$SHELL" -c 'cat exp-fifo-out >fifo' & pid=$!
+# Try to give the shell some time to open the fifo for writing.
+# Note that the test will still pass if it takes longer, but it will
+# not be very useful.
+sleep .1
+returns_ 1 truncate --reference=fifo file >out 2>err || fail=1
+timeout 10 cat fifo >fifo-out || fail=1
+wait $pid || fail=1
+pid=
+compare /dev/null out || fail=1
+compare exp-err err || fail=1
+compare exp-fifo-out fifo-out || fail=1
+returns_ 1 test -f fifo || fail=1
 
 Exit $fail

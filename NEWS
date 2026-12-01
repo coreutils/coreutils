@@ -427,6 +427,11 @@ GNU coreutils NEWS                                    -*- outline -*-
   generates a SIGPIPE or SIGXFSZ signal.
   [bug introduced in coreutils-9.10]
 
+  'truncate --reference=R' now avoids opening R when it is a FIFO.  Previously,
+  it briefly opened it for reading, causing another process that opened it for
+  writing to receive a SIGPIPE signal.
+  [bug introduced in coreutils-8.17]
+
   'unexpand' no longer overflows a heap buffer on non-GLIBC platforms,
   given whitespace characters whose display width is negative.  E.g.,
   this edge case can occur with \u0085 (next line) characters on musl.
