@@ -86,6 +86,13 @@ my @Tests =
   # coreutils-8.5's tac would double-free its primary buffer.
   ['double-free', {IN=>$long_line}, {OUT=>$long_line}],
 
+  # In coreutils v5.3.0 to v9.12 a short block at the start of the first file
+  # used to make tac report "memory exhausted" while processing the second file.
+  ['long-lines',
+   do { my $a = 'a' x (5 * $INITIAL_READSIZE - 1) . "\n";
+        my $b = 'b' x (3 * $INITIAL_READSIZE - 1) . "\n";
+        ({IN=>$a}, {IN=>$b}, {OUT=>$a . $b}); }],
+
   # coreutils-9.12 and earlier would crash due to a heap over-read.
   ['buf-sep-1', '-s abc',
    do { my $sep_x = 'x' x $INITIAL_READSIZE;

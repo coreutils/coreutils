@@ -331,30 +331,26 @@ tac_seekable (int input_fd, char const *file, off_t file_pos)
               G_buffer = newbuffer;
             }
 
-          /* Back up to the start of the next bufferfull of the file.  */
-          if (file_pos >= read_size)
-            file_pos -= read_size;
-          else
-            {
-              read_size = file_pos;
-              file_pos = 0;
-            }
+          /* A short block at the start of this file does not change
+             the buffer size used for subsequent files.  */
+          idx_t n_to_read = MIN (file_pos, read_size);
+          file_pos -= n_to_read;
           if (lseek (input_fd, file_pos, SEEK_SET) < 0)
             error (0, errno, _("%s: seek failed"), quotef (file));
 
           /* Shift the pending record data right to make room for the new.
              The source and destination regions probably overlap.  */
-          memmove (G_buffer + read_size, G_buffer, saved_record_size);
-          past_end = G_buffer + read_size + saved_record_size;
+          memmove (G_buffer + n_to_read, G_buffer, saved_record_size);
+          past_end = G_buffer + n_to_read + saved_record_size;
           /* For non-regexp searches, avoid unnecessary scanning.
              Keep our position before pending data, so a match doesn't
              extend beyond PAST_END or overlap with the previous match.  */
           if (sentinel_length)
-            match_start = G_buffer + read_size + MIN (0, search_offset);
+            match_start = G_buffer + n_to_read + MIN (0, search_offset);
           else
             match_start = past_end;
 
-          if (full_read (input_fd, G_buffer, read_size) != read_size)
+          if (full_read (input_fd, G_buffer, n_to_read) != n_to_read)
             {
               error (0, errno, _("%s: read error"), quotef (file));
               return false;
