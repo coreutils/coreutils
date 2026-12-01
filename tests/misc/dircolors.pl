@@ -72,6 +72,10 @@ my @Tests =
               "Try 'dircolors --help' for more information.\n"},
       {EXIT => 1}],
 
+     ['unrecognized-1', '-b', {IN => {f => "TERM *\nUNRECOGNIZED 1\n"}},
+      {ERR => "dircolors: f:2: unrecognized keyword 'UNRECOGNIZED'\n"},
+      {EXIT => 1}],
+
      ['print-ls-colors', '--print-ls-colors', {IN => "OWT 40;33\n"},
       {OUT => "\x1B[40;33mtw\t40;33\x1B[0m\n"}],
 

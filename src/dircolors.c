@@ -408,7 +408,7 @@ dc_parse_stream (FILE *fp, char const *filename)
         {
           error (0, 0, _("%s:%td: unrecognized keyword %s"),
                  (filename ? quotef (filename) : _("<internal>")),
-                 line_number, quote (keywd));
+                 line_number, quote_n (1, keywd));
           ok = false;
         }
 
