@@ -106,4 +106,20 @@ if test "$(locale charmap 2>/dev/null | sed 's/gb/GB/')" = GB18030; then
   compare exp out || fail=1
 fi
 
+# In CP1255, glibc <= 2.44 incorrectly sets MB_CUR_MAX=1
+# Ensure glibc with or without the bug is handled appropriately
+# The GLIBC issue is https://sourceware.org/PR35092
+export LC_ALL= LC_CTYPE=yi_US LC_MESSAGES=C
+if test "$(locale charmap 2>/dev/null)" = CP1255; then
+
+  delims=$(env printf '\351\304')
+  paste -s -d "$delims" f3 > out || fail=1
+  if test "$(locale ctype-mb-cur-max 2>/dev/null)" = 1; then
+    env printf '1\3512\3043\n' > exp || framework_failure_
+  else
+    env printf '1\351\3042\351\3043\n' > exp || framework_failure_
+  fi
+  compare exp out || fail=1
+fi
+
 Exit $fail

@@ -140,6 +140,10 @@ collapse_escapes (char const *strptr)
 
       copy_character:;
       mcel_t g = mcel_scanz (s);
+      /* Avoid https://sourceware.org/PR35092,
+         by treating invalid decodings as unibyte.  */
+      if (MB_CUR_MAX < g.len)
+        g.len = 1;
       strout = mempcpy (strout, s, g.len);
       s += g.len;
       delim_lens[idx++] = g.len;
