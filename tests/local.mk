@@ -428,6 +428,7 @@ all_tests =					\
   tests/nproc/nproc-positive.sh			\
   tests/nproc/nproc-override.sh			\
   tests/numfmt/numfmt.pl			\
+  tests/numfmt/mb-delim-len.sh			\
   tests/numfmt/mb-non-utf8.sh			\
   tests/misc/option-aliases.sh			\
   tests/od/od-N.sh				\

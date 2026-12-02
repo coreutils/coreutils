@@ -1340,7 +1340,9 @@ process_suffixed_number (char *text, long double *result,
 
   if (suffix)
     {
-      if (mbs_endswith (text, suffix))
+      /* Explicit str_endswith to avoid https://sourceware.org/PR35092  */
+      if (MB_CUR_MAX == 1
+          ? str_endswith (text, suffix) : mbs_endswith (text, suffix))
         {
           saved_suffix = *(text + strlen (text) - strlen (suffix));
           *(text + strlen (text) - strlen (suffix)) = '\0';
@@ -1613,6 +1615,10 @@ main (int argc, char **argv)
           if (optarg[0] != '\0')
             {
               mcel_t g = mcel_scanz (optarg);
+              /* Avoid https://sourceware.org/PR35092.  */
+              if (MB_CUR_MAX < g.len)
+                error (EXIT_FAILURE, 0,
+                       _("invalid delimiter decoding detected"));
               /* Note we always allow single bytes, especially since mcel
                  explicitly does not avoid https://sourceware.org/PR29511
                  I.e., we ignore g.err, and rely on g.len==1 with g.err.  */
