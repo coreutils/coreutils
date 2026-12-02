@@ -38,6 +38,10 @@ static colno extend_size = 0;
 /* If nonzero, an increment for additional tab stops after the last specified.*/
 static colno increment_size = 0;
 
+/* Whether a '/' or '+' specifier was already seen.  */
+static bool extend_seen = false;
+static bool increment_seen = false;
+
 /* The maximum distance between tab stops.  */
 idx_t max_column_width;
 
@@ -96,39 +100,31 @@ add_tab_stop (colno tabval)
 static bool
 set_extend_size (colno tabval)
 {
-  bool ok = true;
-
-  if (extend_size)
+  if (extend_seen)
     {
-      error (0, 0,
-             _("'/' specifier only allowed"
-               " with the last value"));
-      ok = false;
+      error (0, 0, _("'/' specifier only allowed with the last value"));
+      return false;
     }
+
+  extend_seen = true;
   extend_size = tabval;
-
   set_max_column_width (extend_size);
-
-  return ok;
+  return true;
 }
 
 static bool
 set_increment_size (colno tabval)
 {
-  bool ok = true;
-
-  if (increment_size)
+  if (increment_seen)
     {
-      error (0,0,
-             _("'+' specifier only allowed"
-               " with the last value"));
-      ok = false;
+      error (0, 0, _("'+' specifier only allowed with the last value"));
+      return false;
     }
+
+  increment_seen = true;
   increment_size = tabval;
-
   set_max_column_width (increment_size);
-
-  return ok;
+  return true;
 }
 
 /* Add the comma or blank separated list of tab stops STOPS
@@ -252,7 +248,7 @@ validate_tab_stops (colno const *tabs, idx_t entries)
       prev_tab = tabs[i];
     }
 
-  if (increment_size && extend_size)
+  if (increment_seen && extend_seen)
     error (EXIT_FAILURE, 0, _("'/' specifier is mutually exclusive with '+'"));
 }
 

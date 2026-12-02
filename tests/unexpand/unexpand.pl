@@ -101,6 +101,19 @@ my @Tests =
      ['obs-ovflo', "-$limits->{UINTMAX_OFLOW}", {IN=>''}, {OUT=>''},
       {EXIT => 1}, {ERR => "$prog: tab stop is too large\n"}],
 
+     # A specifier with a zero value must still be counted.
+     ['spec-zero1', '--tabs=/0,5', {IN=>''}, {OUT=>''}, {EXIT => 1},
+      {ERR => "$prog: '/' specifier only allowed with the last value\n"}],
+     ['spec-zero2', '-t+0 -t+5', {IN=>''}, {OUT=>''}, {EXIT => 1},
+      {ERR => "$prog: '+' specifier only allowed with the last value\n"}],
+     ['spec-zero3', '--tabs=/0,+5', {IN=>''}, {OUT=>''}, {EXIT => 1},
+      {ERR => "$prog: '/' specifier is mutually exclusive with '+'\n"}],
+     ['spec-zero4', '-t/0 -t+0', {IN=>''}, {OUT=>''}, {EXIT => 1},
+      {ERR => "$prog: '/' specifier is mutually exclusive with '+'\n"}],
+
+     # A separate -t can add explicit stops after a '/' or '+' specifier.
+     ['split1', '-t/0 -t5', {IN=>"     x"},    {OUT=>"\tx"}],
+     ['split2', '-t+3 -t5', {IN=>"        x"}, {OUT=>"\t\tx"}],
 
      # Test input with backspaces '\b' ('bs1' is the baseline, without \b)
      # Note: If users report errors in these tests, copy&pasting results from

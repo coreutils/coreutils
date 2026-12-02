@@ -199,6 +199,32 @@ my @Tests =
    ['e7', '--tabs=3/', {IN=>''}, {OUT=>''}, {EXIT=>1},
     {ERR => "$prog: '/' specifier not at start of number: '/'\n"}],
 
+   # A specifier with a zero value must still be counted, both within
+   # one tab list and across separate -t options.
+   ['e8', '--tabs=/0,5', {IN=>''}, {OUT=>''}, {EXIT=>1},
+    {ERR => "$prog: '/' specifier only allowed with the last value\n"}],
+   ['e9', '--tabs=+0,+5', {IN=>''}, {OUT=>''}, {EXIT=>1},
+    {ERR => "$prog: '+' specifier only allowed with the last value\n"}],
+   ['e10', '--tabs=/0,+5', {IN=>''}, {OUT=>''}, {EXIT=>1},
+    {ERR => "$prog: '/' specifier is mutually exclusive with '+'\n"}],
+   ['e10a', '-t/0 -t+0', {IN=>''}, {OUT=>''}, {EXIT=>1},
+    {ERR => "$prog: '/' specifier is mutually exclusive with '+'\n"}],
+   ['e11', '-t/0 -t/5', {IN=>''}, {OUT=>''}, {EXIT=>1},
+    {ERR => "$prog: '/' specifier only allowed with the last value\n"}],
+   ['e12', '-t+0 -t+5', {IN=>''}, {OUT=>''}, {EXIT=>1},
+    {ERR => "$prog: '+' specifier only allowed with the last value\n"}],
+
+   # A single zero-valued specifier is still accepted, and means
+   # "no extension", that is, a default tab size of 8.
+   ['e13', '--tabs=/0', {IN=>"a\tb"}, {OUT=>"a       b"}],
+   ['e14', '--tabs=+0', {IN=>"a\tb"}, {OUT=>"a       b"}],
+
+   # A separate -t can add explicit stops after a '/' or '+' specifier.
+   ['split1', '-t/0 -t5',   {IN=>"\tx"},     {OUT=>"     x"}],
+   ['split2', '-t+0 -t5',   {IN=>"\tx"},     {OUT=>"     x"}],
+   ['split3', '-t /3 -t 4', {IN=>"\t\t\tx"}, {OUT=>"         x"}],
+   ['split4', '-t +2 -t 4', {IN=>"\t\t\tx"}, {OUT=>"        x"}],
+
    # A bare '-' is standard input.
    ['stdin-dash', '-', {IN_PIPE=>"stdin\n"}, {IN=>{f=>"file\n"}},
     {OUT=>"stdin\nfile\n"}],
