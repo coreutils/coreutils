@@ -476,8 +476,9 @@ enum simple_strtod_error
    so that signbit() isn't required to determine the sign of -0..
    ENDPTR is required (unlike strtod) and is used to store a pointer
    to the character after the last character used in the conversion.
+   If GROUPING_OK, skip the locale's grouping character between digits.
 
-   Note locale'd grouping is not supported,
+   Note the position of grouping characters is not validated,
    nor is skipping of white-space supported.
 
    Returns:
@@ -486,7 +487,7 @@ enum simple_strtod_error
       SSE_OVERFLOW          - if more than 33 digits (999Q) were used.
       SSE_INVALID_NUMBER    - if no digits were found.  */
 static enum simple_strtod_error
-simple_strtod_int (char const *input_str,
+simple_strtod_int (char const *input_str, bool grouping_ok,
                    char **endptr, long double *value, bool *negative)
 {
   enum simple_strtod_error e = SSE_OK;
@@ -524,7 +525,7 @@ simple_strtod_int (char const *input_str,
 
       ++(*endptr);
 
-      if (thousands_sep_length > 0
+      if (grouping_ok && thousands_sep_length > 0
           && STREQ_LEN (*endptr, thousands_sep, thousands_sep_length)
           && c_isdigit ((*endptr)[thousands_sep_length]))
         (*endptr) += thousands_sep_length;
@@ -547,8 +548,7 @@ simple_strtod_int (char const *input_str,
    to the character after the last character used in the conversion.
    PRECISION is optional and used to indicate fractions are present.
 
-   Note locale'd grouping is not supported,
-   nor is skipping of white-space supported.
+   Note skipping of white-space is not supported.
 
    Returns:
       SSE_OK - valid number.
@@ -567,8 +567,7 @@ simple_strtod_float (char const *input_str,
   if (precision)
     *precision = 0;
 
-  /* TODO: accept locale'd grouped values for the integral part.  */
-  e = simple_strtod_int (input_str, endptr, value, &negative);
+  e = simple_strtod_int (input_str, true, endptr, value, &negative);
   if (e != SSE_OK && e != SSE_OK_PRECISION_LOSS)
     return e;
 
@@ -581,7 +580,7 @@ simple_strtod_float (char const *input_str,
 
       (*endptr) += decimal_point_length;
       enum simple_strtod_error e2 =
-        simple_strtod_int (*endptr, &ptr2, &val_frac, &neg_frac);
+        simple_strtod_int (*endptr, false, &ptr2, &val_frac, &neg_frac);
       if (e2 != SSE_OK && e2 != SSE_OK_PRECISION_LOSS)
         return e2;
       if (e2 == SSE_OK_PRECISION_LOSS)
@@ -620,7 +619,6 @@ simple_strtod_float (char const *input_str,
    ALLOWED_SCALING determines the scaling supported.
 
    TODO:
-     support locale'd grouping
      accept scientific and hex floats (probably use strtold directly)
 
    Returns:

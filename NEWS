@@ -251,6 +251,12 @@ GNU coreutils NEWS                                    -*- outline -*-
   the earlier argument, which could corrupt following command line arguments.
   [bug introduced in coreutils-9.0]
 
+  'numfmt' no longer accepts the locale's grouping character after the decimal
+  point.  Previously each byte of such a grouping character was counted as a
+  fractional digit, so that for example in the en_US locale, '0.9,9M' was
+  silently converted to 99000 rather than being diagnosed as invalid.
+  [bug introduced in coreutils-9.9]
+
   'od' now exits gracefully when offsets overflow integer limits.
   [This bug was present in "the beginning".]
 
