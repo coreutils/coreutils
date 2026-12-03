@@ -75,6 +75,9 @@ static bool print_linelength;
 /* The print width of each count.  */
 static int number_width;
 
+/* Quote file names in the output, using the default quoting style.  */
+static bool quote_output;
+
 /* True if we have ever read the standard input. */
 static bool have_read_stdin;
 
@@ -259,14 +262,14 @@ maybe_c32isnbspace (char32_t wc)
 }
 
 /* FILE is the name of the file (or null for standard input)
-   associated with the specified counters.  */
+   associated with the specified counters.  Quote FILE if QUOTE.  */
 static void
 write_counts (uintmax_t lines,
               uintmax_t words,
               uintmax_t chars,
               uintmax_t bytes,
               intmax_t linelength,
-              char const *file)
+              char const *file, bool quote)
 {
   static char const format_sp_int[] = " %*s";
   char const *format_int = format_sp_int + 1;
@@ -296,7 +299,8 @@ write_counts (uintmax_t lines,
   if (print_linelength)
     printf (format_int, number_width, imaxtostr (linelength, buf));
   if (file)
-    printf (" %s", strchr (file, '\n') ? quotef (file) : file);
+    printf (" %s", (quote ? quoteN (file)
+                    : strchr (file, '\n') ? quotef (file) : file));
   putchar ('\n');
 
   if (ferror (stdout))
@@ -703,7 +707,8 @@ wc (int fd, char const *file_x, struct fstatus *fstatus)
     chars = bytes;
 
   if (total_mode != total_only)
-    write_counts (lines, words, chars, bytes, linelength, file_x);
+    write_counts (lines, words, chars, bytes, linelength, file_x,
+                  quote_output);
 
   total_lines_overflow |= ckd_add (&total_lines, total_lines, lines);
   total_words_overflow |= ckd_add (&total_words, total_words, words);
@@ -882,6 +887,18 @@ main (int argc, char **argv)
         usage (EXIT_FAILURE);
       }
 
+  if (isatty (STDOUT_FILENO))
+    {
+      int qs = getenv_quoting_style ();
+      if (qs < 0)
+        qs = shell_escape_quoting_style;
+      if (qs != literal_quoting_style)
+        {
+          set_quoting_style (NULL, qs);
+          quote_output = true;
+        }
+    }
+
   if (! (print_lines || print_words || print_chars || print_bytes
          || print_linelength))
     print_lines = print_words = print_bytes = true;
@@ -1058,7 +1075,7 @@ main (int argc, char **argv)
 
       write_counts (total_lines, total_words, total_chars, total_bytes,
                     max_line_length,
-                    total_mode != total_only ? _("total") : NULL);
+                    total_mode != total_only ? _("total") : NULL, false);
     }
 
   argv_iter_free (ai);

@@ -586,6 +586,10 @@ GNU coreutils NEWS                                    -*- outline -*-
   in the unusual case where they turn 'timeout' into their tracer
   using ptrace with the PTRACE_TRACEME option.
 
+  'wc' when outputting to tty, uses shell quoting when required, to more
+  robustly escape presented file names, honoring $QUOTING_STYLE to
+  adjust or disable quoting.
+
   'wc -m' counts ASCII up to 14x faster, and UTF-8 up to 7x faster.
 
   Commands that support hardware acceleration like 'cksum' and 'wc',
