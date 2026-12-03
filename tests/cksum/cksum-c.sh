@@ -103,6 +103,20 @@ touch "$awkward_file" || framework_failure_
 cksum -a sha1 "$awkward_file" > tag-awkward.sum || framework_failure_
 cksum --check tag-awkward.sum || fail=1
 
+# Round-trip a name containing backslash, newline and a non-UTF-8 byte.
+awkward_file=$(printf 'a\\b\n\377')
+if touch "$awkward_file"; then
+  for algo in sha256 blake2b; do
+    for format in --tag --untagged; do
+      printf 'contents\n' > "$awkward_file" || framework_failure_
+      cksum -a $algo $format "$awkward_file" > escaped.sum || fail=1
+      cksum -a $algo --strict --check escaped.sum || fail=1
+      printf 'changed\n' > "$awkward_file" || framework_failure_
+      returns_ 1 cksum -a $algo --status --check escaped.sum || fail=1
+    done
+  done
+fi
+
 # Check common signed checksums format works in non strict mode
 cat >> signed_CHECKSUMS <<\EOF
 -----BEGIN PGP SIGNED MESSAGE-----
