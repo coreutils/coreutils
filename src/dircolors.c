@@ -239,10 +239,21 @@ append_quoted (char const *str)
             break;
 
           case '!':
-            /* Prevent 'csh' from doing history substitution.  */
-            if (syntax == SHELL_SYNTAX_C)
-              APPEND_CHAR ('\\');
             need_backslash = true;
+            if (syntax == SHELL_SYNTAX_C)
+              {
+                /* Prevent 'csh' from doing history substitution.
+                   Make sure that the backslash always follows a single
+                   quote to prevent the previous character from combining
+                   with a backslash to create a single multi-byte character,
+                   leaving the '!' unescaped.  */
+                APPEND_CHAR ('\'');
+                APPEND_CHAR ('\\');
+                APPEND_CHAR ('!');
+                APPEND_CHAR ('\'');
+                ++str;
+                continue;
+              }
             break;
 
           case ':':

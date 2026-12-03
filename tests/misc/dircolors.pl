@@ -79,10 +79,15 @@ my @Tests =
      ['print-ls-colors', '--print-ls-colors', {IN => "OWT 40;33\n"},
       {OUT => "\x1B[40;33mtw\t40;33\x1B[0m\n"}],
 
-     ['csh-history-sub', '-c',
+     ['csh-history-sub-1', '-c',
       {IN => "*.a!#^:s\\LS_COLORS\\' ; touch ./a; echo '\n"},
-      {OUT => ("setenv LS_COLORS '*.a\\!#^:s\\LS_COLORS\\'\\''=; "
+      {OUT => ("setenv LS_COLORS '*.a'\\!'#^:s\\LS_COLORS\\'\\''=; "
                . "touch ./a; echo '\\'':'\n")}],
+     ['csh-history-sub-2', '-c', {IN => "*.a\xB1!b 01;31\n"},
+      {OUT => "setenv LS_COLORS '*.a\xB1'\\!'b=01;31:'\n"}],
+
+     ['sh-no-history-sub-1', '-b', {IN => "*.a!b 01;31\n"},
+      {OUT => "LS_COLORS='*.a!b=01;31:';\nexport LS_COLORS\n"}],
 
      # CAREFUL: always specify the -b option, unless explicitly testing
      # for csh syntax output, or --print-ls-color output.
