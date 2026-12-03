@@ -24,7 +24,7 @@ export LC_ALL=zh_CN.gb18030
 test "$(locale charmap 2>/dev/null | sed 's/gb/GB/')" = GB18030 ||
   skip_ 'GB18030 charset support not detected'
 
-# Requires support for strchr(), mbschr(), and mbsstr() respectively.
+# Exercise single-byte and multibyte delimiters.
 # Note 0xFF is invalid in GB18030, but we support all single byte delimiters.
 for delim in ',' ':' "$(env printf '\xa2\xe3')" "$(env printf '\xff')"; do
   num_out=$(numfmt --from=si --field=2 -d "$delim" "1${delim}2K")

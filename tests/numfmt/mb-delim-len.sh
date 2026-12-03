@@ -50,6 +50,26 @@ if test "$(locale charmap 2>/dev/null)" = CP1255; then
   fi
 fi
 
-test "$tested" = 1 || skip_ 'CP1255 not supported'
+# U+FF0C (fullwidth comma) has two encodings in EUC-TW.
+export LC_ALL=zh_TW.euctw
+short=$(env printf '\241\242')
+long=$(env printf '\216\241\241\242')
+if test "$(locale charmap 2>/dev/null)" = EUC-TW \
+   && numfmt -d "$long" </dev/null; then
+  tested=1
+  for delim in "$short" "$long"; do
+    alias=$short
+    test "$delim" = "$short" && alias=$long
+    # Keep the alias in field 1 and split at the exact delimiter, if present.
+    prefix="a${alias}bc"
+    numfmt --from=si --field=2 -d "$delim" \
+      "${prefix}${delim}2K" "${prefix}2K" >out || fail=1
+    printf '%s\n' "${prefix}${delim}2000" "${prefix}2K" >exp \
+      || framework_failure_
+    compare exp out || fail=1
+  done
+fi
+
+test "$tested" = 1 || skip_ 'CP1255 and EUC-TW not supported'
 
 Exit $fail

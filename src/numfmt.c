@@ -1400,8 +1400,21 @@ mbsmbchr (char const *s, char const *c)
     return (char *) strchr (s, uc);
   else if (is_utf8_charset ())
     return (char *) (uc < 0x80 ? strchr (s, uc) : strstr (s, c));
-  else
-    return *(c + 1) == '\0' ? mbschr (s, uc) : (char *) mbsstr (s, c);
+  else if (c[1] == '\0')
+    return mbschr (s, uc);
+
+  /* Match the exact encoding of C at a character boundary.
+     Note mbsstr() matches character aliases, so we avoid that here.  */
+  size_t clen = strlen (c);
+  while (*s)
+    {
+      mcel_t g = mcel_scanz (s);
+      if (g.len == clen && memeq (s, c, clen))
+        return (char *) s;
+      s += g.len;
+    }
+
+  return NULL;
 }
 
 /* Return a pointer to the beginning of the next field in line.
