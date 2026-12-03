@@ -768,6 +768,7 @@ all_tests =					\
   tests/ls/color-ext.sh				\
   tests/ls/color-symlink-target.sh		\
   tests/ls/dangle.sh				\
+  tests/ls/dir.sh				\
   tests/ls/dired.sh				\
   tests/ls/file-type.sh				\
   tests/ls/follow-slink.sh			\
