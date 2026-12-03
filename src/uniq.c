@@ -284,6 +284,13 @@ find_field (struct linebuffer const *line, idx_t *plen)
   char *lp = line->buffer;
   char *lim = lp + line->length - 1;
 
+  /* Return early for -s$big or -w0.  */
+  if (lim - lp <= skip_chars || check_chars == 0)
+    {
+      *plen = 0;
+      return lim;
+    }
+
   for (idx_t i = skip_fields; 0 < i && lp < lim; i--)
     {
       lp = skip_buf_matching (lp, lim, newline_or_blank, true);
@@ -305,9 +312,9 @@ static bool
 different (char *old, char *new, idx_t oldlen, idx_t newlen)
 {
   if (ignore_case)
-    return oldlen != newlen || memcasecmp (old, new, oldlen);
+    return oldlen != newlen || (oldlen && memcasecmp (old, new, oldlen));
   else
-    return oldlen != newlen || memcmp (old, new, oldlen);
+    return oldlen != newlen || (oldlen && memcmp (old, new, oldlen));
 }
 
 /* Output the line in linebuffer LINE to standard output
