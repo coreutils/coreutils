@@ -58,6 +58,9 @@ static idx_t skip_chars = false;
 /* Number of chars to compare. */
 static idx_t check_chars = IDX_MAX;
 
+/* Whether the current locale uses multi-byte characters.  */
+static bool hard_LC_CTYPE;
+
 /* Whether to precede the output lines with a count of the number of
    times they occurred in the input. */
 static bool count_occurrences = false;
@@ -258,6 +261,19 @@ newline_or_blank (mcel_t g)
   return g.ch == '\n' || c32issep (g.ch);
 }
 
+/* Advance P by at most N characters, stopping at LIM.  */
+static char *
+skip_characters (char *p, char *lim, idx_t n)
+{
+  if (lim - p <= n)
+    return lim;
+  if (! hard_LC_CTYPE)
+    return p + n;
+  for (; 0 < n && p < lim; n--)
+    p += mcel_scan (p, lim).len;
+  return p;
+}
+
 /* Given a linebuffer LINE,
    return a pointer to the beginning of the line's field to be compared.
    Store into *PLEN the length in bytes of FIELD.  */
@@ -266,7 +282,7 @@ static char *
 find_field (struct linebuffer const *line, idx_t *plen)
 {
   char *lp = line->buffer;
-  char const *lim = lp + line->length - 1;
+  char *lim = lp + line->length - 1;
 
   for (idx_t i = skip_fields; 0 < i && lp < lim; i--)
     {
@@ -274,24 +290,9 @@ find_field (struct linebuffer const *line, idx_t *plen)
       lp = skip_buf_matching (lp, lim, newline_or_blank, false);
     }
 
-  for (idx_t i = skip_chars; 0 < i && lp < lim; i--)
-    lp += mcel_scan (lp, lim).len;
-
-  /* Compute the length in bytes cheaply if possible; otherwise, scan.  */
-  idx_t len;
-  if (lim - lp <= check_chars)
-    len = lim - lp;
-  else if (MB_CUR_MAX <= 1)
-    len = check_chars;
-  else
-    {
-      char *ep = lp;
-      for (idx_t i = check_chars; 0 < i && ep < lim; i--)
-        ep += mcel_scan (ep, lim).len;
-      len = ep - lp;
-    }
-
-  *plen = len;
+  if (skip_chars)
+    lp = skip_characters (lp, lim, skip_chars);
+  *plen = skip_characters (lp, lim, check_chars) - lp;
   return lp;
 }
 
@@ -513,6 +514,7 @@ main (int argc, char **argv)
   initialize_main (&argc, &argv);
   set_program_name (argv[0]);
   setlocale (LC_ALL, "");
+  hard_LC_CTYPE = MB_CUR_MAX > 1;
   bindtextdomain (PACKAGE, LOCALEDIR);
   textdomain (PACKAGE);
 
