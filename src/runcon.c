@@ -181,7 +181,7 @@ main (int argc, char **argv)
         error (EXIT_CANCELED, errno, _("failed to get current context"));
       fputs (cur_context, stdout);
       fputc ('\n', stdout);
-      return EXIT_SUCCESS;
+      main_exit (EXIT_SUCCESS);
     }
 
   if (!(user || role || type || range || compute_trans))
@@ -224,16 +224,16 @@ main (int argc, char **argv)
             error (EXIT_CANCELED, errno,
                    _("failed to get security context of %s"),
                    quoteaf (argv[optind]));
+
           /* compute result of process transition */
           if (security_compute_create (cur_context, file_context,
                                        string_to_security_class ("process"),
                                        &new_context) != 0)
             error (EXIT_CANCELED, errno, _("failed to compute a new context"));
-          /* free contexts */
+
           freecon (file_context);
           freecon (cur_context);
 
-          /* set cur_context equal to new_context */
           cur_context = new_context;
         }
 
@@ -262,12 +262,12 @@ main (int argc, char **argv)
   if (setexeccon (context_str (con)) != 0)
     error (EXIT_CANCELED, errno, _("unable to set security context %s"),
            quote (context_str (con)));
-  if (cur_context != NULL)
-    freecon (cur_context);
 
   (compute_trans ? execv : execvp) (argv[optind], argv + optind);
 
   int exit_status = errno == ENOENT ? EXIT_ENOENT : EXIT_CANNOT_INVOKE;
   error (0, errno, "%s", quote (argv[optind]));
-  return exit_status;
+
+  IF_LINT (context_free (con));
+  main_exit (exit_status);
 }
