@@ -234,7 +234,27 @@ append_quoted (char const *str)
             break;
 
           case '\\':
+            /* A trailing backslash would escape the '=' or ':' that
+               delimits this field, so emit it as an escaped backslash.  */
+            if (need_backslash && str[1] == '\0')
+              {
+                APPEND_CHAR ('\\');
+                break;
+              }
+            need_backslash = !need_backslash;
+            break;
+
           case '^':
+            /* A '^' introduces a control character, and ls rejects the
+               whole of LS_COLORS if what follows is not a character it
+               accepts there (the same test as in ls's get_funky_string).
+               Emit such a '^' escaped, so it stands for itself.  */
+            if (need_backslash
+                && ! (('@' <= str[1] && str[1] <= '~') || str[1] == '?'))
+              {
+                APPEND_CHAR ('\\');
+                break;
+              }
             need_backslash = !need_backslash;
             break;
 
