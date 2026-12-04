@@ -157,6 +157,13 @@ GNU coreutils NEWS                                    -*- outline -*-
   file.
   [This bug was present in "the beginning".]
 
+  'dircolors' now escapes a trailing backslash, and a '^' that does not
+  introduce a control character, in the keywords and colors it reads from its
+  database.  Previously such a database entry generated an LS_COLORS value
+  that ls either rejected, disabling all coloring, or read as including the
+  entry that followed.
+  [This bug was present in "the beginning".]
+
   'factor' no longer treats inputs requiring the use of arbitrary-precision
   integers followed by a non-numeric suffix as zero if the suffix includes
   non-space characters, or the number itself when followed by spaces.

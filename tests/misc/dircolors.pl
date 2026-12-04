@@ -81,13 +81,32 @@ my @Tests =
 
      ['csh-history-sub-1', '-c',
       {IN => "*.a!#^:s\\LS_COLORS\\' ; touch ./a; echo '\n"},
-      {OUT => ("setenv LS_COLORS '*.a'\\!'#^:s\\LS_COLORS\\'\\''=; "
+      {OUT => ("setenv LS_COLORS '*.a'\\!'#\\^\\:s\\LS_COLORS\\'\\''=; "
                . "touch ./a; echo '\\'':'\n")}],
      ['csh-history-sub-2', '-c', {IN => "*.a\xB1!b 01;31\n"},
       {OUT => "setenv LS_COLORS '*.a\xB1'\\!'b=01;31:'\n"}],
 
      ['sh-no-history-sub-1', '-b', {IN => "*.a!b 01;31\n"},
       {OUT => "LS_COLORS='*.a!b=01;31:';\nexport LS_COLORS\n"}],
+
+     # A trailing backslash, or a '^' not followed by a character that ls
+     # accepts as a control character, must be escaped.  Otherwise ls either
+     # rejects the whole of LS_COLORS, or takes the following entry as part
+     # of this one.
+     ['esc-backslash', '-b', {IN => "owt 40;33\\\nnorm 01\n"},
+      {OUT => "LS_COLORS='tw=40;33\\\\:no=01:';\nexport LS_COLORS\n"}],
+     ['esc-caret', '-b', {IN => "owt 40;33^\n"},
+      {OUT => "LS_COLORS='tw=40;33\\^:';\nexport LS_COLORS\n"}],
+     ['esc-caret-operand', '-b', {IN => "owt ^1\n"},
+      {OUT => "LS_COLORS='tw=\\^1:';\nexport LS_COLORS\n"}],
+     ['esc-caret-key', '-b', {IN => "*.a^ 40;33\n"},
+      {OUT => "LS_COLORS='*.a\\^=40;33:';\nexport LS_COLORS\n"}],
+
+     # Already valid LS_COLORS escapes are passed through unchanged.
+     ['esc-keep-backslash', '-b', {IN => "owt a\\\\b\n"},
+      {OUT => "LS_COLORS='tw=a\\\\b:';\nexport LS_COLORS\n"}],
+     ['esc-keep-caret', '-b', {IN => "leftcode ^[[\nowt ^^\n"},
+      {OUT => "LS_COLORS='lc=^[[:tw=^^:';\nexport LS_COLORS\n"}],
 
      # CAREFUL: always specify the -b option, unless explicitly testing
      # for csh syntax output, or --print-ls-color output.
