@@ -24,4 +24,18 @@ mkfifo_or_skip_ fifo
 
 touch fifo || fail=1
 
+echo a >exp-fifo-out || framework_failure_
+# Terminate any background process.
+cleanup_() { kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; pid=; }
+timeout 10 cat fifo >fifo-out & pid=$!
+# Try to give the shell some time to open the fifo for reading.
+sleep .5
+touch fifo >out 2>err || fail=1
+timeout 10 sh -c 'cat exp-fifo-out >fifo' || fail=1
+wait $pid || fail=1
+pid=
+compare /dev/null out || fail=1
+compare /dev/null err || fail=1
+compare exp-fifo-out fifo-out || fail=1
+
 Exit $fail

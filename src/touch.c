@@ -126,14 +126,6 @@ touch (char const *file)
 
   if (streq (file, "-"))
     fd = STDOUT_FILENO;
-  else if (! (no_create || no_dereference))
-    {
-      /* Try to open FILE, creating it if necessary.  */
-      fd = fd_reopen (STDIN_FILENO, file,
-                      O_WRONLY | O_CREAT | O_NONBLOCK | O_NOCTTY, MODE_RW_UGO);
-      if (fd < 0)
-        open_errno = errno;
-    }
 
   if (change_times != (CH_ATIME | CH_MTIME))
     {
@@ -158,6 +150,21 @@ touch (char const *file)
   int atflag = no_dereference ? AT_SYMLINK_NOFOLLOW : 0;
   int utime_errno = (fdutimensat (fd, AT_FDCWD, file_opt, t, atflag) == 0
                      ? 0 : errno);
+
+  if (fd < 0 && utime_errno == ENOENT && ! (no_create || no_dereference))
+    {
+      /* Try to open FILE, creating it if necessary.  We only do this after
+         fdutimensat fails with ENOENT, since opening a writable file descriptor
+         may have undesirable effects, e.g., unblocking a process that opened a
+         FIFO for reading.  */
+      fd = fd_reopen (STDIN_FILENO, file,
+                      O_WRONLY | O_CREAT | O_NONBLOCK | O_NOCTTY, MODE_RW_UGO);
+      if (fd < 0)
+        open_errno = errno;
+      else
+        utime_errno = (fdutimensat (fd, AT_FDCWD, file_opt, t, atflag) == 0
+                       ? 0 : errno);
+    }
 
   if (fd == STDIN_FILENO)
     {

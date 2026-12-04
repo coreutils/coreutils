@@ -441,6 +441,12 @@ GNU coreutils NEWS                                    -*- outline -*-
   generates a SIGPIPE or SIGXFSZ signal.
   [bug introduced in coreutils-9.10]
 
+  'touch F' no longer opens a writable file descriptor to F when neither
+  --no-create nor --no-dereference is used, until it knows that F does not
+  exist.  Previously, when F was a FIFO and another process had it open for
+  reading, a 'touch' invocation would result in the process reaching EOF.
+  [bug introduced in fileutils-4.0e]
+
   'truncate --reference=R' now avoids opening R when it is a FIFO.  Previously,
   it briefly opened it for reading, causing another process that opened it for
   writing to receive a SIGPIPE signal.
