@@ -400,6 +400,15 @@ sub run_tests ($$$$$)
 
           if ($type eq 'ENV')
             {
+              # Some gettext implementations (e.g., Solaris and musl)
+              # can still translate diagnostics with LANGUAGE=C.
+              # Use LANG for the data locale so LC_MESSAGES can override it.
+              if (($ENV{LANGUAGE} || '') eq 'C'
+                  && $val =~ /\ALC_ALL=([\w.@-]+)\z/
+                  && $1 ne 'C' && $1 ne 'POSIX')
+                {
+                  $val = "LANG=$1 LC_ALL= LC_MESSAGES=C";
+                }
               $env_prefix = "$val ";
               next;
             }

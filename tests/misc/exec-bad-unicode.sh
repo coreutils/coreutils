@@ -54,7 +54,7 @@ join all_executors built_programs > built_executors || framework_failure_
 for loc in C "$LOCALE_FR" "$LOCALE_FR_UTF8"; do
   { test -z "$loc" || test "$loc" = none; } && continue
   while read executor; do
-    LC_ALL="$loc" $executor ./"$script" "$script" >out 2>err
+    LANG="$loc" LC_ALL= LC_MESSAGES=C $executor ./"$script" "$script" >out 2>err
     if test $? = 0; then
       compare exp out || fail=1
       compare /dev/null err || fail=1
