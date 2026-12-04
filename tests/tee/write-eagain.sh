@@ -25,7 +25,7 @@ write_eagain() {
     -e inject=write:error=EAGAIN:when=1 "$@"
 }
 
-write_eagain true || skip_ No functional strace found
+write_eagain true 2>/dev/null || skip_ No functional strace found
 
 # In coreutils-9.11 the following test would infinite loop.
 # Using 'returns_ 0' to avoid tracing impinging on stderr.
