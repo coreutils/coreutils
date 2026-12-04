@@ -1085,3 +1085,8 @@ pr_data =					\
   tests/pr/w72l24f-ll
 
 $(TEST_LOGS): $(PROGRAMS)
+
+check_PROGRAMS = tests/who-runlevel-fixture
+tests_who_runlevel_fixture_SOURCES = tests/who-runlevel-fixture.c
+tests_who_runlevel_fixture_LDADD = $(LDADD)
+all_tests += tests/misc/who-runlevel.sh

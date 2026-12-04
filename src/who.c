@@ -503,8 +503,15 @@ static void
 print_runlevel (STRUCT_UTMP const *utmp_ent)
 {
   static char *runlevline, *comment;
+#if defined __sun
+  /* Solaris stores the current and previous run levels in ut_exit;
+     ut_pid is a run-level transition counter.  */
+  unsigned char last = utmp_ent->ut_exit.e_exit;
+  unsigned char curr = utmp_ent->ut_exit.e_termination;
+#else
   unsigned char last = utmp_ent->ut_pid / 256;
   unsigned char curr = utmp_ent->ut_pid % 256;
+#endif
 
   if (!runlevline)
     runlevline = xmalloc (strlen (_("run-level")) + 3);

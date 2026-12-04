@@ -4,6 +4,9 @@ GNU coreutils NEWS                                    -*- outline -*-
 
 ** Bug fixes
 
+  'who -r' now reports the current and previous run levels correctly
+  on Solaris.
+
   'basenc --base32hex' no longer decodes BASE32 only characters "WXYZ".
   [bug introduced with the basenc program in coreutils-8.31]
 
