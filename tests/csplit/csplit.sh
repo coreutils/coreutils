@@ -218,4 +218,11 @@ if env test -w /dev/stdout >/dev/null && env test ! -w /dev/stdout >&-; then
   compare /dev/null xx01 || fail=1
 fi
 
+# Ensure the whole repeat count is quoted in the diagnostic.
+for count in '{a}' '{99999999999999999999999}'; do
+  returns_ 1 csplit in '/^#/' "$count" >out 2>err || fail=1
+  echo "csplit: '$count': integer required between '{' and '}'" > exp
+  compare exp err || fail=1
+done
+
 Exit $fail
