@@ -262,6 +262,20 @@ returns_ 1 cp --remove-destination foo ./foo 2> err || fail=1
 grep -F 'are the same file' err || { cat err; fail=1; }
 test -f foo || fail=1
 test "$(cat foo)" = "$contents" || fail=1
+
+# Likewise when backing up: copying files into their own directory
+# must neither overwrite the existing backups nor lose the sources.
+cat <<\EOF > exp-err || framework_failure_
+cp: 'a' and './a' are the same file
+cp: 'b' and './b' are the same file
+EOF
+for opts in -b '-b --remove-destination'; do
+  echo A2 > a && echo A1 > a~ && echo B2 > b && echo B1 > b~ ||
+    framework_failure_
+  returns_ 1 cp $opts a b . 2> err || fail=1
+  compare exp-err err || fail=1
+  test "$(cat a a~ b b~)" = "$(printf 'A2\nA1\nB2\nB1')" || fail=1
+done
 cd ..
 
 Exit $fail
