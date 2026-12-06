@@ -66,4 +66,24 @@ for text in 26 1027; do
   done
 done
 
+# Only cksum reads base64 digests in --check mode.
+echo a > a || framework_failure_
+echo 'a: OK' > expout || framework_failure_
+cksum -a md5 --base64 --untagged a > md5sum.sum &&
+cksum -a blake2b --base64 a > b2sum.sum || framework_failure_
+for args in '-a md5 md5sum.sum' 'b2sum.sum'; do
+  cksum --check $args > out || fail=1
+  compare expout out || fail=1
+done
+# 64 hex digits are also valid base64 for a 48 byte SHA-384 digest.
+cksum -a sha256 --untagged a > sha384sum.sum || framework_failure_
+for prog in md5sum b2sum sha384sum; do
+  test -x "$abs_top_builddir/src/$prog$EXEEXT" || continue
+  returns_ 1 $prog --check < $prog.sum > out 2> err || fail=1
+  compare /dev/null out || fail=1
+  echo "$prog: 'standard input': no properly formatted checksum lines found" \
+    > experr || framework_failure_
+  compare experr err || fail=1
+done
+
 Exit $fail
