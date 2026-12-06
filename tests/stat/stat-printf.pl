@@ -74,6 +74,16 @@ my @Tests =
      ['err-6', "--format=a%9 .",       {OUT=>"a"}, {EXIT => 1},
          {ERR=>"$prog: '%9': invalid directive\n"}],
 
+     # A width or precision above INT_MAX drops the whole directive.
+     (map { ["big-width-$_->[0]", "--printf='A%$_->[1]B' .", {OUT=>"AB"}] }
+      (['w', '99999999999999999999s'], ['p', '.99999999999999999999d'],
+       ['wp', '99999999999999999999.99999999999999999999s'],
+       ['w-int', '2147483648s'], ['p-int', '.2147483648s'],
+       ['unknown', '99999999999999999999z'],
+       ['Qn', '99999999999999999999Qn'], ['Hd', '99999999999999999999Hd'])),
+     ['big-width-pct', "--printf=%99999999999999999999% .", {EXIT => 1},
+         {ERR=>"$prog: '%99999999999999999999%': invalid directive\n"}],
+
      # The last of --printf and --format wins.
      ['format-last', "--printf=X --format=Y .", {OUT=>"Y\n"}],
      ['printf-last', "--format=Y --printf=X .", {OUT=>"X"}],
