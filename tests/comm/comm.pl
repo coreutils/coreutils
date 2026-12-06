@@ -143,6 +143,13 @@ my @Tests =
     {OUT => "\t\te\n"},
     {ERR => "$prog: file 1 is not in sorted order\n"}],
 
+   # no total is printed when --check-order stops at unsorted input
+   ['ooo-total', '--total', '--check-order',
+    {IN=>{a=>"a\nc\nb\nd"}}, {IN=>{b=>"a\nb\nc\nd"}},
+    {EXIT=>1},
+    {OUT => "\t\ta\n\tb\n\t\tc\n"},
+    {ERR => "$prog: file 1 is not in sorted order\n"}],
+
    # out-of-order, line 2 is a prefix of line 1
    # until coreutils-7.2, this test would fail -- no disorder detected
    ['ooo-prefix', '--check-order', {IN=>{a=>"Xa\nX\n"}}, {IN=>{b=>""}},
