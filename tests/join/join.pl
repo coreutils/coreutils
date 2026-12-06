@@ -57,6 +57,9 @@ my @tv = (
 ['2c', '-a1 -e . -o 2.1,2.2,2.3',  ["a\nb\nc\nd\n", "a x y\nb\nc\n"],
  "a x y\nb . .\nc . .\n. . .\n", 0],
 ['2d', '-e "c"',     ["\n\na", "\n\nb"], "c\nc\nc\nc\n", 0],
+# The argument of -e is taken as is, even if it looks like an option.
+['2e', '-e -a1 -a1 -o 0,1.2,2.2',  ["1 a\n2 b\n", "2 x\n3 y\n"],
+ "1 a -a1\n2 b x\n", 0],
 
 ['3a', '-t:', ["a:1\nb:1\n", "a:2:\nb:2:\n"], "a:1:2:\nb:1:2:\n", 0],
 
