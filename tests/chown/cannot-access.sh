@@ -59,6 +59,21 @@ EOF
     grep "^$what of 'unreadable' retained as " out || { cat out; fail=1; }
   done
   chmod 700 unreadable && rmdir unreadable || framework_failure_
+
+  # With -R -v, each failed change, including those below the operand,
+  # is reported on stdout, while the error goes to stderr.
+  if test "$(id -u)" != 0 && ! id -G | grep -w 0 >/dev/null; then
+    mkdir rd && touch rd/f || framework_failure_
+    returns_ 1 $prog -R -v +0 rd > out 2> err || fail=1
+    sed "s/ from .* to / to /" out > out2 || framework_failure_
+    printf "failed to change $what of '%s' to 0\n" rd/f rd > exp ||
+      framework_failure_
+    sort exp > exp2 && sort out2 > out3 || framework_failure_
+    compare exp2 out3 || fail=1
+    grep -c "^$prog: changing $what of 'rd" err > count || fail=1
+    test "$(cat count)" = 2 || fail=1
+    rm -rf rd || framework_failure_
+  fi
 done
 
 Exit $fail
