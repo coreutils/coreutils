@@ -22,6 +22,7 @@ use strict;
 @ENV{qw(LANGUAGE LANG LC_ALL)} = ('C') x 3;
 
 my $prog = 'pr';
+my $limits = getlimits ();
 my $normalize_strerror = "s/': .*/'/";
 
 my @tv = (
@@ -532,6 +533,17 @@ push @Tests,
      {OUT=>"x\tx\tx\tx\tx\tx\tx\tx\tx\tx\n"} ];
 
 @Tests = triple_test \@Tests;
+
+# Diagnose a file that cannot be opened, but go on with the others.
+push @Tests,
+   ['open-fail', '-t a missing b',
+    {AUX=>{a=>"a\n"}}, {AUX=>{b=>"b\n"}}, {OUT=>"a\nb\n"}, {EXIT=>1},
+    {ERR=>"$prog: missing: $limits->{ENOENT}\n"}],
+   ['open-fail-r', '-t -r missing a',
+    {AUX=>{a=>"a\n"}}, {OUT=>"a\n"}, {EXIT=>1}],
+   ['open-fail-m', '-t -m -s, a missing b',
+    {AUX=>{a=>"a\n"}}, {AUX=>{b=>"b\n"}}, {OUT=>"a,b\n"}, {EXIT=>1},
+    {ERR=>"$prog: missing: $limits->{ENOENT}\n"}];
 
 my $save_temps = $ENV{DEBUG};
 my $verbose = $ENV{VERBOSE};
