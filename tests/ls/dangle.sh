@@ -61,4 +61,24 @@ rm -f out
 returns_ $LS_MINOR_PROBLEM ls -Ls d > out 2>/dev/null || fail=1
 compare subdir_Ls_exp out || fail=1
 
+# Options that need the type of a dangling symlink under -L report it,
+# but still list it.
+touch d/file || framework_failure_
+ls -L d > out 2>err || fail=1
+printf 'dangle\nfile\n' > exp || framework_failure_
+compare exp out || fail=1
+compare /dev/null err || fail=1
+echo "ls: cannot access 'd/dangle'" > exp-err || framework_failure_
+for opt in -R --group-directories-first -F --file-type -p; do
+  case $opt in
+    -R) printf 'd:\ndangle\nfile\n' ;;
+    -F|--file-type) printf 'dangle@\nfile\n' ;;
+    *) printf 'dangle\nfile\n' ;;
+  esac > exp || framework_failure_
+  returns_ $LS_MINOR_PROBLEM ls -L $opt d > out 2>err || fail=1
+  compare exp out || fail=1
+  sed 's/: [^:]*$//' err > err2 || framework_failure_
+  compare exp-err err2 || fail=1
+done
+
 Exit $fail
