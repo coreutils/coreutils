@@ -182,6 +182,13 @@ my @Tests =
    ['incre8', '--tabs=1 -t+5', {IN=>"\ta\tb\tc"}, {OUT=>" a    b    c"}],
    ['incre9', '--tab=1,2 -t+5',{IN=>"\ta\tb\tc"}, {OUT=>" a     b    c"}],
 
+   # A '+' or '/' in an earlier -t applies after the tab stops of later ones.
+   ['multi1', '-t1,+5 -t2', {IN=>"a\tb\tc\td"}, {OUT=>"a b    c    d"}],
+   ['multi2', '-t1,/5 -t2', {IN=>"a\tb\tc\td"}, {OUT=>"a b  c    d"}],
+   ['multi3', '-t+5 -t3',   {IN=>"a\tb\tc\td"}, {OUT=>"a  b    c    d"}],
+   ['multi4', '-t/4 -t2 -t7', {IN=>"a\tb\tc\td"}, {OUT=>"a b    c    d"}],
+
+
 
    # Test errors
    ['e1', '--tabs="a"', {IN=>''}, {OUT=>''}, {EXIT=>1},
