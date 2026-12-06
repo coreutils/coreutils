@@ -43,6 +43,16 @@ if test "$(df --output=source | grep -F "$file_system" | wc -l)" = 1; then
   fi
 fi
 
+# A file named like a non-device mount source (e.g., "tmpfs")
+# must not be matched against the mount list in place of the operand.
+if df --out=target / > exp 2>/dev/null; then
+  for src in tmpfs proc sysfs devtmpfs none; do
+    ln -s / $src || framework_failure_
+  done
+  df --out=target / > out || fail=1
+  compare exp out || fail=1
+fi
+
 test "$fail" = 1 && dump_mount_list_
 
 Exit $fail
