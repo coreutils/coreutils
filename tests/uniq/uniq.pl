@@ -86,6 +86,10 @@ sub add_z_variants($)
   return @new;
 }
 
+# Two lines that differ in their first 21 fields only.
+my $l21a = join (' ', 1..21) . " x\n";
+my $in21 = $l21a . join (' ', ('y') x 21) . " x\n";
+
 my @Tests =
 (
  ['1', '', {IN=>''}, {OUT=>''}],
@@ -248,6 +252,10 @@ my @Tests =
   {ERR=>"$prog: '': invalid number of fields to skip\n"}],
  ['151', "-f 'a b'", {IN=>""}, {EXIT=>1},
   {ERR=>"$prog: 'a b': invalid number of fields to skip\n"}],
+ # Digits of obsolete -N options accumulate, even when split.
+ ['obs-split-1', '-2 -1', {IN=>$in21}, {OUT=>$l21a}],
+ ['obs-split-2', '-f5 -2 -1', {IN=>$in21}, {OUT=>$l21a}],
+ ['obs-split-3', '-1 -2', {IN=>$in21}, {OUT=>$in21}],
 );
 
 # Locale related tests
