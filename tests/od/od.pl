@@ -134,6 +134,18 @@ push @Tests,
   map {["$_-overflow", "-$_$INTMAX_OFLOW",
         {IN_PIPE=>""}, {EXIT=>1},
         {ERR=>"od: -$_ argument '$INTMAX_OFLOW' too large\n"}]} qw(j N S w);
+push @Tests,
+  map {["$_-overflow", "--$_=$INTMAX_OFLOW",
+        {IN_PIPE=>""}, {EXIT=>1},
+        {ERR=>"od: --$_ argument '$INTMAX_OFLOW' too large\n"}]}
+    qw(skip-bytes read-bytes strings width);
+# A value past UINTMAX_MAX is too large in any base, not invalid.
+my %big = (hex => '0x10000000000000000', dec => '18446744073709551616',
+           oct => '02000000000000000000000');
+push @Tests,
+  map {["j-big-$_", "-j $big{$_}",
+        {IN_PIPE=>""}, {EXIT=>1},
+        {ERR=>"od: -j argument '$big{$_}' too large\n"}]} sort keys %big;
 
 # Ensure an output type cannot be combined with --strings.
 push @Tests,
