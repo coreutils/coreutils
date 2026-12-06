@@ -346,6 +346,9 @@ if ($mb_locale ne 'C')
       ['w1-mb', '-w1',  {IN => $trouble_with_w1}, {OUT => $trouble_with_w1},
         {ENV => "LC_ALL=$mb_locale"}],
       # Likewise for -s, which falls back to bytes for invalid sequences.
+      ['s2-mb', '-s2 -c', {IN => "\xc3\xa9xy\nABxy\n"},
+        {OUT => "      1 \xc3\xa9xy\n      1 ABxy\n"},
+        {ENV => "LC_ALL=$mb_locale"}],
       ['s1w1-mb', '-s1 -w1 -c', {IN => "x\xc3\xa91\ny\xc3\xa92\nz\xc3\xa83\n"},
         {OUT => "      2 x\xc3\xa91\n      1 z\xc3\xa83\n"},
         {ENV => "LC_ALL=$mb_locale"}],
