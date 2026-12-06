@@ -270,6 +270,13 @@ my @Tests =
  ['cluster-2', '-us4', {IN=>$kin}, {OUT=>"d z 2\n"}],
  ['cluster-3', '-cw1', {IN=>$kin},
   {OUT=>"      1 a x 1\n      1 b y 1\n      1 c y 1\n      1 d z 2\n"}],
+ # +N is accepted unless _POSIX2_VERSION selects POSIX 1003.1-2001.
+ ['posix-plus-1', '+1', {IN=>"xa\nya\nzb\n"}, {OUT=>"xa\nzb\n"}],
+ ['posix-plus-2', '+1 +2', {IN=>"xa\nya\nzb\n"}, {OUT=>"xa\n"}],
+ ['posix-plus-3', '+1', {IN=>"xa\nya\nzb\n"}, {OUT=>"xa\nzb\n"},
+  {ENV=>'_POSIX2_VERSION=200809'}],
+ ['posix-plus-4', '+1', {EXIT=>1}, {ERR=>"$prog: +1: $limits->{ENOENT}\n"},
+  {ENV=>'_POSIX2_VERSION=200112'}],
 );
 
 # Locale related tests
@@ -325,6 +332,7 @@ if ($mb_locale ne 'C')
           }
         next if (   $test_name =~ "schar"
                  or $test_name =~ "^obs-plus"
+                 or $test_name =~ "^posix-plus"
                  or $test_name =~ "119"
                  or grep { $test_name eq $_ } (147..151));
         push @new, ["$test_name-mb", @new_t, {ENV => "LC_ALL=$mb_locale"}];
