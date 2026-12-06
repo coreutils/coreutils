@@ -128,6 +128,11 @@ my @Tests =
      ['read-err-offset', '-c', {IN=>{g=>"a\n"}}, '.', {EXIT=>1},
       {OUT=>"0000000   a  \\n\n0000002\n"},
       {ERR=>"$prog: .: $limits->{EISDIR}\n"}],
+
+     # An operand after an option with an optional argument is a file.
+     ['w-opt-file', '-An -tc -w', {IN=>{4=>"abc"}}, {OUT=>"   a   b   c\n"}],
+     ['strings-opt-file', '--strings', {IN=>{4=>"ab\0abc\0abcd\0"}},
+      {OUT=>"0000003 abc\n0000007 abcd\n"}],
     );
 
 push @Tests,
