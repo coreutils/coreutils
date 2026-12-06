@@ -37,6 +37,18 @@ if returns_ 1 dd if=$errf bs=1 count=1 status=none 2>errt; then
   compare exp err || fail=1
 fi
 
+# Ensure a write-only stdin is diagnosed, and later files are still output,
+# both with the simple and line-by-line implementations.
+echo content > file || framework_failure_
+echo "cat: -: $EBADF" > exp || framework_failure_
+for opt in '' -n; do
+  (exec 0>/dev/null; returns_ 1 cat $opt - file >out 2>err) || fail=1
+  compare exp err || fail=1
+  if test "$opt"; then printf '     1\tcontent\n'; else cat file; fi \
+    > exp-out || framework_failure_
+  compare exp-out out || fail=1
+done
+
 # Verify splice is called multiple times,
 # and doesn't just fall back after the first EINVAL.
 # This also implicitly handles systems without splice at all.
