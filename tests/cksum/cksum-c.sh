@@ -303,4 +303,20 @@ if ! cat . >/dev/null 2>&1; then
   compare experr err || fail=1
 fi
 
+# A list read from stdin is named 'standard input' in --warn messages,
+# and a line naming '-' there is improperly formatted, though it still
+# sets the line format.  From a file, '-' reads stdin.
+echo a > a || framework_failure_
+d=60b725f10c9c85c70d97880dfe8191b3
+printf '%s  -\n%s a\n' $d $d |
+  returns_ 1 cksum -a md5 --check > out 2> err || fail=1
+compare /dev/null out || fail=1
+echo "cksum: 'standard input': no properly formatted checksum lines found" \
+  > experr || framework_failure_
+compare experr err || fail=1
+printf '%s  -\n' $d > dash.sum || framework_failure_
+cksum -a md5 --check dash.sum < a > out || fail=1
+echo '-: OK' > exp || framework_failure_
+compare exp out || fail=1
+
 Exit $fail
