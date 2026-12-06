@@ -195,6 +195,9 @@ my @Tests =
     {ERR_SUBST => 's/NaN/nan/'}],
    ['nan-last-3',  qw(0 -1 -NaN), {EXIT => 1}, {ERR => $err_nan_arg},
     {ERR_SUBST => 's/-NaN/nan/'}],
+   # A NaN with a payload is a NaN too.
+   ['nan-payload', qw('nan(1)'), {EXIT => 1},
+    {ERR => "seq: invalid 'not-a-number' argument: 'nan(1)'\n$try_help"}],
   );
 
 # Append a newline to each entry in the OUT array.
