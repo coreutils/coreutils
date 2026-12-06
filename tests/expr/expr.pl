@@ -184,6 +184,12 @@ my @Tests =
      ['bignum-mul', "$big_p1 '*' $big", {OUT => $big_prod}],
      ['bignum-div', "$big_prod / $big", {OUT => $big_p1}],
 
+     # substr takes the rest of the string for a huge length.
+     ['substr-huge-1', "substr abc 1 $big", {OUT => 'abc'}],
+     ['substr-huge-2', "substr abc 3 $big", {OUT => 'c'}],
+     ['substr-huge-3', "substr abc 4 $big", {OUT => ''}, {EXIT => 1}],
+     ['substr-huge-4', "substr abc 1 -$big", {OUT => ''}, {EXIT => 1}],
+
      # String equality is exact, even where collation ignores punctuation.
      ['str-eq-1', '/srv/uploads/../.. = /srv/uploads', {OUT => '0'},
       {EXIT => 1}],
