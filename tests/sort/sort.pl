@@ -394,6 +394,12 @@ my @Tests =
  {ERR=>"$prog: options '-nR' are incompatible\n"}],
 ["incompat8", qw(-o /dev/null --debug), {EXIT=>2},
  {ERR=>"$prog: options '-o --debug' are incompatible\n"}],
+["incompat9", qw(-c --debug), {EXIT=>2},
+ {ERR=>"$prog: options '-c --debug' are incompatible\n"}],
+["incompat10", qw(--check=quiet --debug), {EXIT=>2},
+ {ERR=>"$prog: options '-C --debug' are incompatible\n"}],
+["incompat11", qw(-c --debug -o /dev/null), {EXIT=>2},
+ {ERR=>"$prog: options '-c --debug' are incompatible\n"}],
 
 # -t '\0' is accepted, as of coreutils-5.0.91
 ['nul-tab', "-k2,2 -t '\\0'",
