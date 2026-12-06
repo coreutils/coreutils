@@ -190,6 +190,10 @@ my @Tests =
 ["09b", '-n', {IN=>"1e2\n2e1\n"}, {OUT=>"1e2\n2e1\n"}],
 ["09c", '-n', {IN=>"2e1\n1e2\n"}, {OUT=>"1e2\n2e1\n"}],
 ["09d", '-k2g', {IN=>"a 1e2\nb 2e1\n"}, {OUT=>"b 2e1\na 1e2\n"}],
+# -g accepts a sign before inf and nan.
+["09e", '-g', {IN=>"+inf\n1\n-inf\n+INFx\n2\n"},
+ {OUT=>"-inf\n1\n2\n+INFx\n+inf\n"}],
+["09f", '-g', {IN=>"1\n+nan\n-inf\nx\n"}, {OUT=>"x\n+nan\n-inf\n1\n"}],
 #
 # Bug reported by Roger Peel <R.Peel@ee.surrey.ac.uk>
 ["10a", '-t : -k 2.2,2.2', {IN=>":ba\n:ab\n"}, {OUT=>":ba\n:ab\n"}],
