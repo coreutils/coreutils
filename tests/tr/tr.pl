@@ -208,11 +208,18 @@ my @Tests =
 
   # An upper/lower class in SET2 must line up with one in SET1,
   # unless it starts past the end of SET1.
+  ['ul-align-1', qw('[:alpha:]' '[:upper:]'), {IN=>''}, {OUT=>''},
+   {EXIT=>1}, {ERR=>$misaligned}],
+  ['ul-align-2', qw(abc '[:upper:]'), {IN=>''}, {OUT=>''},
+   {EXIT=>1}, {ERR=>$misaligned}],
+  ['ul-align-3', qw(-s '[:alpha:]' '[:upper:]'), {IN=>''}, {OUT=>''},
+   {EXIT=>1}, {ERR=>$misaligned}],
   ['ul-align-4', qw(a 'b[:lower:]'), {IN=>''}, {OUT=>''},
    {EXIT=>1}, {ERR=>$misaligned}],
   ['ul-align-5', qw(a 'ab[:lower:]'), {IN=>"xaAbB\n"}, {OUT=>"xaAbB\n"}],
   ['ul-align-6', qw(a-c 'xyzw[:lower:]'), {IN=>"xaAbB\n"}, {OUT=>"xxAyB\n"}],
   ['ul-align-7', qw(a 'bc[:upper:]x'), {IN=>"xaAbB\n"}, {OUT=>"xbAbB\n"}],
+  ['ul-align-ds', qw(-ds '[:alpha:]' '[:upper:]'), {IN=>"aZ1"}, {OUT=>"1"}],
 );
 
 @Tests = triple_test \@Tests;
