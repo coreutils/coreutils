@@ -308,11 +308,27 @@ fi
 # sets the line format.  From a file, '-' reads stdin.
 echo a > a || framework_failure_
 d=60b725f10c9c85c70d97880dfe8191b3
+printf 'MD5 (-) = %s\nMD5 (a) = %s\n' $d $d |
+  cksum --warn --check - > out 2> err || fail=1
+echo 'a: OK' > exp || framework_failure_
+compare exp out || fail=1
+cat <<\EOF > experr || framework_failure_
+cksum: 'standard input': 1: improperly formatted MD5 checksum line
+cksum: WARNING: 1 line is improperly formatted
+EOF
+compare experr err || fail=1
 printf '%s  -\n%s a\n' $d $d |
   returns_ 1 cksum -a md5 --check > out 2> err || fail=1
 compare /dev/null out || fail=1
 echo "cksum: 'standard input': no properly formatted checksum lines found" \
   > experr || framework_failure_
+compare experr err || fail=1
+echo x | returns_ 1 cksum -a md5 --warn --check > out 2> err || fail=1
+compare /dev/null out || fail=1
+cat <<\EOF > experr || framework_failure_
+cksum: 'standard input': 1: improperly formatted MD5 checksum line
+cksum: 'standard input': no properly formatted checksum lines found
+EOF
 compare experr err || fail=1
 printf '%s  -\n' $d > dash.sum || framework_failure_
 cksum -a md5 --check dash.sum < a > out || fail=1
