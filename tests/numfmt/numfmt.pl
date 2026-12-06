@@ -263,6 +263,13 @@ my @Tests =
      ['unit-sep-23', '--from=si --field=1 --unit-separator=" " -d " " "5 K 2"',
       {OUT=>"5 K 2"}],
 
+     # A field that is not converted takes no unit from the next field,
+     # so the numbering of later fields is unchanged.
+     ['unit-sep-24',
+      '--field=3 --from-unit=1024 --to=iec-i --unit-separator=" "',
+      {IN_PIPE=>"41 S 8192 2048\n42 R 8192 2048\n"},
+      {OUT=>"41 S 8.0 Mi 2048\n42 R 8.0 Mi 2048"}],
+
      ## GROUPING
 
      # "C" locale - no grouping (locale-specific tests, below)
