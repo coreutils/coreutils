@@ -55,4 +55,8 @@ test $(stat --format %s file2) = 3 || fail=1
 truncate -s -1 file || fail=1 #file now 2
 test $(stat --format %s file) = 2 || fail=1
 
+# A character device reference has size 0
+truncate -r /dev/null file || fail=1
+test $(stat --format %s file) = 0 || fail=1
+
 Exit $fail
