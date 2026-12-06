@@ -344,7 +344,17 @@ if ($mb_locale ne 'C')
     my @Locale_Tests =
     (
       ['w1-mb', '-w1',  {IN => $trouble_with_w1}, {OUT => $trouble_with_w1},
-        {ENV => "LC_ALL=$mb_locale"}]
+        {ENV => "LC_ALL=$mb_locale"}],
+      # Likewise for -s, which falls back to bytes for invalid sequences.
+      ['s1w1-mb', '-s1 -w1 -c', {IN => "x\xc3\xa91\ny\xc3\xa92\nz\xc3\xa83\n"},
+        {OUT => "      2 x\xc3\xa91\n      1 z\xc3\xa83\n"},
+        {ENV => "LC_ALL=$mb_locale"}],
+      ['s3-inval-mb', '-s3 -c', {IN => "a\xff\xfeX\nb\xff\xfeY\n"},
+        {OUT => "      1 a\xff\xfeX\n      1 b\xff\xfeY\n"},
+        {ENV => "LC_ALL=$mb_locale"}],
+      ['s1w2-inval-mb', '-s1 -w2 -c', {IN => "a\xff\xfeX\nb\xff\xfeY\n"},
+        {OUT => "      2 a\xff\xfeX\n"},
+        {ENV => "LC_ALL=$mb_locale"}],
     );
     push @Tests, @Locale_Tests;
    }
