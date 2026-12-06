@@ -167,6 +167,9 @@ enum { MAX_UNSCALED_DIGITS = LDBL_DIG };
          no official suffix assigned beyond Quetta (1000^10).  */
 enum { MAX_ACCEPTABLE_DIGITS = 33 };
 
+/* The power of the largest suffix, Quetta (Q).  */
+enum { MAX_SUFFIX_POWER = 10 };
+
 static enum scale_type scale_from = scale_none;
 static enum scale_type scale_to = scale_none;
 static enum round_type round_style = round_from_zero;
@@ -774,11 +777,13 @@ simple_strtod_fatal (enum simple_strtod_error err, char const *input_str)
    BUF_SIZE.  Use SCALE, GROUP, and ROUND to format.  Return
    the number of bytes needed to represent VAL.  If this number is not
    less than BUF_SIZE, the buffer is too small; if it is negative, the
-   formatting failed for some reason.  */
+   formatting failed for some reason.  Set *TOO_LARGE and return -1
+   if rounding takes VAL past the largest suffix, e.g., 999.5Q to 1000Q.  */
 static int
 double_to_human (long double val, int precision,
                  char *buf, idx_t buf_size,
-                 enum scale_type scale, int group, enum round_type round)
+                 enum scale_type scale, int group, enum round_type round,
+                 bool *too_large)
 {
   char fmt[sizeof "%'0.*Lfi%s%s%s%s" + INT_STRLEN_BOUND (zero_padding_width)];
   char *pfmt = fmt;
@@ -838,6 +843,12 @@ double_to_human (long double val, int precision,
     {
       val /= scale_base;
       power++;
+    }
+
+  if (MAX_SUFFIX_POWER < power)
+    {
+      *too_large = true;
+      return -1;
     }
 
   /* should "7.0" be printed as "7" ?
@@ -1262,19 +1273,16 @@ prepare_padded_number (const long double val, size_t precision,
       return false;
     }
 
-  if (x > MAX_ACCEPTABLE_DIGITS - 1)
-    {
-      if (inval_style != inval_ignore)
-        error (conv_exit_code, 0, _("value too large to be printed: '%Lg'"
-                                    " (cannot handle values > 999Q)"), val);
-      return false;
-    }
+  bool too_large = MAX_ACCEPTABLE_DIGITS - 1 < x;
 
-  while (true)
+  while (! too_large)
     {
       int numlen = double_to_human (val, precision_used,
                                     padding_buffer, padding_buffer_size,
-                                    scale_to, grouping, round_style);
+                                    scale_to, grouping, round_style,
+                                    &too_large);
+      if (too_large)
+        break;
       ptrdiff_t growth;
       if (numlen < 0 || ckd_sub (&growth, numlen, padding_buffer_size - 1))
         error (EXIT_FAILURE, 0,
@@ -1283,6 +1291,14 @@ prepare_padded_number (const long double val, size_t precision,
         break;
       padding_buffer = xpalloc (padding_buffer, &padding_buffer_size,
                                 growth, -1, 1);
+    }
+
+  if (too_large)
+    {
+      if (inval_style != inval_ignore)
+        error (conv_exit_code, 0, _("value too large to be printed: '%Lg'"
+                                    " (cannot handle values > 999Q)"), val);
+      return false;
     }
 
   devmsg ("formatting output:\n  value: %Lf\n  humanized: %s\n",
