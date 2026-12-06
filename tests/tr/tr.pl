@@ -30,6 +30,8 @@ my $class_at_end =
   "$prog: when translating with string1 longer than string2,\n"
     . "the latter string must not end with a character class\n";
 
+my $misaligned = "$prog: misaligned [:upper:] and/or [:lower:] construct\n";
+
 my @Tests =
 (
   ['1', qw(abcd '[]*]'),   {IN=>'abcd'}, {OUT=>']]]]'}],
@@ -203,6 +205,14 @@ my @Tests =
   ['c-class-x', qw(-c a-z '[:upper:]x'), {IN=>"AbC1z\n"}, {OUT=>"xbxxzK"}],
   ['c-class-map1', qw(-ct '[:upper:]' '[:lower:]'), {IN=>''}, {OUT=>''},
    {EXIT=>1}, {ERR=>$map_all_to_1}],
+
+  # An upper/lower class in SET2 must line up with one in SET1,
+  # unless it starts past the end of SET1.
+  ['ul-align-4', qw(a 'b[:lower:]'), {IN=>''}, {OUT=>''},
+   {EXIT=>1}, {ERR=>$misaligned}],
+  ['ul-align-5', qw(a 'ab[:lower:]'), {IN=>"xaAbB\n"}, {OUT=>"xaAbB\n"}],
+  ['ul-align-6', qw(a-c 'xyzw[:lower:]'), {IN=>"xaAbB\n"}, {OUT=>"xxAyB\n"}],
+  ['ul-align-7', qw(a 'bc[:upper:]x'), {IN=>"xaAbB\n"}, {OUT=>"xbAbB\n"}],
 );
 
 @Tests = triple_test \@Tests;
