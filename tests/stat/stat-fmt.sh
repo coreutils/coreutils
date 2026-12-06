@@ -133,4 +133,17 @@ compare exp out || fail=1
 stat -c '%r %R %Hd,%Ld %Hr,%Lr' . > out || fail=1
 grep -F '?' out && fail=1
 
+# When %C cannot get the security context, '?' is printed with any
+# width, a diagnostic is issued, and the rest of the format is used.
+touch ctx || framework_failure_
+if ! stat -c %C ctx >/dev/null 2>&1; then
+  returns_ 1 stat -c '%n %3C|%-3C| %s' ctx >out 2>err || fail=1
+  echo 'ctx   ?|?  | 0' > exp || framework_failure_
+  compare exp out || fail=1
+  sed 's/: [^:]*$//' err > out || framework_failure_
+  printf "stat: failed to get security context of 'ctx'\n" > exp1 &&
+  cat exp1 exp1 > exp || framework_failure_
+  compare exp out || fail=1
+fi
+
 Exit $fail
