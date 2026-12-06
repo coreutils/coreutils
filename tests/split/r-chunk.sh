@@ -61,4 +61,10 @@ rm x*
 (ulimit -n 20; yes | head -n90 | split -n r/30 ) || fail=1
 test "$(stat -c %s x* | uniq -c | sed 's/^ *//; s/ /x/')" = "30x6" || fail=1
 
+# Ensure chunks deferred due to the open files limit are still truncated
+# when they receive no data.
+(ulimit -n 20; echo '!' | split -n r/30 ) || fail=1
+test "$(stat -c %s x* | uniq -c | sed 's/^ *//; s/ /x/' | paste -s -d' ')" \
+  = "1x2 29x0" || fail=1
+
 Exit $fail
