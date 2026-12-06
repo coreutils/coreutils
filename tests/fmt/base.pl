@@ -101,6 +101,13 @@ my @Tests =
      ['tab-6', '-w10', {IN=> "aaaaaaa bbbbbbb\tc\n"},
       {OUT=> "aaaaaaa\nbbbbbbb c\n"}],
      ['tab-7', '-u', {IN=> "a\tb\nc\td\n"}, {OUT=> "a b c d\n"}],
+
+     # Carriage returns, vertical tabs and form feeds are kept.
+     ['cr-1', '', {IN=> "a b\r\nc d\r\n"}, {OUT=> "a b\r c d\r\n"}],
+     ['cr-2', '-s', {IN=> "a b\r\nc d\r\n"}, {OUT=> "a b\r\nc d\r\n"}],
+     ['cr-3', '', {IN=> "a\n\r\nb\n"}, {OUT=> "a \r b\n"}],
+     ['cr-4', '-w1', {IN=> "a\rb\x0bc\fd e\n"},
+      {OUT=> "a\n\rb\n\x0bc\n\fd\ne\n"}],
 );
 
 my $save_temps = $ENV{DEBUG};
