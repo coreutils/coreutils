@@ -427,6 +427,16 @@ my @Tests =
 ['realloc-buf-2', '-S1', {IN=>'a'x5 ."\n"}, {OUT=>'a'x5 ."\n"}],
 ['long-lines-ext', '-S1K', {IN=>$long_in}, {OUT=>$long_out}],
 
+# A leading '+' and leading blanks are accepted in the -S value,
+# but trailing blanks are not.
+['S-plus-1', '--buffer-size=+5', {IN=>"b\na\n"}, {OUT=>"a\nb\n"}],
+['S-plus-2', '-S+1M', {IN=>"b\na\n"}, {OUT=>"a\nb\n"}],
+['S-plus-3', "--buffer-size=' +5K'", {IN=>"b\na\n"}, {OUT=>"a\nb\n"}],
+['S-plus-4', '--buffer-size=+K', {EXIT=>2},
+ {ERR=>"$prog: invalid --buffer-size argument '+K'\n"}],
+['S-plus-5', '--buffer-size=++5', {EXIT=>2},
+ {ERR=>"$prog: invalid --buffer-size argument '++5'\n"}],
+
 ["sort-numeric", '--sort=numeric', {IN=>".01\n0\n"}, {OUT=>"0\n.01\n"}],
 ["sort-gennum", '--sort=general-numeric',
   {IN=>"1e2\n2e1\n"}, {OUT=>"2e1\n1e2\n"}],
