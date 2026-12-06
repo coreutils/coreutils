@@ -34,14 +34,17 @@ compare exp err || fail=1
 # Also without inotify tail would have exited with success.
 cleanup_() { kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; pid=; }
 fastpoll='-s.1 --max-unchanged-stats=1'  # speedup non inotify systems
+# Likewise when the file is removed.
 for inotify in '' '---disable-inotify'; do
-  touch file || framework_failure_
-  timeout 10 tail --follow=name $fastpoll file & pid=$!
-  sleep .1 # Usually in tail_forever{,_inotify}() here
-  mv file file.unfollow || framework_failure_
-  wait $pid
-  test $? = 1 || fail=1
-  rm -f file file.unfollow || framework_failure_
+  for change in 'mv file file.unfollow' 'rm file'; do
+    touch file || framework_failure_
+    timeout 10 tail --follow=name $inotify $fastpoll file & pid=$!
+    sleep .1 # Usually in tail_forever{,_inotify}() here
+    $change || framework_failure_
+    wait $pid
+    test $? = 1 || fail=1
+    rm -f file file.unfollow || framework_failure_
+  done
 done
 
 Exit $fail
