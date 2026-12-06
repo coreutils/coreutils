@@ -168,6 +168,21 @@ my @Tests =
 # report an error for ',' without following POS2
 ["08b", '-k 2,', {EXIT=>2},
  {ERR=>"$prog: invalid number after ',': invalid count at start of ''\n"}],
+# Blanks and one '+' are accepted before each number of a key.
+["08c", '-k+2', {IN=>"b 2\na 3\nc 1\n"}, {OUT=>"c 1\nb 2\na 3\n"}],
+["08d", '--key=+2', {IN=>"b 2\na 3\nc 1\n"}, {OUT=>"c 1\nb 2\na 3\n"}],
+["08e", '-k2.+1,+2.+2', {IN=>"b 2\na 3\nc 1\n"}, {OUT=>"c 1\nb 2\na 3\n"}],
+["08f", "-k '\t2, 2'", {IN=>"b 2\na 3\nc 1\n"}, {OUT=>"c 1\nb 2\na 3\n"}],
+["08g", '-k+0', {EXIT=>2},
+ {ERR=>"$prog: field number is zero: invalid field specification '+0'\n"}],
+["08h", "-k'+ 2'", {EXIT=>2},
+ {ERR=>"$prog: invalid number at field start: invalid count at start of"
+  . " '+ 2'\n"}],
+["08i", '-k++2', {EXIT=>2},
+ {ERR=>"$prog: invalid number at field start: invalid count at start of"
+  . " '++2'\n"}],
+["08j", '-k2.+', {EXIT=>2},
+ {ERR=>"$prog: invalid number after '.': invalid count at start of '+'\n"}],
 #
 # Test new -g option.
 ["09a", '-g', {IN=>"1e2\n2e1\n"}, {OUT=>"2e1\n1e2\n"}],
