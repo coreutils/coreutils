@@ -123,6 +123,19 @@ my @Tests =
      ['bs2', '-a -t4', {IN=>"aa\b  c\n"},  {OUT=>"aa\b  c\n"}],
      ['bs3', '-a -t4', {IN=>"aa\b   c\n"}, {OUT=>"aa\b\tc\n"}],
      ['bs4', '-a -t3', {IN=>"aa\b  c\n"},  {OUT=>"aa\b\tc\n"}],
+     # A blank at or past the last tab stop ends conversion for the rest
+     # of the line, even if backspaces then move back before that stop.
+     ['bs5', '-t2,5', {IN=>"1-\t\t\b\n"}, {OUT=>"1-\t\t\b\n"}],
+     ['bs6', '-t2,5', {IN=>"   x  \b\n"}, {OUT=>"\t x  \b\n"}],
+     ['bs7', '-t3,5', {IN=>"abcd  \b\b\b  X\n"},
+      {OUT=>"abcd  \b\b\b  X\n"}],
+     ['bs8', '-t2,5', {IN=>"1-\t\t\b\b\b   x\n"},
+      {OUT=>"1-\t\t\b\b\b   x\n"}],
+     # But text past the last tab stop does not end it.
+     ['bs9', '-t3,5', {IN=>"abcdef\b\b\b  X\n"},
+      {OUT=>"abcdef\b\b\b\tX\n"}],
+     ['bs10', '-t3,5', {IN=>"abcd  \b\b\b  X\nabcd \b\b  X\n"},
+      {OUT=>"abcd  \b\b\b  X\nabcd \b\b\tX\n"}],
      # The line state carries over to the next file.
      ['bs11', '-t2,5', {IN=>{f1=>"1-\t\t"}}, {IN=>{f2=>"\b\b\b   x\n"}},
       {OUT=>"1-\t\t\b\b\b   x\n"}],
