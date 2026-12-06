@@ -47,6 +47,18 @@ EOF
   sed 's/: [^:]*$//' err > out &&
   echo "$prog: cannot access 'nosuch'" > exp || framework_failure_
   compare exp out || fail=1
+
+  # A directory operand that cannot be read is still changed.
+  mkdir unreadable && chmod 0 unreadable || framework_failure_
+  case $prog in
+    chown) what=ownership ;;
+    chgrp) what=group ;;
+  esac
+  for from in '' "--from=$user:$group"; do
+    $prog -v $from "+$owner" unreadable > out || fail=1
+    grep "^$what of 'unreadable' retained as " out || { cat out; fail=1; }
+  done
+  chmod 700 unreadable && rmdir unreadable || framework_failure_
 done
 
 Exit $fail
