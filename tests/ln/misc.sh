@@ -172,4 +172,20 @@ ln -sv a soft > out || fail=1
 echo "'soft' -> 'a'" > exp || framework_failure_
 compare exp out || fail=1
 
+# ===================================================
+# A source that cannot be linked must not cause the target to be
+# backed up, overwriting an existing backup.
+rm -f r r~ r.~1~
+echo cur > r && echo prev > r~ && mkdir sd || framework_failure_
+for opts in -b --backup=simple --backup=numbered '-f -b' '-i -b'; do
+  returns_ 1 ln $opts missing r </dev/null 2>/dev/null || fail=1
+  test "$(cat r)" = cur && test "$(cat r~)" = prev || fail=1
+  test -e r.~1~ && fail=1
+done
+returns_ 1 ln -b sd r 2>/dev/null || fail=1
+test "$(cat r)" = cur && test "$(cat r~)" = prev || fail=1
+# A symlink to a missing source is still created, with a backup.
+ln -s -b missing r || fail=1
+test -L r && test "$(cat r~)" = cur || fail=1
+
 Exit $fail
