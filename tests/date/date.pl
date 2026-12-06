@@ -486,6 +486,17 @@ my @Tests =
       {ERR=>"date: invalid date 'PDT PDT'\n"}, {EXIT=>1}],
      ['multiple-tz-abbrev2',  "-d '2026-06-14 PDT PDT'",
       {ERR=>"date: invalid date '2026-06-14 PDT PDT'\n"}, {EXIT=>1}],
+
+     # A zone abbreviation is resolved against the current zone first,
+     # and only otherwise against the built-in table.
+     ['tz-abbrev-local-1', "-d '2024-06-01 12:00:00 CST' +%s",
+      {OUT=>"1717214400"}, {ENV=>'TZ=CST-8'}],
+     ['tz-abbrev-local-2', "-d '2024-06-01 08:00:00 CDT' +%s",
+      {OUT=>"1717243200"}, {ENV=>'TZ=CST5CDT,M3.2.0,M11.1.0'}],
+     ['tz-abbrev-local-3', "-d '2024-06-01 05:00:00 IST' +%s",
+      {OUT=>"1717214400"}, {ENV=>'TZ=IST-1GMT0,M10.5.0,M3.5.0/1'}],
+     ['tz-abbrev-table-1', "-d '2024-06-01 12:00:00 CST' +%s",
+      {OUT=>"1717264800"}],
     );
 
 $limits->{TIME_T_MAX} == $limits->{INTMAX_MAX}
