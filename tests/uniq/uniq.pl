@@ -265,6 +265,11 @@ my @Tests =
   {OUT=>"x a\ny a\n\nz b\nw b\n\nv c\n"}],
  ['obs-plus-opt-3', '--all-repeated +1', {IN=>$gin},
   {OUT=>"x a\ny a\nz b\nw b\n"}],
+ # Digits right after -f, -s or -w in a cluster are its value.
+ ['cluster-1', '-cf2', {IN=>$kin}, {OUT=>"      3 a x 1\n      1 d z 2\n"}],
+ ['cluster-2', '-us4', {IN=>$kin}, {OUT=>"d z 2\n"}],
+ ['cluster-3', '-cw1', {IN=>$kin},
+  {OUT=>"      1 a x 1\n      1 b y 1\n      1 c y 1\n      1 d z 2\n"}],
 );
 
 # Locale related tests
