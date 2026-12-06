@@ -18,7 +18,7 @@
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ csplit test
-
+getlimits_
 
 # csplit could get a failed assertion to 2.0.17
 (echo a; echo; echo) > in
@@ -217,5 +217,12 @@ if env test -w /dev/stdout >/dev/null && env test ! -w /dev/stdout >&-; then
   compare exp-xx01 xx00 || fail=1
   compare /dev/null xx01 || fail=1
 fi
+
+# Ensure the whole repeat count is quoted in the diagnostic.
+for count in '{a}' "{${INTMAX_OFLOW}}"; do
+  returns_ 1 csplit in '/^#/' "$count" >out 2>err || fail=1
+  echo "csplit: '$count': integer required between '{' and '}'" > exp
+  compare exp err || fail=1
+done
 
 Exit $fail

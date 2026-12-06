@@ -1109,8 +1109,9 @@ parse_repeat_count (int argnum, struct control *p, char *str)
       if (xstrtoumax (str + 1, NULL, 10, &val, "") != LONGINT_OK
           || ckd_add (&p->repeat, val, 0))
         {
+          *end = '}';
           error (EXIT_FAILURE, 0,
-                 _("%s}: integer required between '{' and '}'"),
+                 _("%s: integer required between '{' and '}'"),
                  quote (global_argv[argnum]));
         }
     }
