@@ -74,5 +74,12 @@ sleep 1 & pid=$!
 returns_ 124 timeout 10 tail -f $fastpoll --pid=$pid fifo && fail=1
 cleanup_
 
+# Ensure --pid without following still reads a FIFO until EOF,
+# rather than stopping when no data is immediately available.
+echo last > exp || framework_failure_
+(printf 'first\n'; sleep .5; printf 'last\n') > fifo & writer_pid=$!
+timeout 10 tail --pid=0 -n1 fifo > out 2> /dev/null || fail=1
+compare exp out || fail=1
+cleanup_
 
 Exit $fail
