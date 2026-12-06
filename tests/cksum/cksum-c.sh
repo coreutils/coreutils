@@ -292,4 +292,15 @@ grep 'trunc-bad.sum: 3: improperly formatted SHA256 checksum line' err || fail=1
 # With --strict a malformed line makes the exit status non-zero.
 returns_ 1 cksum --strict --check trunc-bad.sum > out 2> err || fail=1
 
+# Ensure a read error on one checksum list doesn't stop checking the others.
+if ! cat . >/dev/null 2>&1; then
+  touch empty-f || framework_failure_
+  cksum -a md5 --untagged empty-f > sums || framework_failure_
+  returns_ 1 cksum -a md5 --check . sums > out 2> err || fail=1
+  echo 'empty-f: OK' > exp || framework_failure_
+  compare exp out || fail=1
+  echo 'cksum: .: read error' > experr || framework_failure_
+  compare experr err || fail=1
+fi
+
 Exit $fail
