@@ -223,6 +223,20 @@ my @Tests =
       {ERR=>"$prog: syntax error: expecting ')' after '2'\n"}],
      ['se6', "'(' 2 a", {EXIT=>2},
       {ERR=>"$prog: syntax error: expecting ')' instead of 'a'\n"}],
+     # ')' is not a value.
+     ['se7', "')'", {EXIT=>2},
+      {ERR=>"$prog: syntax error: unexpected ')'\n"}],
+     ['se8', "length ')'", {EXIT=>2},
+      {ERR=>"$prog: syntax error: unexpected ')'\n"}],
+     ['se9', "'(' ')'", {EXIT=>2},
+      {ERR=>"$prog: syntax error: unexpected ')'\n"}],
+     ['se10', "1 + ')'", {EXIT=>2},
+      {ERR=>"$prog: syntax error: unexpected ')'\n"}],
+     ['se11', "a '|' ')'", {EXIT=>2},
+      {ERR=>"$prog: syntax error: unexpected ')'\n"}],
+     # unless quoted with '+'.
+     ['se12', "+ ')'", {OUT=>")"}],
+     ['se13', "'(' + ')' ')'", {OUT=>")"}],
     );
 
 # Append a newline to end of each expected 'OUT' string.
