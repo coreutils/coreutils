@@ -687,6 +687,7 @@ all_tests =					\
   tests/df/df-P.sh				\
   tests/df/df-output.sh				\
   tests/df/df-symlink.sh			\
+  tests/df/exclude-type-comma.sh		\
   tests/df/open.sh				\
   tests/df/sync.sh				\
   tests/df/unreadable.sh			\
