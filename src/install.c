@@ -148,8 +148,9 @@ have_same_content (int a_fd, int b_fd)
   static char a_buff[CMP_BLOCK_SIZE];
   static char b_buff[CMP_BLOCK_SIZE];
 
-  for (idx_t size; 0 < (size = full_read (a_fd, a_buff, sizeof a_buff));)
+  while (true)
     {
+      idx_t size = full_read (a_fd, a_buff, sizeof a_buff);
       if (size < sizeof a_buff && errno)
         return false;
 
@@ -157,9 +158,10 @@ have_same_content (int a_fd, int b_fd)
           || (size < sizeof b_buff && errno)
           || ! memeq (a_buff, b_buff, size))
         return false;
-    }
 
-  return errno == 0;
+      if (size < sizeof a_buff)
+        return true;
+    }
 }
 
 /* Return true for mode with non-permission bits. */

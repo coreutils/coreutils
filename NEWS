@@ -206,8 +206,9 @@ GNU coreutils NEWS                                    -*- outline -*-
   it would accept them but leave the ownership of created files unchanged.
   [This bug was present in "the beginning".]
 
-  'install --compare' no longer skips copying if there is an error reading the
-  source file when comparing it with the destination.
+  'install --compare' no longer skips copying if it encounters a read error
+  while comparing files, or if the files report the same size but the source
+  reaches end of file before the destination.
   [bug introduced with the --compare option in coreutils-7.1]
 
   'ln' now avoids races that could lose backup data in unlikely circumstances,
