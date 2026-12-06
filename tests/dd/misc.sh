@@ -107,6 +107,14 @@ echo "1+0 records in
 compare out_ok out || fail=1
 compare err_ok err || fail=1
 
+# fullblock is only an input flag
+rm -f out || framework_failure_
+returns_ 1 dd if=/dev/null of=out oflag=fullblock status=none 2>err || fail=1
+echo "dd: invalid output flag: 'fullblock'" > exp || framework_failure_
+head -n1 err > err1 || framework_failure_
+compare exp err1 || fail=1
+test -e out && fail=1
+
 test $fail -eq 0 && fail=$warn
 
 # Check a warning is issued for ambiguous 0x... numbers
