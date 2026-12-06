@@ -87,6 +87,20 @@ my @Tests =
      # A second line sets the indent.
      ['tagged-5', '-t -w10', {IN=> "ab cd ef gh\n  ij kl mn op qr\n"},
       {OUT=> "ab cd ef\n  gh ij kl\n  mn op qr\n"}],
+
+     # The blanks between words keep their input width; tabs are
+     # expanded at their input column, then output as far as they fit.
+     ['tab-1', '-c', {IN=> "hello\nworld\tbye\n"},
+      {OUT=> "hello world   bye\n"}],
+     ['tab-2', '-c', {IN=> "a\tb\n\tc\td\n"}, {OUT=> "a\tb c\t  d\n"}],
+     ['tab-3', '', {IN=> "a\tb\na\tc\n"}, {OUT=> "a\tb a\t  c\n"}],
+     ['tab-4', '', {IN=> "a  \t  b\n"}, {OUT=> "a\t  b\n"}],
+     # A lone tab that would advance only one column is output as a space.
+     ['tab-5', '', {IN=> "aaaaaaaaaaaaa\na \tb\n"},
+      {OUT=> "aaaaaaaaaaaaa a       b\n"}],
+     ['tab-6', '-w10', {IN=> "aaaaaaa bbbbbbb\tc\n"},
+      {OUT=> "aaaaaaa\nbbbbbbb c\n"}],
+     ['tab-7', '-u', {IN=> "a\tb\nc\td\n"}, {OUT=> "a b c d\n"}],
 );
 
 my $save_temps = $ENV{DEBUG};
