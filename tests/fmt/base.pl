@@ -111,6 +111,13 @@ my @Tests =
 
      # Prefer balanced lines to a last word alone on its line,
      # but a sentence may end mid-line.
+     ['balance-1', '-w20',
+      {IN=> "The quick brown fox jumps over the lazy dog.\n"},
+      {OUT=> "The quick brown\nfox jumps over the\nlazy dog.\n"}],
+     ['balance-2', '-w15', {IN=> "one two three four five six seven\n"},
+      {OUT=> "one two three\nfour five\nsix seven\n"}],
+     ['balance-3', '-w10', {IN=> "aaa bbb ccc ddd eee\n"},
+      {OUT=> "aaa\nbbb ccc\nddd eee\n"}],
      ['sentence-1', '',
       {IN=> "The coreutils should be very reliable.  This means that we"
        . " should never panic.  Therefore, you should avoid using unwrap"
