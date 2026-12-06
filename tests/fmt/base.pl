@@ -108,6 +108,18 @@ my @Tests =
      ['cr-3', '', {IN=> "a\n\r\nb\n"}, {OUT=> "a \r b\n"}],
      ['cr-4', '-w1', {IN=> "a\rb\x0bc\fd e\n"},
       {OUT=> "a\n\rb\n\x0bc\n\fd\ne\n"}],
+
+     # Prefer balanced lines to a last word alone on its line,
+     # but a sentence may end mid-line.
+     ['sentence-1', '',
+      {IN=> "The coreutils should be very reliable.  This means that we"
+       . " should never panic.  Therefore, you should avoid using unwrap"
+       . " and expect in the code.  Sometimes the use of unreachable can"
+       . " be justified with a comment.\n"},
+      {OUT=> "The coreutils should be very reliable.  This means that we"
+       . " should never\npanic.  Therefore, you should avoid using unwrap"
+       . " and expect in the code.\nSometimes the use of unreachable can"
+       . " be justified with a comment.\n"}],
 );
 
 my $save_temps = $ENV{DEBUG};
