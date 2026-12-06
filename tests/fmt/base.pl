@@ -88,6 +88,9 @@ my @Tests =
      ['tagged-5', '-t -w10', {IN=> "ab cd ef gh\n  ij kl mn op qr\n"},
       {OUT=> "ab cd ef\n  gh ij kl\n  mn op qr\n"}],
 
+     # -0 is a width, not a file name.
+     ['width-0', '-0', {IN=> "a b c\n"}, {OUT=> "a\nb\nc\n"}],
+
      # The blanks between words keep their input width; tabs are
      # expanded at their input column, then output as far as they fit.
      ['tab-1', '-c', {IN=> "hello\nworld\tbye\n"},
