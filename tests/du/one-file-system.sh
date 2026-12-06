@@ -54,4 +54,10 @@ for opt in -x -xs; do
   compare exp2 out2 || fail=1
 done
 
+# A directory skipped by -x below one operand is still counted when it
+# is also named as a later operand.
+du -xLs --inodes d d/x > out3 || fail=1
+printf '1\td\n1\td/x\n' > exp3 || framework_failure_
+compare exp3 out3 || fail=1
+
 Exit $fail
