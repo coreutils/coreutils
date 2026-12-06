@@ -120,4 +120,10 @@ check_ab dA dB || fail=1
 test "$(cat c)" = dC && test "$(cat d/a)" = A && test "$(cat d/c)" = C \
   || fail=1
 
+# A single source is exchanged with the same name in a directory target.
+echo notes > d/notes || framework_failure_
+mv --exchange a d/ || fail=1
+test "$(cat a)" = A && test "$(cat d/a)" = dA || fail=1
+test "$(cat d/notes)" = notes || fail=1
+
 Exit $fail
