@@ -145,4 +145,18 @@ esac
 # options -C and --strip are mutually exclusive
 returns_ 1 ginstall -C --strip --strip-program=echo a b || fail=1
 
+errf='/proc/self/mem'
+if test -r "$errf" &&
+    returns_ 1 dd if=$errf bs=1 count=1 status=none 2>errt; then
+  grep 'error reading' errt >/dev/null &&
+  err_mem=$(sed 's/dd: .*: //' <errt) &&
+  truncate -s0 a &&
+  chmod $mode1 a &&
+  echo "ginstall: error reading '$errf': $err_mem" >exp-err \
+    || framework_failure_
+  returns_ 1 ginstall -C -m$mode1 $errf a >out 2>err || fail=1
+  compare /dev/null out || fail=1
+  compare exp-err err || fail=1
+fi
+
 Exit $fail

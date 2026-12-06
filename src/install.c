@@ -148,16 +148,18 @@ have_same_content (int a_fd, int b_fd)
   static char a_buff[CMP_BLOCK_SIZE];
   static char b_buff[CMP_BLOCK_SIZE];
 
-  idx_t size;
-  while (0 < (size = full_read (a_fd, a_buff, sizeof a_buff))) {
-    if (size != full_read (b_fd, b_buff, sizeof b_buff))
-      return false;
+  for (idx_t size; 0 < (size = full_read (a_fd, a_buff, sizeof a_buff));)
+    {
+      if (size < sizeof a_buff && errno)
+        return false;
 
-    if (!memeq (a_buff, b_buff, size))
-      return false;
-  }
+      if (size != full_read (b_fd, b_buff, sizeof b_buff)
+          || (size < sizeof b_buff && errno)
+          || ! memeq (a_buff, b_buff, size))
+        return false;
+    }
 
-  return size == 0;
+  return errno == 0;
 }
 
 /* Return true for mode with non-permission bits. */

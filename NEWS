@@ -206,6 +206,10 @@ GNU coreutils NEWS                                    -*- outline -*-
   it would accept them but leave the ownership of created files unchanged.
   [This bug was present in "the beginning".]
 
+  'install --compare' no longer skips copying if there is an error reading the
+  source file when comparing it with the destination.
+  [bug introduced with the --compare option in coreutils-7.1]
+
   'ln' now avoids races that could lose backup data in unlikely circumstances,
   on systems providing support for atomic rename.
   [This bug was present in "the beginning".]
