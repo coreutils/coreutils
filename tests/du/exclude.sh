@@ -55,4 +55,20 @@ EOF
 
 compare exp out || fail=1
 
+# Option values may start with '-'.
+mkdir d && touch d/-skip d/keep || framework_failure_
+printf '%s\n' -skip > ./-patterns || framework_failure_
+printf 'd/keep\0' > ./-list || framework_failure_
+printf 'd/keep\nd\n' > exp || framework_failure_
+for opt in --exclude -X; do
+  test $opt = -X && pat=-patterns || pat=-skip
+  du -a $opt $pat d > t || fail=1
+  cut -f2 t > out || framework_failure_
+  compare exp out || fail=1
+done
+du --files0-from -list > t || fail=1
+cut -f2 t > out || framework_failure_
+echo d/keep > exp || framework_failure_
+compare exp out || fail=1
+
 Exit $fail
