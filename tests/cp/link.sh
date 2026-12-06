@@ -47,4 +47,16 @@ for target in src other; do
   test "$(cat other)" = other || fail=1
 done
 
+# Diagnostics name the full destination file within a target directory.
+getlimits_
+mkdir s d && echo a > s/n && echo b > d/n || framework_failure_
+returns_ 1 cp -l s/n d 2>err || fail=1
+echo "cp: cannot create hard link 'd/n' to 's/n': $EEXIST" > exp ||
+  framework_failure_
+compare exp err || fail=1
+returns_ 1 cp -s "$PWD/s/n" d 2>err || fail=1
+echo "cp: cannot create symbolic link 'd/n' to '$PWD/s/n': $EEXIST" > exp ||
+  framework_failure_
+compare exp err || fail=1
+
 Exit $fail
