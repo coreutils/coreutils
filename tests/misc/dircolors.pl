@@ -23,6 +23,8 @@ use strict;
 # Turn off localization of executable's output.
 @ENV{qw(LANGUAGE LANG LC_ALL)} = ('C') x 3;
 
+my $limits = getlimits ();
+
 my @Tests =
     (
      ['a', '-b', {IN => {k => "exec\n"}},
@@ -74,6 +76,10 @@ my @Tests =
 
      ['unrecognized-1', '-b', {IN => {f => "TERM *\nUNRECOGNIZED 1\n"}},
       {ERR => "dircolors: f:2: unrecognized keyword 'UNRECOGNIZED'\n"},
+      {EXIT => 1}],
+
+     ['missing-file', '-b', 'missing',
+      {ERR => "dircolors: missing: $limits->{ENOENT}\n"},
       {EXIT => 1}],
 
      ['print-ls-colors', '--print-ls-colors', {IN => "OWT 40;33\n"},
