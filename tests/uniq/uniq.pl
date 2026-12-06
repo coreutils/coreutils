@@ -89,6 +89,8 @@ sub add_z_variants($)
 # Two lines that differ in their first 21 fields only.
 my $l21a = join (' ', 1..21) . " x\n";
 my $in21 = $l21a . join (' ', ('y') x 21) . " x\n";
+my $kin = "a x 1\nb y 1\nc y 1\nd z 2\n";
+my $gin = "x a\ny a\nz b\nw b\nv c\n";
 
 my @Tests =
 (
@@ -256,6 +258,13 @@ my @Tests =
  ['obs-split-1', '-2 -1', {IN=>$in21}, {OUT=>$l21a}],
  ['obs-split-2', '-f5 -2 -1', {IN=>$in21}, {OUT=>$l21a}],
  ['obs-split-3', '-1 -2', {IN=>$in21}, {OUT=>$in21}],
+ # Obsolete options are recognized after an optional argument.
+ ['obs-opt-1', '--all-repeated -1', {IN=>$gin},
+  {OUT=>"x a\ny a\nz b\nw b\n"}],
+ ['obs-opt-2', '--group -1', {IN=>$gin},
+  {OUT=>"x a\ny a\n\nz b\nw b\n\nv c\n"}],
+ ['obs-plus-opt-3', '--all-repeated +1', {IN=>$gin},
+  {OUT=>"x a\ny a\nz b\nw b\n"}],
 );
 
 # Locale related tests
