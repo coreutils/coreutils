@@ -54,6 +54,14 @@ my @Tests =
   ['obs-3', '-14c', {IN=>'1234567890abcdefg'}, {OUT=>'1234567890abcd'}],
   ['obs-4', '-2b', {IN=>$in}, {OUT=>$in_1024}],
   ['obs-5', '-1k', {IN=>$in}, {OUT=>$in_1024}],
+  # 'l' selects lines, keeping the multiplier of an earlier suffix.
+  ['obs-l-1', '-2l', {IN=>"a\nb\nc\nd\n"}, {OUT=>"a\nb\n"}],
+  ['obs-l-2', '-2cl', {IN=>"a\nb\nc\nd\n"}, {OUT=>"a\nb\n"}],
+  ['obs-l-3', '-2lc', {IN=>"a\nb\nc\nd\n"}, {OUT=>"a\n"}],
+  ['obs-l-4', '-3lq', {IN=>"a\nb\nc\nd\n"}, {OUT=>"a\nb\nc\n"}],
+  ['obs-l-5', '-0l', {IN=>"a\n"}, {OUT=>''}],
+  ['obs-l-6', '-1bl', {IN=>"x\n" x 600}, {OUT=>"x\n" x 512}],
+  ['obs-l-7', '-1lb', {IN=>"x\n" x 600}, {OUT=>"x\n" x 256}],
 
   # This test fails for textutils-1.22, because head let 4096m overflow to 0
   # and did not fail.  Now head fails with a diagnostic.
