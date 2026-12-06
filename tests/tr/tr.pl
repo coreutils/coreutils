@@ -26,6 +26,10 @@ my $map_all_to_1 =
   "$prog: when translating with complemented character classes,\n"
     . "string2 must map all characters in the domain to one\n";
 
+my $class_at_end =
+  "$prog: when translating with string1 longer than string2,\n"
+    . "the latter string must not end with a character class\n";
+
 my @Tests =
 (
   ['1', qw(abcd '[]*]'),   {IN=>'abcd'}, {OUT=>']]]]'}],
@@ -183,6 +187,22 @@ my @Tests =
    {ERR=>"$prog: [=c=] expressions may not appear in string2"
          . " when translating\n"}],
   ['s2-equiv-ds', qw(-ds a '[=b=]'), {IN=>"xaab\n"}, {OUT=>"xb\n"}],
+
+  # A complemented SET1 is longer than a SET2 ending in a class.
+  ['c-class-end-1', qw(-c '[:upper:]' '[:lower:]'), {IN=>''}, {OUT=>''},
+   {EXIT=>1}, {ERR=>$class_at_end}],
+  ['c-class-end-2', qw(-c a '[:upper:]'), {IN=>''}, {OUT=>''},
+   {EXIT=>1}, {ERR=>$class_at_end}],
+  ['c-class-end-3', qw(-cs a-z '[:upper:]'), {IN=>''}, {OUT=>''},
+   {EXIT=>1}, {ERR=>$class_at_end}],
+  # ... unless that complement is empty.
+  ['c-class-empty', qw(-c '\000-\377' '[:upper:]'),
+   {IN=>"AbC1z\n"}, {OUT=>"AbC1z\n"}],
+  ['c-class-2', qw(-c '\000-\375' '[:upper:]'),
+   {IN=>"\376\377Aa\n"}, {OUT=>"ABAa\n"}],
+  ['c-class-x', qw(-c a-z '[:upper:]x'), {IN=>"AbC1z\n"}, {OUT=>"xbxxzK"}],
+  ['c-class-map1', qw(-ct '[:upper:]' '[:lower:]'), {IN=>''}, {OUT=>''},
+   {EXIT=>1}, {ERR=>$map_all_to_1}],
 );
 
 @Tests = triple_test \@Tests;
