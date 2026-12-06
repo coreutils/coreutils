@@ -372,6 +372,8 @@ my @tv = (
  . "Page 1\n\n\n1\n\n2\n\n\n\n\n\n\n", 0],
 # This test failed with 1.22e and earlier.
 ['dbl-sp-b', '-d -t', "1\n2\n", "1\n\n2\n\n", 0],
+# No blank line is added after a last line that lacks a newline.
+['dbl-sp-c', '-d -t', "1\n2", "1\n\n2\n", 0],
 # A page with room for a single line still gets one line of text.
 ['dbl-sp-d', '-d -l 1', "1\n2\n", "1\n\n2\n\n", 0],
 ['dbl-sp-e', '-d -l 3', "1\n2\n", "1\n\n2\n\n", 0],
