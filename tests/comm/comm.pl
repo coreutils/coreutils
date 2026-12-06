@@ -137,6 +137,12 @@ my @Tests =
     {OUT => "\t\t2\n"},
     {ERR => "$prog: file 1 is not in sorted order\n"}],
 
+   # both inputs out-of-order after a common line: file 1 is reported
+   ['ooo8', '--check-order', {IN=>{a=>"e\nd"}}, {IN=>{b=>"e\nc"}},
+    {EXIT=>1},
+    {OUT => "\t\te\n"},
+    {ERR => "$prog: file 1 is not in sorted order\n"}],
+
    # out-of-order, line 2 is a prefix of line 1
    # until coreutils-7.2, this test would fail -- no disorder detected
    ['ooo-prefix', '--check-order', {IN=>{a=>"Xa\nX\n"}}, {IN=>{b=>""}},
