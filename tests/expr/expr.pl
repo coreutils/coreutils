@@ -190,6 +190,18 @@ my @Tests =
      ['substr-huge-3', "substr abc 4 $big", {OUT => ''}, {EXIT => 1}],
      ['substr-huge-4', "substr abc 1 -$big", {OUT => ''}, {EXIT => 1}],
 
+     # Only an optional '-' followed by digits is an integer.
+     ['int-plus-1', '+1 + 1', {ERR => "$prog: non-integer argument\n"},
+      {EXIT => 2}],
+     ['int-plus-2', '6 / +2', {ERR => "$prog: non-integer argument\n"},
+      {EXIT => 2}],
+     ['int-us-1', '1_0 + 5', {ERR => "$prog: non-integer argument\n"},
+      {EXIT => 2}],
+     ['int-plus-3', '+5 = 5', {OUT => '0'}, {EXIT => 1}],
+     ['int-us-2', '1_0 = 10', {OUT => '0'}, {EXIT => 1}],
+     ['int-zero', '-00 = 0', {OUT => '1'}],
+     ['int-plus-4', 'substr abcdef +2 3', {OUT => ''}, {EXIT => 1}],
+
      # String equality is exact, even where collation ignores punctuation.
      ['str-eq-1', '/srv/uploads/../.. = /srv/uploads', {OUT => '0'},
       {EXIT => 1}],
