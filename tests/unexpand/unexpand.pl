@@ -123,6 +123,9 @@ my @Tests =
      ['bs2', '-a -t4', {IN=>"aa\b  c\n"},  {OUT=>"aa\b  c\n"}],
      ['bs3', '-a -t4', {IN=>"aa\b   c\n"}, {OUT=>"aa\b\tc\n"}],
      ['bs4', '-a -t3', {IN=>"aa\b  c\n"},  {OUT=>"aa\b\tc\n"}],
+     # The line state carries over to the next file.
+     ['bs11', '-t2,5', {IN=>{f1=>"1-\t\t"}}, {IN=>{f2=>"\b\b\b   x\n"}},
+      {OUT=>"1-\t\t\b\b\b   x\n"}],
 
      # Undocumented feature:
      #   treat "unexpand -7"  as "unexpand --first-only --tabs 7" ,
