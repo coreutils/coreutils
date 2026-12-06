@@ -50,6 +50,11 @@ my @Tests =
                               {OUT=>".xx \"\" \"\" \"foo\" \"\"\n"}],
 ["format-t", '--format=tex',  {IN=>"foo\n"},
                               {OUT=>"\\xx {}{}{foo}{}{}\n"}],
+# Unambiguous abbreviations of the --format argument are accepted.
+["format-r-abbr", '--format=r', {IN=>"foo\n"},
+                              {OUT=>".xx \"\" \"\" \"foo\" \"\"\n"}],
+["format-t-abbr", '--format=te', {IN=>"foo\n"},
+                              {OUT=>"\\xx {}{}{foo}{}{}\n"}],
 
 # with coreutils-8.28 and earlier, the -S option would infloop with
 # matches of zero-length.
