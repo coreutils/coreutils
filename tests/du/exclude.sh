@@ -55,6 +55,12 @@ EOF
 
 compare exp out || fail=1
 
+# Read the patterns from standard input.
+printf 'b\n' | du --exclude-from=- a > t || fail=1
+sed 's/^[0-9][0-9]*	//' t | sort > out || framework_failure_
+printf 'a\na/u\na/u/v\na/x\na/x/y\n' > exp || framework_failure_
+compare exp out || fail=1
+
 # Option values may start with '-'.
 mkdir d && touch d/-skip d/keep || framework_failure_
 printf '%s\n' -skip > ./-patterns || framework_failure_
