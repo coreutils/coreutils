@@ -1139,6 +1139,17 @@ my @Limit_Tests =
              {ERR => "$prog: value too large to be printed: '1e+34' " .
                      "(cannot handle values > 999Q)\n"},
              {EXIT => 2}],
+     # Rounding up to 1000Q is also too large
+     ['large-14.3','--to=si 999500000000000000000000000000000',
+             {ERR => "$prog: value too large to be printed: '9.995e+32' " .
+                     "(cannot handle values > 999Q)\n"},
+             {EXIT => 2}],
+     ['large-14.4','--from=si --to=si --format=%.1f 999.96Q',
+             {ERR => "$prog: value too large to be printed: '9.9996e+32' " .
+                     "(cannot handle values > 999Q)\n"},
+             {EXIT => 2}],
+     ['large-14.5','--to=si --round=down 999500000000000000000000000000000',
+             {OUT=>"999Q"}],
 
      # intmax_t overflow when rounding caused this to fail before 8.24
      ['large-15',$limits->{INTMAX_OFLOW}, {OUT=>$limits->{INTMAX_OFLOW}}],
