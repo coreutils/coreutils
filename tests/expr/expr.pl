@@ -184,6 +184,11 @@ my @Tests =
      ['bignum-mul', "$big_p1 '*' $big", {OUT => $big_prod}],
      ['bignum-div', "$big_prod / $big", {OUT => $big_p1}],
 
+     # String equality is exact, even where collation ignores punctuation.
+     ['str-eq-1', '/srv/uploads/../.. = /srv/uploads', {OUT => '0'},
+      {EXIT => 1}],
+     ['str-eq-2', 'r.o.o.t = root', {OUT => '0'}, {EXIT => 1}],
+
 
      # Test syntax error messages
      ['se0', '9 9',

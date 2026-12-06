@@ -179,6 +179,17 @@ my @Tests =
     {OUT=>"1,2,3,total\000"} ],
  );
 
+# Lines that differ only in punctuation are not common,
+# even in a locale whose collation gives punctuation no weight.
+my $mb_locale = $ENV{LOCALE_FR_UTF8};
+if (defined $mb_locale && $mb_locale ne 'none')
+  {
+    push @Tests,
+      ['coll-punct', '-12', {IN=>{a=>"/srv/uploads\n"}},
+       {IN=>{b=>"/srv/uploads/../..\n"}}, {OUT=>""},
+       {ENV=>"LC_ALL=$mb_locale"}];
+  }
+
 my $save_temps = $ENV{DEBUG};
 my $verbose = $ENV{VERBOSE};
 

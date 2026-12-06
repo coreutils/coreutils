@@ -60,6 +60,8 @@ my @tv = (
 # The argument of -e is taken as is, even if it looks like an option.
 ['2e', '-e -a1 -a1 -o 0,1.2,2.2',  ["1 a\n2 b\n", "2 x\n3 y\n"],
  "1 a -a1\n2 b x\n", 0],
+# Keys that differ only in punctuation do not match.
+['2f', '',  ["ad-min 1\n", "admin 2\n"], "", 0],
 
 ['3a', '-t:', ["a:1\nb:1\n", "a:2:\nb:2:\n"], "a:1:2:\nb:1:2:\n", 0],
 
