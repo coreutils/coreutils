@@ -117,6 +117,18 @@ my @Tests =
    ['fmt-e',	qw(-f %g%g 1), {EXIT => 1},
     {ERR => "seq: format '%g%g' has too many % directives\n"}],
 
+   # 'L' is the only length modifier accepted before the conversion.
+   ['fmt-L1',	qw(-f %Lg 1 2), {OUT => [qw(1 2)]}],
+   ['fmt-L2',	qw(-f %.2Lf 1), {OUT => ['1.00']}],
+   ['fmt-l',	qw(-f %lg 1), {EXIT => 1},
+    {ERR => "seq: format '%lg' has unknown %l directive\n"}],
+   ['fmt-h',	qw(-f %hg 1), {EXIT => 1},
+    {ERR => "seq: format '%hg' has unknown %h directive\n"}],
+   ['fmt-j',	qw(-f %jg 1), {EXIT => 1},
+    {ERR => "seq: format '%jg' has unknown %j directive\n"}],
+   ['fmt-LL',	qw(-f %LLg 1), {EXIT => 1},
+    {ERR => "seq: format '%LLg' has unknown %L directive\n"}],
+
    # With coreutils-6.12 and earlier, with a UTF8 numeric locale that uses
    # something other than "." as the decimal point, this use of seq would
    # fail to print the "2,0" endpoint.
