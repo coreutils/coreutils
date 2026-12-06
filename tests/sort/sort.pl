@@ -446,6 +446,10 @@ my @Tests =
  {ERR=>"$prog: invalid --buffer-size argument '+K'\n"}],
 ['S-plus-5', '--buffer-size=++5', {EXIT=>2},
  {ERR=>"$prog: invalid --buffer-size argument '++5'\n"}],
+['S-trail-1', "--buffer-size='1M '", {EXIT=>2},
+ {ERR=>"$prog: invalid suffix in --buffer-size argument '1M '\n"}],
+['S-trail-2', "--buffer-size='50% '", {EXIT=>2},
+ {ERR=>"$prog: invalid suffix in --buffer-size argument '50% '\n"}],
 
 ["sort-numeric", '--sort=numeric', {IN=>".01\n0\n"}, {OUT=>"0\n.01\n"}],
 ["sort-gennum", '--sort=general-numeric',
