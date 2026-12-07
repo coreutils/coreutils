@@ -300,6 +300,9 @@ GNU coreutils NEWS                                    -*- outline -*-
   would loop infinitely instead of printing an empty page.
   [This bug was present in "the beginning".]
 
+  'pr' now quotes file names in headers when needed.
+  [This bug was present in "the beginning".]
+
   'pr -n' now exits gracefully when the line number width overflows internal
   accounting limits.  Previously, with -e and a very wide -n, the input
   position could wrap negative and a following tab would be expanded past

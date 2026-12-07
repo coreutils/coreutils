@@ -316,6 +316,7 @@ all_tests =					\
   tests/pr/inf-loop.sh				\
   tests/pr/options.sh				\
   tests/pr/pr-tests.pl				\
+  tests/pr/quote-headers.sh			\
   tests/pwd/argument.sh				\
   tests/pwd/pwd-option.sh			\
   tests/chcon/chcon-fail.sh			\

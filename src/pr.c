@@ -1688,7 +1688,10 @@ init_header (char const *filename, int desc)
 
   free (date_text);
   date_text = buf;
-  file_text = custom_header ? custom_header : desc < 0 ? "" : filename;
+  /* Note that we use slot 1 with quotef_n, since slot 0 is used for
+     error messages.  */
+  file_text = (custom_header ? custom_header
+               : desc < 0 ? "" : quotef_n (1, filename));
   header_width_available = (chars_per_line
                             - mbswidth (date_text, 0)
                             - mbswidth (file_text, 0));
