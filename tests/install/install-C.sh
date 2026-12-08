@@ -151,12 +151,18 @@ if test -r "$errf" &&
   grep 'error reading' errt >/dev/null &&
   err_mem=$(sed 's/dd: .*: //' <errt) &&
   truncate -s0 a &&
-  chmod $mode1 a &&
-  echo "ginstall: error reading '$errf': $err_mem" >exp-err \
+  chmod $mode1 a || framework_failure_
+  # Accept an error from read, as seen on Linux.
+  echo "ginstall: error reading '$errf': $err_mem" >exp-err1 \
+    || framework_failure_
+  # Accept an error from copy_file_range, as seen on FreeBSD.
+  echo "ginstall: error copying '$errf' to 'a': $err_mem" >exp-err2 \
     || framework_failure_
   returns_ 1 ginstall -C -m$mode1 $errf a >out 2>err || fail=1
   compare /dev/null out || fail=1
-  compare exp-err err || fail=1
+  if ! compare exp-err1 err >/dev/null 2>&1; then
+    compare exp-err2 err || fail=1
+  fi
 fi
 
 Exit $fail
