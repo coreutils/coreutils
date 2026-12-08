@@ -55,6 +55,10 @@
 # include <sys/inotify.h>
 #endif
 
+#if HAVE_SYS_MOUNT_H
+# include <sys/mount.h>
+#endif
+
 /* Linux can optimize the handling of local files.  */
 #if defined __linux__ || defined __ANDROID__
 # include "fs.h"
@@ -959,24 +963,37 @@ fremote (int fd, struct File_spec const *f)
 {
   bool remote = true;           /* be conservative (poll by default).  */
 
-#if HAVE_FSTATFS && HAVE_STRUCT_STATFS_F_TYPE \
- && (defined __linux__ || defined __ANDROID__)
+#if HAVE_FSTATFS                                                        \
+  && ((HAVE_STRUCT_STATFS_F_TYPE                                        \
+       && (defined __linux__ || defined __ANDROID__))                   \
+      || (defined __FreeBSD__ && defined MNT_LOCAL))
   struct statfs buf;
   int err = fstatfs (fd, &buf);
   if (err != 0)
     {
+# ifdef __FreeBSD__
+      /* On FreeBSD, fstatfs fails with EINVAL when FD is a pipe.  */
+      int const pipe_errno = EINVAL;
+# else
       /* On at least linux-2.6.38, fstatfs fails with ENOSYS when FD
-         is open on a pipe.  Treat that like a remote file.  */
-      if (errno != ENOSYS)
+         is open on a pipe.  */
+      int const pipe_errno = ENOSYS;
+# endif
+      /* Treat that like a remote file.  */
+      if (errno != pipe_errno)
         error (0, errno, _("cannot determine location of %s. "
                            "reverting to polling"), quoteaf (f->prettyname));
     }
   else
     {
+# ifdef __FreeBSD__
+      remote = ! (buf.f_flags & MNT_LOCAL);
+# else
       /* Treat unrecognized file systems as "remote", so caller polls.
          Note README-release has instructions for syncing the internal
          list with the latest Linux kernel file system constants.  */
       remote = is_local_fs_type (buf.f_type) <= 0;
+# endif
     }
 #endif
 
