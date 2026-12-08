@@ -1352,7 +1352,7 @@ static bool
 process_suffixed_number (char *text, long double *result,
                          size_t *precision, long int field)
 {
-  char saved_suffix = '\0';
+  char *suffix_pos = NULL;
 
   if (suffix)
     {
@@ -1360,8 +1360,8 @@ process_suffixed_number (char *text, long double *result,
       if (MB_CUR_MAX == 1
           ? str_endswith (text, suffix) : mbs_endswith (text, suffix))
         {
-          saved_suffix = *(text + strlen (text) - strlen (suffix));
-          *(text + strlen (text) - strlen (suffix)) = '\0';
+          suffix_pos = text + strlen (text) - strlen (suffix);
+          *suffix_pos = '\0';
           devmsg ("trimming suffix %s\n", quote (suffix));
         }
       else
@@ -1394,14 +1394,9 @@ process_suffixed_number (char *text, long double *result,
 
   *result = val;
 
-  if (e == SSE_OK || e == SSE_OK_PRECISION_LOSS)
-    return true;
-  else
-    {
-      if (saved_suffix)
-        *(text + strlen (text)) = saved_suffix;
-      return false;
-    }
+  if (suffix_pos)
+    *suffix_pos = *suffix;
+  return e == SSE_OK || e == SSE_OK_PRECISION_LOSS;
 }
 
 /* Search for multi-byte character C in multi-byte string S.
