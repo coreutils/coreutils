@@ -25,6 +25,7 @@
 #include <signal.h>
 
 #include "argmatch.h"  /* argmatch($QUOTING_STYLE).  */
+#include "fcntl--.h"
 #include "hash.h"
 #include "hashcode-mem.h"
 #include "system.h"
@@ -339,15 +340,18 @@ static size_t
 read_env_file (char const *file)
 {
   size_t size;
+  FILE *fp = stdin;
   if (streq (file, "-"))
-    {
-      xset_binary_mode (STDIN_FILENO, O_BINARY);
-      env0_from_buffer = fread_file (stdin, RF_BINARY, &size);
-    }
+    xset_binary_mode (STDIN_FILENO, O_BINARY);
   else
-    env0_from_buffer = read_file (file, RF_BINARY, &size);
+    {
+      /* Avoid acquiring a controlling terminal for the command we run.  */
+      int fd = open (file, O_RDONLY | O_NOCTTY | O_BINARY | O_CLOEXEC);
+      fp = fd < 0 ? NULL : fdopen (fd, "rb");
+    }
 
-  if (! env0_from_buffer)
+  env0_from_buffer = fp ? fread_file (fp, RF_BINARY, &size) : NULL;
+  if (!env0_from_buffer || (fp != stdin && fclose (fp) != 0))
     error (EXIT_CANCELED, errno, _("cannot read %s"), quoteaf (file));
   if (size && env0_from_buffer[size - 1] != '\0')
     error (EXIT_CANCELED, 0, _("%s: file must end with a NUL byte"),

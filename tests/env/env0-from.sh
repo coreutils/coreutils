@@ -18,6 +18,7 @@
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ env
+uses_strace_
 
 # reference the env(1) to test before $PATH is adjusted
 envexe=$(cmd_exe 'env') || framework_failure_
@@ -155,6 +156,16 @@ compare exp out || fail=1
 printf %s '' >empty || framework_failure_
 env -i --env0-from=empty -0 >out || fail=1
 compare /dev/null out || fail=1
+
+# Ensure immunity to --env0-from inadvertently triggering
+# env (and its exec'd command) acquiring a controlling terminal
+# and thus being susceptible to signals from that terminal.
+file=$PWD/empty
+if strace -o trace -P "$file" dd if="$file" iflag=noctty 2>/dev/null &&
+   grep 'O_NOCTTY' trace >/dev/null; then
+  strace -o trace -P "$file" env -i --env0-from="$file" || fail=1
+  grep 'O_NOCTTY' trace >/dev/null || fail=1
+fi
 
 # Without -i, append entries that have no name to look up.  Native Windows
 # rejects such entries since its environment cannot represent them.
