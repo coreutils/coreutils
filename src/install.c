@@ -245,14 +245,19 @@ need_copy (char const *src_name, int const dest_dirfd, char const *dest_relname,
   if (src_fd < 0)
     return true;
 
-  int dest_fd = openat (dest_dirfd, dest_relname, O_RDONLY | O_BINARY);
+  int dest_fd = openat (dest_dirfd, dest_relname,
+                        (O_RDONLY | O_BINARY
+                         | O_NOCTTY | O_NOFOLLOW | O_NONBLOCK));
   if (dest_fd < 0)
     {
       close (src_fd);
       return true;
     }
 
-  bool content_match = have_same_content (src_fd, dest_fd);
+  struct stat dest_fd_sb;
+  bool content_match = (fstat (dest_fd, &dest_fd_sb) == 0
+                        && psame_inode (&dest_sb, &dest_fd_sb)
+                        && have_same_content (src_fd, dest_fd));
 
   close (src_fd);
   close (dest_fd);

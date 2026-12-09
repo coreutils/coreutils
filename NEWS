@@ -215,6 +215,12 @@ GNU coreutils NEWS                                    -*- outline -*-
   reaches end of file before the destination.
   [bug introduced with the --compare option in coreutils-7.1]
 
+  'install -C' no longer follows a symbolic link, or blocks opening a FIFO,
+  that replaces the destination file while it is being compared.
+  Previously, the owner of the destination directory could use this race
+  to block install indefinitely, or to have it compare an arbitrary file.
+  [bug introduced with the --compare option in coreutils-7.1]
+
   'ln' now avoids races that could lose backup data in unlikely circumstances,
   on systems providing support for atomic rename.
   [This bug was present in "the beginning".]
