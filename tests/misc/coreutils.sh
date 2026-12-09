@@ -38,6 +38,11 @@ done
   head -n1 > out
 compare exp out || fail=1
 
+# Ensure an explicit argv[0] with known dispatcher name is supported
+for cmd in 'true' '-true'; do
+  env -a "$cmd" coreutils || fail=1
+done
+
 # The installed name 'install' selects the ginstall built-in.
 if coreutils --coreutils-prog=ginstall --version > exp 2>/dev/null; then
   coreutils --coreutils-prog=install --version > out || fail=1
