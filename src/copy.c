@@ -1890,10 +1890,27 @@ skip:
           if (return_now)
             return return_val;
 
+          /* Whether to back up the destination.  */
+          char const *srcbase;
+          bool backup_dst
+            = (x->backup_type != no_backups
+               /* Don't try to back up a destination if the last
+                  component of src_name is "." or "..".  */
+               && ! dot_or_dotdot (srcbase = last_component (src_name))
+               /* Create a backup of each destination directory in move mode,
+                  but not in copy mode.  FIXME: it might make sense to add an
+                  option to suppress backup creation also for move mode.
+                  That would let one use mv to merge new content into an
+                  existing hierarchy.  */
+               && (x->move_mode || ! S_ISDIR (dst_sb.st_mode)));
+
           /* Copying a directory onto a non-directory, or vice versa,
-             is ok only with --backup or --exchange.  */
+             is ok only with --exchange, or if the destination is backed up.
+             Otherwise an existing directory would be neither moved aside
+             nor removed, and a regular file would be written to whatever
+             then replaced that directory, e.g., through a symlink.  */
           if (!S_ISDIR (src_mode) != !S_ISDIR (dst_sb.st_mode)
-              && x->backup_type == no_backups && !x->exchange)
+              && !backup_dst && !x->exchange)
             {
               error (0, 0,
                      _(S_ISDIR (src_mode)
@@ -1922,17 +1939,7 @@ skip:
               return false;
             }
 
-          char const *srcbase;
-          if (x->backup_type != no_backups
-              /* Don't try to back up a destination if the last
-                 component of src_name is "." or "..".  */
-              && ! dot_or_dotdot (srcbase = last_component (src_name))
-              /* Create a backup of each destination directory in move mode,
-                 but not in copy mode.  FIXME: it might make sense to add an
-                 option to suppress backup creation also for move mode.
-                 That would let one use mv to merge new content into an
-                 existing hierarchy.  */
-              && (x->move_mode || ! S_ISDIR (dst_sb.st_mode)))
+          if (backup_dst)
             {
               /* Fail if creating the backup file would likely destroy
                  the source file.  Otherwise, the commands:

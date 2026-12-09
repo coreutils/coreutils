@@ -110,6 +110,12 @@ GNU coreutils NEWS                                    -*- outline -*-
   already exists.  They now diagnose the failure and leave the files intact.
   [bug introduced in coreutils-8.28]
 
+  'cp --backup' and 'install --backup' no longer have a race where they
+  might fail to backup a destination file that had just replaced a directory.
+  Similarly 'cp -r --backup DIR/. FILE' no longer removes FILE without backing
+  it up.  These cases are now diagnosed, as they are without --backup.
+  [bug introduced in coreutils-9.5]
+
   'cp', 'mv', and 'install' no longer exit successfully when they fail to create
   a hole in the destination file.
   [bug introduced in coreutils-9.8]
