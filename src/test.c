@@ -581,10 +581,23 @@ static bool
 three_arguments (void)
 {
   bool value;
-  int bop = binop (argv[pos + 1]);
+  char const *op = argv[pos + 1];
+  int bop = binop (op);
+  bool is_and = streq (op, "-a");
+  bool connective = is_and || streq (op, "-o");
 
   if (0 <= bop)
     value = binary_operator (false, bop);
+  else if (connective && argc - pos <= 4)
+    {
+      /* Only a closing ')' may follow these three arguments.  In a
+         longer expression, term's lookahead may have mistaken a unary
+         operator's operand for the closing ')'.  */
+      bool left = one_argument ();
+      advance (false);
+      bool right = one_argument ();
+      value = is_and ? left && right : left || right;
+    }
   else if (streq (argv[pos], "!"))
     {
       advance (true);
@@ -596,8 +609,7 @@ three_arguments (void)
       value = one_argument ();
       advance (false);
     }
-  else if (streq (argv[pos + 1], "-a") || streq (argv[pos + 1], "-o")
-           || streq (argv[pos + 1], ">") || streq (argv[pos + 1], "<"))
+  else if (connective)
     value = expr ();
   else
     test_syntax_error (_("%s: binary operator expected"),

@@ -195,6 +195,11 @@ my @Tests =
   ['paren-4', "'(' ! ')'"],
   ['paren-5', "'(' -a ')'"],
 
+  # The first ')' is the operand of the unary test.
+  ['and-rparen-n', "'(' x -a -n ')' ')'"],
+  ['and-rparen-z', "'(' x -a -z ')' ')'", {EXIT=>1}],
+  ['or-rparen-z', "'(' '' -o -z ')' ')'", {EXIT=>1}],
+
   ['less-collate-1', "'a' '<' 'b'"],
   ['less-collate-2', "'a' '<' 'a'", {EXIT=>1}],
   ['less-collate-3', "'b' '<' 'a'", {EXIT=>1}],
@@ -204,10 +209,9 @@ my @Tests =
   ['greater-collate-3', "'a' '>' 'b'", {EXIT=>1}],
 );
 
-# Test the behavior of multiple adjacent binary operators.
-# These would not behave correctly in coreutils-9.11 and earlier.
+# Either string operand of -a or -o can look like an operator.
 my $i = 1;
-my @operands = ('-a', '-o', "''");
+my @operands = ('-a', '-o', "''", '!', "'('", '-n', '-x');
 for my $b ('-a', '-o')
   {
     for my $a (@operands)

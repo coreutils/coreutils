@@ -466,6 +466,11 @@ GNU coreutils NEWS                                    -*- outline -*-
   pipe exits.
   [bug introduced in coreutils-9.2]
 
+  'test' and '[' now treat both operands of three-argument '-a' and '-o'
+  expressions as strings, even when they look like operators.
+  For example, 'test -n -a -x' now succeeds, as in Bash.
+  [This bug was present in "the beginning".]
+
   'timeout --signal=ALRM -k' again honors the -k option.
   Similarly 'timeout --signal=CHLD' no longer reports "No child processes",
   or hangs as it has done since coreutils-8.27, once the command exits.
