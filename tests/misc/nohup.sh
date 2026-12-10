@@ -19,6 +19,7 @@
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ nohup
 getlimits_
+uses_strace_
 
 nohup sh -c 'echo stdout; echo stderr 1>&2' 2>err || fail=1
 
@@ -141,5 +142,21 @@ unset POSIXLY_CORRECT
   rm -f nohup.out
   exit $fail
 ) || fail=1
+
+# Ensure immunity to nohup.out inadvertently triggering nohup
+# (and the command it runs) acquiring a controlling terminal,
+# and thus being susceptible to signals from that terminal.
+# Note nohup only opens nohup.out when standard output is a terminal.
+if test -c /dev/tty && >/dev/tty 2>/dev/null; then
+  opens=$(get_open_syscalls_)
+  touch probe || framework_failure_
+  if strace -o trace -e trace=$opens dd if=probe iflag=noctty 2>/dev/null &&
+     grep 'O_NOCTTY' trace >/dev/null; then
+    rm -f nohup.out
+    strace -o trace -e trace=$opens nohup true >/dev/tty 2>/dev/null || fail=1
+    grep 'nohup\.out.*O_NOCTTY' trace >/dev/null || fail=1
+  fi
+  rm -f nohup.out probe trace
+fi
 
 Exit $fail
