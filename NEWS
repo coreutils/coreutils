@@ -246,6 +246,11 @@ GNU coreutils NEWS                                    -*- outline -*-
   of default ACLs.
   [bug introduced in coreutils-8.22]
 
+  'mktemp' no longer has a race when removing files or directories it creates
+  when it fails to write to standard output.  Previously, it would follow
+  leading path components if they were replaced with symlinks.
+  [bug introduced in coreutils-8.1]
+
   'mv -Z' no longer blocks when setting the SELinux security context of a
   just-moved FIFO.
   [bug introduced with SELinux support in coreutils-8.22]

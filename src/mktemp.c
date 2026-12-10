@@ -316,10 +316,19 @@ main (int argc, char **argv)
      mkstemp may leave the buffer in an undefined state.  */
   dest_name = xstrdup (template);
 
+  /* Use the same parent directory for creation and cleanup.  */
+  char *base = dry_run ? dest_name : last_component (dest_name);
+  bool parent_ok = true;
+  if (base != dest_name)
+    {
+      char *dir = dir_name (dest_name);
+      parent_ok = chdir (dir) == 0;
+      free (dir);
+    }
+
   if (create_directory)
     {
-      int err = mkdtemp_len (dest_name, suffix_len, x_count, dry_run);
-      if (err != 0)
+      if (!parent_ok || mkdtemp_len (base, suffix_len, x_count, dry_run) != 0)
         {
           if (!suppress_file_err)
             error (0, errno, _("failed to create directory via template %s"),
@@ -329,7 +338,8 @@ main (int argc, char **argv)
     }
   else
     {
-      int fd = mkstemp_len (dest_name, suffix_len, x_count, dry_run);
+      int fd = (parent_ok
+                ? mkstemp_len (base, suffix_len, x_count, dry_run) : -1);
       if (fd < 0 || (!dry_run && close (fd) != 0))
         {
           if (!suppress_file_err)
@@ -347,7 +357,7 @@ main (int argc, char **argv)
       if (!dry_run && ((stdout_closed = true), close_stream (stdout) != 0))
         {
           int saved_errno = errno;
-          (create_directory ? rmdir : unlink) (dest_name);
+          (create_directory ? rmdir : unlink) (base);
           if (!suppress_file_err)
             error (0, saved_errno, _("write error"));
           status = EXIT_FAILURE;
