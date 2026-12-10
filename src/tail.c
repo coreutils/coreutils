@@ -1011,7 +1011,8 @@ recheck (struct File_spec *f, bool blocking)
   bool new_file;
   int fd = (is_stdin
             ? STDIN_FILENO
-            : open (f->name, O_RDONLY | (blocking ? 0 : O_NONBLOCK)));
+            : open (f->name, (O_RDONLY | O_NOCTTY
+                              | (blocking ? 0 : O_NONBLOCK))));
   int open_errno = fd < 0 ? errno : 0;
 
   affirm (valid_file_spec (f));
@@ -2101,7 +2102,8 @@ tail_file (struct File_spec *f, count_t n_files, count_t n_units)
       xset_binary_mode (STDIN_FILENO, O_BINARY);
     }
   else
-    fd = open (f->name, O_RDONLY | O_BINARY | (nonblocking ? O_NONBLOCK : 0));
+    fd = open (f->name, (O_RDONLY | O_BINARY | O_NOCTTY
+                         | (nonblocking ? O_NONBLOCK : 0)));
 
   f->tailable = false;
 
