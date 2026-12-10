@@ -133,7 +133,7 @@ main (int argc, char **argv)
     {
       char *in_home = NULL;
       char const *file = "nohup.out";
-      int flags = O_CREAT | O_WRONLY | O_APPEND;
+      int flags = O_CREAT | O_WRONLY | O_APPEND | O_NOCTTY;
       mode_t mode = S_IRUSR | S_IWUSR;
       mode_t umask_value = umask (0);
       out_fd = (redirecting_stdout
