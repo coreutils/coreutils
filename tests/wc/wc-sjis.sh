@@ -44,7 +44,9 @@ test "$(locale charmap 2>/dev/null)" = SHIFT_JIS \
 env printf 'a\xa1b\n' > in || framework_failure_
 
 # 0xA1 is one byte and one non-space character: 1 line, 1 word, 4 bytes.
-wc in > out || fail=1
+wc --debug in > out 2>err || fail=1
+grep 'failed to set locale' err && warn_ 'ja_JP.SHIFT_JIS reverted to C'
+
 printf '1 1 4 in\n' > exp || framework_failure_
 compare exp out || fail=1
 

@@ -559,6 +559,11 @@ GNU coreutils NEWS                                    -*- outline -*-
 
 ** Changes in behavior
 
+  Problematic locales, or specifically LC_CTYPE character sets
+  that cannot be supported robustly, are now ignored and revert to "C".
+  'numfmt', 'sort', and 'wc' and will diagnose this with --debug.  Avoided
+  legacy charsets include SJIS, JOHAB, TCVN5712-1, BIG5-HKSCS, CP1255, CP1258.
+
   command --help output will no longer be marked up with bold or hyperlinks
   when output is not a tty.  E.g. paged --help output will no longer
   contain URLs to the full online manual.

@@ -140,7 +140,7 @@ collapse_escapes (char const *strptr)
 
       copy_character:;
       mcel_t g = mcel_scanz (s);
-      /* Avoid https://sourceware.org/PR35092,
+      /* Avoid https://sourceware.org/PR35092 like issues
          by treating invalid decodings as unibyte.  */
       if (MB_CUR_MAX < g.len)
         g.len = 1;

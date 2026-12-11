@@ -37,7 +37,7 @@ if test "$(locale charmap 2>/dev/null)" = CP1255; then
   test "$num_out" = 1000B || fail=1
 
   # With MB_CUR_MAX==1 we'll skip, otherwise ensure we process correctly.
-  if numfmt -d "$delim" </dev/null; then
+  if numfmt --debug -d "$delim" </dev/null 2>err; then
     num_out=$(numfmt --from=si --field=2 -d "$delim" "1${delim}2K")
     test "$num_out" = "1${delim}2000" || fail=1
 
@@ -47,6 +47,8 @@ if test "$(locale charmap 2>/dev/null)" = CP1255; then
     test "$num_out" = "$(printf '%s\n' "1$yod" "2$yod")" || fail=1
     num_out=$(numfmt --from=si --field=2 -d "$delim" "${yod}x${delim}2K")
     test "$num_out" = "${yod}x${delim}2000" || fail=1
+  else
+    grep 'failed to set locale' err && warn_ 'yi_US.CP1255 reverted to C'
   fi
 fi
 

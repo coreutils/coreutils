@@ -1639,16 +1639,19 @@ main (int argc, char **argv)
           if (optarg[0] != '\0')
             {
               mcel_t g = mcel_scanz (optarg);
-              /* Avoid https://sourceware.org/PR35092.  */
+              /* Avoid https://sourceware.org/PR35092 like issues.  */
               if (MB_CUR_MAX < g.len)
-                error (EXIT_FAILURE, 0,
-                       _("invalid delimiter decoding detected"));
+                g.len = 1;
               /* Note we always allow single bytes, especially since mcel
                  explicitly does not avoid https://sourceware.org/PR29511
                  I.e., we ignore g.err, and rely on g.len==1 with g.err.  */
               if (optarg[g.len] != '\0')
-                error (EXIT_FAILURE, 0,
-                       _("the delimiter must be a single character"));
+                {
+                  if (debug && ! locale_ok)
+                    error (0, 0, _("failed to set locale"));
+                  error (EXIT_FAILURE, 0,
+                         _("the delimiter must be a single character"));
+                }
             }
           delimiter = optarg;
           break;
