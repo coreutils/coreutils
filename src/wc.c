@@ -826,7 +826,7 @@ main (int argc, char **argv)
 
   initialize_main (&argc, &argv);
   set_program_name (argv[0]);
-  setlocale (LC_ALL, "");
+  bool locale_ok = !!setlocale (LC_ALL, "");
   bindtextdomain (PACKAGE, LOCALEDIR);
   textdomain (PACKAGE);
 
@@ -881,6 +881,9 @@ main (int argc, char **argv)
       default:
         usage (EXIT_FAILURE);
       }
+
+  if (debug && ! locale_ok)
+    error (0, 0, _("failed to set locale"));
 
   if (! (print_lines || print_words || print_chars || print_bytes
          || print_linelength))
