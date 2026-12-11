@@ -26,6 +26,7 @@
 #include "octhexdigits.h"
 #include "quote.h"
 #include "unicodeio.h"
+#include "utf8.h"
 #include "xprintf.h"
 
 /* The official name of this program (e.g., no 'g' prefix).  */
@@ -38,6 +39,9 @@ static int exit_status;
 
 /* True if the POSIXLY_CORRECT environment variable is set.  */
 static bool posixly_correct;
+
+/* True if ASCII syntax bytes can be found with a byte search.  */
+static bool bytewise_literals;
 
 /* This message appears in N_() here rather than just in _() below because
    the sole use would have been in a #define.  */
@@ -245,6 +249,20 @@ print_literal_char (char const *s)
   return len;
 }
 
+/* Print literal text at S, stopping before any character in SPECIAL.
+   The caller has already checked that *S is literal.  */
+static size_t
+print_literal (char const *s, char const *special)
+{
+  /* Check '\\' to shortcut a single char.  */
+  if (! bytewise_literals || s[1] == '\\')
+    return print_literal_char (s);
+
+  size_t len = 1 + strcspn (s + 1, special);
+  fwrite (s, 1, len, stdout);
+  return len;
+}
+
 /* Print a \ escape sequence starting at ESCSTART.
    Return the number of bytes in the escape sequence
    besides the backslash.
@@ -323,7 +341,7 @@ print_esc_string (char const *str)
     if (*str == '\\')
       str += print_esc (str, true);
     else
-      str += print_literal_char (str) - 1;
+      str += print_literal (str, "\\") - 1;
 }
 
 /* Evaluate a printf conversion specification.  START is the start of
@@ -712,7 +730,7 @@ print_formatted (char const *format, int argc, char **argv)
           break;
 
         default:
-          ac.f += print_literal_char (ac.f) - 1;
+          ac.f += print_literal (ac.f, "%\\") - 1;
         }
     }
 
@@ -735,6 +753,7 @@ main (int argc, char **argv)
   atexit (close_stdout);
 
   posixly_correct = (getenv ("POSIXLY_CORRECT") != NULL);
+  bytewise_literals = MB_CUR_MAX == 1 || is_utf8_charset ();
 
   /* We directly parse options, rather than use parse_long_options, in
      order to avoid accepting abbreviations.  */
