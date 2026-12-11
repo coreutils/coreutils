@@ -327,8 +327,11 @@ GNU coreutils NEWS                                    -*- outline -*-
   [This bug was present in "the beginning".]
 
   'printf "%d\n" "'C"' now correctly decodes character C in multi-byte locales
-  where a single byte can decode to a wide character.  E.g. GBK.
-  [bug introduced in coreutils-9.1]
+  where a single byte can decode to a wide character.  Also locales that
+  may have byte 0x5C (ASCII backslash) as part of a multi-byte character
+  are handled correctly in format and %b processing.
+  E.g. the zh_CN.GBK locale has both of these characteristics.
+  [These bugs were present in "the beginning".]
 
   'ptx' no longer fails with a "regular expression has a match of length zero"
   diagnostic when an end of sentence or end of line separator starts a

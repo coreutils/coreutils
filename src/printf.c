@@ -22,6 +22,7 @@
 #include "system.h"
 #include "c-ctype.h"
 #include "cl-strtod.h"
+#include "mcel.h"
 #include "octhexdigits.h"
 #include "quote.h"
 #include "unicodeio.h"
@@ -233,8 +234,19 @@ print_esc_char (char c)
     }
 }
 
+/* Print the character at S literally and return its length in bytes.  */
+
+static int
+print_literal_char (char const *s)
+{
+  int len = mcel_scanz (s).len;
+  for (int i = 0; i < len; i++)
+    putchar (s[i]);
+  return len;
+}
+
 /* Print a \ escape sequence starting at ESCSTART.
-   Return the number of characters in the escape sequence
+   Return the number of bytes in the escape sequence
    besides the backslash.
    If OCTAL_0 is nonzero, octal escapes are of the form \0ooo, where o
    is an octal digit; otherwise they are of the form \ooo.  */
@@ -297,10 +309,7 @@ print_esc (char const *escstart, bool octal_0)
     {
       putchar ('\\');
       if (*p)
-        {
-          putchar (*p);
-          p++;
-        }
+        p += print_literal_char (p);
     }
   return p - escstart - 1;
 }
@@ -314,7 +323,7 @@ print_esc_string (char const *str)
     if (*str == '\\')
       str += print_esc (str, true);
     else
-      putchar (*str);
+      str += print_literal_char (str) - 1;
 }
 
 /* Evaluate a printf conversion specification.  START is the start of
@@ -703,7 +712,7 @@ print_formatted (char const *format, int argc, char **argv)
           break;
 
         default:
-          putchar (*ac.f);
+          ac.f += print_literal_char (ac.f) - 1;
         }
     }
 

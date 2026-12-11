@@ -68,6 +68,15 @@ case $(locale charmap 2>/dev/null) in
     euro=$(printf '\200') || framework_failure_
     POSIXLY_CORRECT=1 $prog '%x\n' "'${euro}x" > exp || fail=1
     $prog '%x\n' "'$euro" > out || fail=1
+    compare exp out || fail=1
+
+    # 0x81 0x5C is one GBK character, even after a literal backslash.
+    gbk=$(printf '\201\134') || framework_failure_
+    text="${gbk}n\\${gbk}n"
+    printf '%s\n' "$text" > exp || framework_failure_
+    $prog "$text"'\n' > out || fail=1
+    compare exp out || fail=1
+    $prog '%b' "$text"'\n' > out || fail=1
     compare exp out || fail=1 ;;
 esac
 
