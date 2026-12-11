@@ -60,4 +60,15 @@ EOF
   compare exp_err c_err || fail=1
 fi
 
+# In the GBK locale, the single byte 0x80 represents U+20AC.
+# Ensure decoding is consistent with or without a trailing byte.
+export LC_ALL=zh_CN.GBK
+case $(locale charmap 2>/dev/null) in
+  [Gg][Bb][Kk])
+    euro=$(printf '\200') || framework_failure_
+    POSIXLY_CORRECT=1 $prog '%x\n' "'${euro}x" > exp || fail=1
+    $prog '%x\n' "'$euro" > out || fail=1
+    compare exp out || fail=1 ;;
+esac
+
 Exit $fail

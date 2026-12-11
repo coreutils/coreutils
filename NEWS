@@ -326,6 +326,10 @@ GNU coreutils NEWS                                    -*- outline -*-
   the end of a heap buffer.
   [This bug was present in "the beginning".]
 
+  'printf "%d\n" "'C"' now correctly decodes character C in multi-byte locales
+  where a single byte can decode to a wide character.  E.g. GBK.
+  [bug introduced in coreutils-9.1]
+
   'ptx' no longer fails with a "regular expression has a match of length zero"
   diagnostic when an end of sentence or end of line separator starts a
   context, as happens with 'ptx -G' on input containing a blank line.

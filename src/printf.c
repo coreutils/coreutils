@@ -158,7 +158,7 @@ FUNC_NAME (char const *s)						 \
       unsigned char ch = *++s;						 \
       val = ch;								 \
                                                                          \
-      if (MB_CUR_MAX > 1 && *(s + 1))					 \
+      if (MB_CUR_MAX > 1)						 \
         {								 \
           mbstate_t mbstate; mbszero (&mbstate);			 \
           wchar_t wc;							 \
