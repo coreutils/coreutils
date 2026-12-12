@@ -400,6 +400,17 @@ sub run_tests ($$$$$)
 
           if ($type eq 'ENV')
             {
+              # Solaris gettext can fall back to LC_MESSAGES when
+              # LANGUAGE=C has no catalog.  Preserve the data locale
+              # while keeping diagnostic comparisons untranslated.
+              if ($^O eq 'solaris' && ($ENV{LANGUAGE} || '') eq 'C'
+                  && $val =~ /\ALC_ALL=([A-Za-z0-9_.@-]+)\z/)
+                {
+                  my $locale = $1;
+                  $val = "LC_ALL= LANG=$locale LC_CTYPE=$locale "
+                    . "LC_COLLATE=$locale LC_NUMERIC=$locale "
+                    . "LC_TIME=$locale LC_MONETARY=$locale LC_MESSAGES=C";
+                }
               $env_prefix = "$val ";
               next;
             }
