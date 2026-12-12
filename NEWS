@@ -84,6 +84,12 @@ GNU coreutils NEWS                                    -*- outline -*-
   as invalid, and thus, without --strict, not impacting the exit status.
   [bug introduced in coreutils-9.9]
 
+  'coreutils --coreutils-prog-shebang=PROGRAM' with no operand after the
+  option now runs PROGRAM.  Previously it assigned to argv[argc], which
+  overwrote the null pointer terminating argv, and then diagnosed PROGRAM
+  as unknown.  This only affects --enable-single-binary builds.
+  [bug introduced in coreutils-8.23]
+
   'cp' when preserving mode, and 'mv' across file systems now clear destination
   POSIX ACLs when the source lacks the corresponding access or default ACL.
   Previously, existing or inherited entries could grant unintended access.

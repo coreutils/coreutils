@@ -192,12 +192,21 @@ main (int argc, char **argv)
         }
       else if (STRPREFIX (argv[1], "--coreutils-prog-shebang="))
         {
-          nskip = 2;
           prog_name = argv[1] + strlen ("--coreutils-prog-shebang=");
           if (argc >= 3)
-            arg_name = last_component (argv[2]);
+            {
+              nskip = 2;
+              arg_name = last_component (argv[2]);
+            }
           else
-            arg_name = prog_name;
+            {
+              /* There is no script operand to replace, so skip only the
+                 option itself.  Skipping two would assign to argv[argc],
+                 overwriting the null pointer that terminates argv, and
+                 would leave the built-in with no arguments at all.  */
+              nskip = 1;
+              arg_name = prog_name;
+            }
         }
       else if (argv[1][0] != '-')
         {

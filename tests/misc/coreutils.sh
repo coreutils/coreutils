@@ -38,6 +38,14 @@ done
   head -n1 > out
 compare exp out || fail=1
 
+# With no script operand there is no argument to replace, but the shebang
+# form must still select the built-in.  Skipping two arguments assigned to
+# argv[argc], overwriting the null pointer that terminates argv, and left
+# the built-in with no arguments at all.
+echo 'y' > exp || framework_failure_
+coreutils --coreutils-prog-shebang=yes | head -n1 > out
+compare exp out || fail=1
+
 # Ensure an explicit argv[0] with known dispatcher name is supported
 for cmd in 'true' '-true'; do
   env -a "$cmd" coreutils || fail=1
