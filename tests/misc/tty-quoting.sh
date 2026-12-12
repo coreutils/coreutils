@@ -17,7 +17,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
-print_ver_ basename cksum dirname du ls pwd readlink realpath printf test
+print_ver_ basename cksum dirname du ls pwd readlink realpath wc printf test
 require_strace_ ioctl
 
 touch 'b ar' || framework_failure_
@@ -67,7 +67,7 @@ for cmd in basename du dirname 'ls -w0' readlink 'realpath --relative-to=.' \
   compare quoted printf_quoted || fail=1
 done
 
-for cmd in 'cksum -a sha1 --untagged' 'cksum -a sha1'; do
+for cmd in 'cksum -a sha1 --untagged' 'cksum -a sha1' wc; do
   file='f oo'
 
   run_tty_ $cmd "$file" >full_quoted || fail=1
