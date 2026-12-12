@@ -259,6 +259,10 @@ GNU coreutils NEWS                                    -*- outline -*-
   with any of -C, -x, -m, and --sort=width.
   [bug introduced in coreutils-9.5]
 
+  'ls --color' now interprets '^?' in LS_COLORS as a single DEL byte.
+  Previously, it appended a literal '?' after the DEL.
+  [bug introduced with --color in fileutils-3.13]
+
   'mkfifo' and 'mknod' no longer have a race when setting the mode specified by
   --mode.  Previously, they used lchmod, which follows symbolic links in the
   leading path components, to ensure the mode was properly set in the presence

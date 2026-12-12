@@ -82,4 +82,9 @@ img3.JpG
 " > out_ok || framework_failure_
 compare out out_ok || fail=1
 
+# ^? in LS_COLORS should emit a single DEL byte.
+LS_COLORS='*.jpg=^?' ls -1 --color=always img1.jpg > out || fail=1
+printf '%s\033[\177mimg1.jpg%s\n' "$c0" "$c0" > out_ok || framework_failure_
+compare out out_ok || fail=1
+
 Exit $fail

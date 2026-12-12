@@ -2659,6 +2659,7 @@ get_funky_string (char **dest, char const **src, bool equals_end,
           else if (*p == '?')
             {
               *(q++) = 127;
+              ++p;
               ++count;
             }
           else
