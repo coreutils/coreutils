@@ -504,6 +504,7 @@ all_tests =					\
   tests/sort/sort-NaN-infloop.sh		\
   tests/sort/sort-u-FMR.sh			\
   tests/split/filter.sh				\
+  tests/split/reopen-race.sh			\
   tests/split/suffix-auto-length.sh		\
   tests/split/suffix-length.sh			\
   tests/split/additional-suffix.sh		\

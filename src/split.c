@@ -31,6 +31,7 @@
 #include "system.h"
 #include "alignalloc.h"
 #include "assure.h"
+#include "dev-ino.h"
 #include "fadvise.h"
 #include "fd-reopen.h"
 #include "fcntl--.h"
@@ -1137,6 +1138,10 @@ typedef struct of_info
   FILE *ofile;
   pid_t opid;
 
+  /* The dev/ino pair saved before closing so we can ensure
+     we are appending to the same file.  */
+  struct dev_ino dev_ino;
+
   /* True if the filter no longer accepts input.  */
   bool done;
 } of_t;
@@ -1207,10 +1212,25 @@ ofile_open (of_t *files, idx_t i_check, idx_t nfiles)
                        quotef (files[i_check].of_name));
             }
 
-          if (fclose (files[i_reopen].ofile) != 0)
+          struct stat st;
+          if (fstat (files[i_reopen].ofd, &st) < 0
+              || fclose (files[i_reopen].ofile) < 0)
             error (EXIT_FAILURE, errno, "%s", quotef (files[i_reopen].of_name));
           files[i_reopen].ofile = NULL;
           files[i_reopen].ofd = OFD_APPEND;
+          files[i_reopen].dev_ino = (struct dev_ino) { .st_dev = st.st_dev,
+                                                       .st_ino = st.st_ino };
+        }
+
+      if (files[i_check].ofd == OFD_APPEND)
+        {
+          struct stat st;
+          if (fstat (fd, &st) < 0)
+            error (EXIT_FAILURE, errno, "%s", quotef (files[i_check].of_name));
+          if (! PSAME_INODE (&files[i_check].dev_ino, &st))
+            error (EXIT_FAILURE, 0,
+                   _("%s was replaced while writing; aborting"),
+                   quoteaf (files[i_check].of_name));
         }
 
       files[i_check].ofd = fd;
@@ -1325,11 +1345,16 @@ lines_rr (intmax_t k, intmax_t n, char *buf, idx_t bufsize, of_t **filesp)
 
               if (file_limit)
                 {
-                  if (fclose (files[i_file].ofile) != 0)
+                  struct stat st;
+                  if (fstat (files[i_file].ofd, &st) < 0
+                      || fclose (files[i_file].ofile) < 0)
                     error (EXIT_FAILURE, errno, "%s",
                            quotef (files[i_file].of_name));
                   files[i_file].ofile = NULL;
                   files[i_file].ofd = OFD_APPEND;
+                  files[i_file].dev_ino =
+                    (struct dev_ino) { .st_dev = st.st_dev,
+                                       .st_ino = st.st_ino };
                 }
               if (next && ++i_file == n)
                 {

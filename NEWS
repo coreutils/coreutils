@@ -423,6 +423,11 @@ GNU coreutils NEWS                                    -*- outline -*-
   exits before it finishes reading all of its input.
   [bug introduced in coreutils-9.2]
 
+  'split --number=r/N' no longer appends data to an output file that was
+  replaced between open(2) calls when the number of output files is larger than
+  its file descriptor limit.
+  [bug introduced with the --number option in coreutils-8.8]
+
   'stty' again rejects empty speed arguments, a lone decimal point, and
   speeds that overflow during parsing or rounding.
   Previously such arguments could set the speed to 0.
