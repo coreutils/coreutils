@@ -390,6 +390,16 @@ lseek_copy (int src_fd, int dest_fd, char **abuf, idx_t buf_size,
 
       off_t ext_hole_size = ext_start - last_ext_start - last_ext_len;
 
+      /* POSIX requires that SEEK_DATA and SEEK_HOLE return locations not
+         less than the given offset.  Check for buggy file systems that
+         violate this requirement, since it is simple and we would
+         otherwise write out of bounds.  */
+      if (ext_hole_size < 0 || ext_end < ext_start)
+        {
+          errno = EIO;
+          goto cannot_lseek;
+        }
+
       if (ext_hole_size)
         {
           if (sparse_mode == SPARSE_ALWAYS)
