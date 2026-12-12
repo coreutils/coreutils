@@ -133,7 +133,10 @@ main (int argc, char **argv)
     {
       char *in_home = NULL;
       char const *file = "nohup.out";
-      int flags = O_CREAT | O_WRONLY | O_APPEND;
+      /* Avoid acquiring a controlling terminal, which would then be
+         inherited by the command we run, exposing it to signals from
+         that terminal.  */
+      int flags = O_CREAT | O_WRONLY | O_APPEND | O_NOCTTY;
       mode_t mode = S_IRUSR | S_IWUSR;
       mode_t umask_value = umask (0);
       out_fd = (redirecting_stdout
