@@ -4,9 +4,6 @@ GNU coreutils NEWS                                    -*- outline -*-
 
 ** Bug fixes
 
-  'who -r' now reports the current and previous run levels correctly
-  on Solaris.
-
   'basenc --base32hex' no longer decodes BASE32 only characters "WXYZ".
   [bug introduced with the basenc program in coreutils-8.31]
 
@@ -328,9 +325,6 @@ GNU coreutils NEWS                                    -*- outline -*-
   would loop infinitely instead of printing an empty page.
   [This bug was present in "the beginning".]
 
-  'pr' now quotes file names in headers when needed.
-  [This bug was present in "the beginning".]
-
   'pr -n' now exits gracefully when the line number width overflows internal
   accounting limits.  Previously, with -e and a very wide -n, the input
   position could wrap negative and a following tab would be expanded past
@@ -380,10 +374,6 @@ GNU coreutils NEWS                                    -*- outline -*-
   'shred --remove' no longer has races when renaming or unlinking files.
   Previously, symbolic links in the leading path components were followed each
   time the file was renamed and/or unlinked.
-  [This bug was present in "the beginning".]
-
-  'shred --verbose' now quotes file names in its output when renaming files.
-  I.e., when invoked with either --remove=wipe or --remove=wipesync.
   [This bug was present in "the beginning".]
 
   'sort --compress-program=PROG' no longer treats an unset PATH environment
@@ -527,6 +517,8 @@ GNU coreutils NEWS                                    -*- outline -*-
   into a seekable file whose size is a multiple of the page size.
   [bug introduced in coreutils-8.24]
 
+  'who -r' now reports the current and previous run levels correctly on Solaris.
+
   Utilities that accept user supplied date formatting;
   'date', 'du', 'dir', 'vdir', 'ls', and 'pr' no longer have buffer overflows
   when processing padding or recursive formats in gnulib's strftime replacement.
@@ -583,7 +575,7 @@ GNU coreutils NEWS                                    -*- outline -*-
   outputting to a terminal.  The previous release enabled this for all
   outputs by default, requiring setting QUOTING_STYLE=literal to disable.
 
-  'fold' when processing backspaces characters will no longer account for the
+  'fold' when processing backspace characters will no longer account for the
   whole width of a previous character, unless the --characters option is used.
   This aligns with POSIX and terminal behavior.
 
@@ -608,9 +600,10 @@ GNU coreutils NEWS                                    -*- outline -*-
   This ensures modes are always read and updated on the same file, and that the
   -v and --preserve-root options operate more robustly with concurrent renames.
 
-  'cksum' when generating checksums to tty, uses shell quoting when required,
-  to more robustly escape presented file names, honoring $QUOTING_STYLE to
-  adjust or disable quoting. This also affects md5sum, sha*sum, b2sum, and sum.
+  'cksum', 'md5sum', 'sha*sum', 'b2sum', 'sum', 'pwd', 'shred', and 'wc'
+  when outputting to tty, use shell quoting when required,
+  to more robustly escape presented directory and file names,
+  honoring $QUOTING_STYLE to adjust or disable quoting.
 
   'cut -c' is up to 10x faster in UTF-8 locales, and
   'cut -f -w' is up to 10x faster in uni-byte locales.
@@ -622,10 +615,6 @@ GNU coreutils NEWS                                    -*- outline -*-
 
   'od --strings' exits promptly upon receiving a write error,
   which is significant when processing many or large input files.
-
-  'pwd' and 'wc' when outputting to tty, use shell quoting when required,
-  to more robustly escape presented directory and file names,
-  honoring $QUOTING_STYLE to adjust or disable quoting.
 
   'tail' ensures prompt output when inotify is not being used, and when
   initial reads finish, but subsequent reads might block, which was seen
