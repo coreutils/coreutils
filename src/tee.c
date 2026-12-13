@@ -25,9 +25,9 @@
 #include "argmatch.h"
 #include "fadvise.h"
 #include "fcntl--.h"
+#include "ioblksize.h"
 #include "iopoll.h"
 #include "xbinary-io.h"
-#include "iopoll.h"
 
 /* The official name of this program (e.g., no 'g' prefix).  */
 #define PROGRAM_NAME "tee"
@@ -233,7 +233,8 @@ tee_files (int nfiles, char **files, bool pipe_check)
   size_t n_outputs = 0;
   int *descriptors;
   bool *out_pollable IF_LINT ( = NULL);
-  char buffer[BUFSIZ];
+  static char buffer[IO_BUFSIZE];
+  idx_t bufsize = IO_BUFSIZE;
   ssize_t bytes_read = 0;
   int first_out = 0;  /* idx of first non-null output in descriptors */
   bool ok = true;
@@ -250,30 +251,37 @@ tee_files (int nfiles, char **files, bool pipe_check)
   if (pipe_check)
     out_pollable = xnmalloc (nfiles + 1, sizeof *out_pollable);
   files--;
-  descriptors[0] = STDOUT_FILENO;
-  if (pipe_check)
-    out_pollable[0] = iopoll_output_ok (descriptors[0]);
   files[0] = bad_cast (_("standard output"));
-  n_outputs++;
 
-  for (int i = 1; i <= nfiles; i++)
+  for (int i = 0; i <= nfiles; i++)
     {
       /* Do not treat "-" specially - as mandated by POSIX.  */
-      descriptors[i] = open (files[i], flags, MODE_RW_UGO);
-      if (descriptors[i] < 0)
+      int fd = i == 0 ? STDOUT_FILENO : open (files[i], flags, MODE_RW_UGO);
+      descriptors[i] = fd;
+      if (fd < 0)
         {
-          if (pipe_check)
-            out_pollable[i] = false;
           error (output_error == output_error_exit
                  || output_error == output_error_exit_nopipe,
                  errno, "%s", quotef (files[i]));
           ok = false;
+          continue;
         }
-      else
+      n_outputs++;
+
+      /* Fit each read in an empty output pipe, so that a slow reader
+         need not drain it before we start writing to later outputs.  */
+      int capacity = -1;
+#ifdef F_GETPIPE_SZ
+      capacity = fcntl (fd, F_GETPIPE_SZ);
+#endif
+      bool is_pipe = 0 < capacity || iopoll_output_ok (fd);
+      if (pipe_check)
+        out_pollable[i] = is_pipe;
+      if (is_pipe)
         {
-          if (pipe_check)
-            out_pollable[i] = iopoll_output_ok (descriptors[i]);
-          n_outputs++;
+          if (capacity <= 0)
+            capacity = BUFSIZ;
+          bufsize = MIN (bufsize, capacity);
         }
     }
 
@@ -301,7 +309,7 @@ tee_files (int nfiles, char **files, bool pipe_check)
             }
         }
 
-      bytes_read = read (STDIN_FILENO, buffer, sizeof buffer);
+      bytes_read = read (STDIN_FILENO, buffer, bufsize);
       if (bytes_read < 0 && errno == EINTR)
         continue;
       if (bytes_read <= 0)

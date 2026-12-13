@@ -18,6 +18,7 @@
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ tee
+getlimits_
 
 echo line >sample || framework_failure_
 
@@ -31,6 +32,17 @@ tee_output() { sleep $1; test -s tee_output; }
 { printf 'a'; retry_delay_ tee_output .1 7 || touch no_output; } |
  tee > tee_output
 test -e no_output && fail=1;
+
+# Ensure initial write to pipe (stdout) doesn't block other outputs.
+# I.e., it's important write sizes are below pipe capacity for latency reasons.
+# Note this test assumes stdout is written to first,
+# as otherwise it would pass irrespective of the output size.
+truncate -s "$IO_BUFSIZE" in &&
+> tee_output || framework_failure_
+tee tee_output < in |  # Wait up to 10.23 seconds for output
+  { retry_delay_ tee_output .01 10 && cat > out; } || fail=1
+compare in out || fail=1
+compare in tee_output || fail=1
 
 # POSIX says: "Processing of at least 13 file operands shall be supported."
 for n in 0 1 2 12 13; do

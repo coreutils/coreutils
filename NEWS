@@ -641,6 +641,8 @@ GNU coreutils NEWS                                    -*- outline -*-
   output to the same file.  This is consistent with the existing bounded
   operation when tailing based from the end of a file.
 
+  'tee' improves throughput up to 1.6x by using more appropriate buffer sizes.
+
   'timeout' no longer leaves commands running, even with --kill-after,
   in the unusual case where they turn 'timeout' into their tracer
   using ptrace with the PTRACE_TRACEME option.
