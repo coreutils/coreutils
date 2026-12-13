@@ -34,6 +34,7 @@
 #include "fcntl--.h"
 #include "filenamecat.h"
 #include "full-read.h"
+#include "ioblksize.h"
 #include "mkancesdirs.h"
 #include "mkdir-p.h"
 #include "modechange.h"
@@ -139,27 +140,37 @@ static struct option const long_options[] =
   {NULL, 0, NULL, 0}
 };
 
-/* Compare content of opened files using file descriptors A_FD and B_FD. Return
-   true if files are equal. */
+/* Compare content of opened files using file descriptors A_FD and B_FD.
+   Return true if files are equal.  */
 static bool
-have_same_content (int a_fd, int b_fd)
+have_same_content (int a_fd, struct stat const *a_sb,
+                   int b_fd, struct stat const *b_sb)
 {
-  enum { CMP_BLOCK_SIZE = 4096 };
-  static char a_buff[CMP_BLOCK_SIZE];
-  static char b_buff[CMP_BLOCK_SIZE];
+  /* This generally allocates 2 x IO_BUFSIZE, but can allocate up to 2MiB,
+     e.g. on distributed storage systems that report larger st_blksize.  */
+  enum { CMP_MAX = 1 * 1024 * 1024 };
+  idx_t cmp_size = MIN (MAX (io_blksize (a_sb), io_blksize (b_sb)), CMP_MAX);
+  static char *a_buff;
+  static idx_t allocated;
+  if (allocated < cmp_size)
+    {
+      a_buff = xireallocarray (a_buff, 2, cmp_size);
+      allocated = cmp_size;
+    }
+  char *b_buff = a_buff + cmp_size;
 
   while (true)
     {
-      idx_t size = full_read (a_fd, a_buff, sizeof a_buff);
-      if (size < sizeof a_buff && errno)
+      idx_t size = full_read (a_fd, a_buff, cmp_size);
+      if (size < cmp_size && errno)
         return false;
 
-      if (size != full_read (b_fd, b_buff, sizeof b_buff)
-          || (size < sizeof b_buff && errno)
+      if (size != full_read (b_fd, b_buff, cmp_size)
+          || (size < cmp_size && errno)
           || ! memeq (a_buff, b_buff, size))
         return false;
 
-      if (size < sizeof a_buff)
+      if (size < cmp_size)
         return true;
     }
 }
@@ -257,7 +268,8 @@ need_copy (char const *src_name, int const dest_dirfd, char const *dest_relname,
   struct stat dest_fd_sb;
   bool content_match = (fstat (dest_fd, &dest_fd_sb) == 0
                         && psame_inode (&dest_sb, &dest_fd_sb)
-                        && have_same_content (src_fd, dest_fd));
+                        && have_same_content (src_fd, &src_sb,
+                                              dest_fd, &dest_fd_sb));
 
   close (src_fd);
   close (dest_fd);
