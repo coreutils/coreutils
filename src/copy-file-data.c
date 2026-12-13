@@ -580,7 +580,8 @@ copy_file_data (int ifd, struct stat const *ist, off_t ipos, char const *iname,
      as OpenZFS 2.2.2 at least will otherwise synchronously
      (decompress and) populate the cache when given a specific length.  */
   if (ipos == 0 && ibytes == COUNT_MAX
-      && (x->reflink_mode != REFLINK_AUTO || x->sparse_mode != SPARSE_AUTO))
+      && (x->reflink_mode != REFLINK_AUTO || x->sparse_mode != SPARSE_AUTO)
+      && (! usable_st_size (ist) || IO_BUFSIZE < ist->st_size))
     fdadvise (ifd, 0, 0, FADVISE_SEQUENTIAL);
 
   /* If not making a sparse file, try to use a more-efficient
