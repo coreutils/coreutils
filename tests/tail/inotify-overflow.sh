@@ -19,6 +19,7 @@
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ tail
 require_inotify_supported_
+setsid true || skip_ 'setsid required to control groups'
 
 max_events=$(cat /proc/sys/fs/inotify/max_queued_events) &&
 test "$max_events" -le 100000 ||
@@ -52,7 +53,9 @@ fastpoll='-s.1 --max-unchanged-stats=1'
 
 mkdir dir && echo x > dir/file || framework_failure_
 
-tail --debug --pid=$$ -F $fastpoll dir/file >out 2>&1 & pid=$!
+# Keep the stopped tail out of the test harness's process group to
+# avoid a group-wide SIGHUP.  See tests/tail/overlay-headers.sh.
+setsid tail --debug --pid=$$ -F $fastpoll dir/file >out 2>&1 & pid=$!
 grep_timeout_ 'using notification mode' ||
   { cat out; skip_ "inotify can't be used"; }
 

@@ -31,8 +31,9 @@ chmod 400 d1/f d2/f || framework_failure_
 # Stop after the failed open, before chmod can resolve the pathname.
 # Inject EACCES so the test also works when run as root.
 # Note we wrap with timeout as strace ignores SIGTERM with -o.
-# Also even with --interruptible=wait strace might not handle
-# stopped tracee's appropriately.
+# Even with --interruptible=wait strace might not handle
+# stopped tracees appropriately.
+# No setsid needed as timeout runs strace in a separate process group.
 inject=$opens:error=EACCES:signal=SIGSTOP:when=1
 timeout -k 1 60 strace --quiet=all -o /dev/null -P d1/f -P f \
   -e inject=$inject true 2>/dev/null \

@@ -722,6 +722,14 @@ sc_prohibit_test_background_without_cleanup_:
 	  | sort | uniq -u | grep . && { echo "$(ME): the above test(s)"\
 	  " should use cleanup_ for background processes" 1>&2; exit 1; } || :
 
+# A stopped job in the test harness's process group can cause the kernel
+# to send SIGHUP to the entire group.  See https://bugs.gnu.org/80477.
+sc_prohibit_test_stop_without_setsid:
+	@require='$(begword)setsid$(endword)' in_vc_files='^tests/'	\
+	containing='STOP'						\
+	halt='use setsid or explain why setsid is unnecessary'		\
+	  $(_sc_search_regexp)
+
 # Ensure that tests call the print_ver_ function for programs which are
 # actually used in that test.
 sc_prohibit_test_calls_print_ver_with_irrelevant_argument:
