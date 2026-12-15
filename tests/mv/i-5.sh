@@ -1,5 +1,5 @@
 #!/bin/sh
-# Make sure 'mv -i dir file' prompts before failing.
+# Make sure 'mv -i dir file' prompts and honors a negative response.
 
 # Copyright (C) 2006-2026 Free Software Foundation, Inc.
 
@@ -24,6 +24,8 @@ touch b || framework_failure_
 
 
 # coreutils 6.2 mv would neglect to prompt in this case.
-echo n | returns_ 1 mv -i a b 2>/dev/null || fail=1
+echo n | mv -i a b 2>err || fail=1
+printf "mv: overwrite 'b'? " > exp || framework_failure_
+compare exp err || fail=1
 
 Exit $fail

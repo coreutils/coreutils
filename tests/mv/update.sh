@@ -39,7 +39,10 @@ for interactive in '' -i; do
 done
 
 # This should prompt. coreutils 9.3-9.5 mistakenly did not
-echo n | returns_ 1 mv -vi -u new old >/dev/null 2>&1 || fail=1
+echo n | mv -vi -u new old > out 2>err || fail=1
+printf "mv: overwrite 'old'? " > exp || framework_failure_
+compare exp err || fail=1
+compare /dev/null out || fail=1
 
 # These should accept all options
 for update_option in '--update' '--update=older' '--update=all' \

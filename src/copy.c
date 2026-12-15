@@ -1859,7 +1859,7 @@ copy_internal (char const *src_name, char const *dst_name,
                     *rename_succeeded = true;
 
                   skipped = true;
-                  return_val = x->update == UPDATE_NONE;
+                  return_val = x->update != UPDATE_NONE_FAIL;
                 }
             }
           else
@@ -1872,7 +1872,7 @@ copy_internal (char const *src_name, char const *dst_name,
                                              dst_relname, &dst_sb))))
                 {
                   skipped = true;
-                  return_val = x->update == UPDATE_NONE;
+                  return_val = x->update != UPDATE_NONE_FAIL;
                 }
             }
 

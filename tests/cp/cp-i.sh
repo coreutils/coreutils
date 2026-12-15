@@ -24,7 +24,9 @@ touch a/c || framework_failure_
 
 
 # coreutils 6.2 cp would neglect to prompt in this case.
-echo n | returns_ 1 cp -iR a b 2>/dev/null || fail=1
+echo n | cp -iR a b 2>err || fail=1
+printf "cp: overwrite 'b/a/c'? " > exp || framework_failure_
+compare exp err || fail=1
 
 # test miscellaneous combinations of -f -i -n parameters
 touch c d || framework_failure_
@@ -32,7 +34,7 @@ echo "'c' -> 'd'" > out_copy || framework_failure_
 touch out_empty || framework_failure_
 
 # ask for overwrite, answer no
-echo n | returns_ 1 cp -vi  c d 2>/dev/null > out1 || fail=1
+echo n | cp -vi  c d 2>/dev/null > out1 || fail=1
 compare out1 out_empty || fail=1
 
 # ask for overwrite, answer yes
@@ -75,12 +77,12 @@ echo old > old || framework_failure_
 touch -d yesterday old || framework_failure_
 echo new > new || framework_failure_
 # coreutils 9.3 had --update={all,older} ignore -i
-echo n | returns_ 1 cp -vi --update=older new old 2>/dev/null >out8 || fail=1
+echo n | cp -vi --update=older new old 2>/dev/null >out8 || fail=1
 compare /dev/null out8 || fail=1
-echo n | returns_ 1 cp -vi --update=all new old 2>/dev/null >out8 || fail=1
+echo n | cp -vi --update=all new old 2>/dev/null >out8 || fail=1
 compare /dev/null out8 || fail=1
 # coreutils 9.5 also had -u ignore -i
-echo n | returns_ 1 cp -vi -u new old 2>/dev/null >out8 || fail=1
+echo n | cp -vi -u new old 2>/dev/null >out8 || fail=1
 compare /dev/null out8 || fail=1
 # Don't prompt as not updating
 cp -v -i --update=none new old 2>/dev/null >out8 </dev/null || fail=1

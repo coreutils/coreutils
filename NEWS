@@ -581,6 +581,10 @@ GNU coreutils NEWS                                    -*- outline -*-
   when output is not a tty.  E.g. paged --help output will no longer
   contain URLs to the full online manual.
 
+  'cp -i' and 'mv -i' no longer fail merely because the user declines
+  to overwrite a file.  This also applies when 'mv' prompts without -i.
+  This restores the behavior before coreutils-9.2 and conforms to POSIX.1-2024.
+
   'env' and 'printenv' now quote printed environment variables only when
   outputting to a terminal.  The previous release enabled this for all
   outputs by default, requiring setting QUOTING_STYLE=literal to disable.
