@@ -68,6 +68,25 @@ my @Tests =
 ["W-bad-regex", '-W [', {IN=>"a\n"}, {EXIT=>1},
                         {ERR=> ("$prog: Invalid regular " .
                                 "expression (for regexp '[')\n")}],
+
+# Whitespace in an output field is printed as a single space.
+["ws-space", '-w30', {IN=>"ab\tcd\x0bef\fg\rh\n"},
+ {OUT=>"                  ab cd ef g h\n"
+     . "             ab   cd ef g h\n"
+     . "          ab cd   ef g h\n"
+     . "       ab cd ef   g h\n"
+     . "     ab cd ef g   h\n"}],
+["ws-space-T", '-T', {IN=>"ab\tcd ef\n"},
+ {OUT=>"\\xx {}{}{ab}{ cd ef}{}\n"
+     . "\\xx {}{ab}{cd}{ ef}{}\n"
+     . "\\xx {}{ab cd}{ef}{}{}\n"}],
+["ws-space-O", '-O', {IN=>"ab\tcd ef\n"},
+ {OUT=>".xx \"\" \"\" \"ab cd ef\" \"\"\n"
+     . ".xx \"\" \"ab\" \"cd ef\" \"\"\n"
+     . ".xx \"\" \"ab cd\" \"ef\" \"\"\n"}],
+# Likewise for a keyword that spans a tab.
+["ws-space-W", "-w20 -W '[^ ]+'", {IN=>"ab\tcd ef\n"},
+ {OUT=>"             ab cd ef\n     ab cd   ef\n"}],
 );
 
 @Tests = triple_test \@Tests;
