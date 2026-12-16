@@ -217,6 +217,17 @@ my @Tests =
       {OUT => "./foo.ZZZ\n"},
      ],
 
+     # The last of repeated options wins.
+     ['repeat-p', "-u -p $bad_dir -p b fXXXX", {OUT => "b/fZZZZ\n"},
+      {OUT_SUBST => 's,f....$,fZZZZ,'}],
+     ['repeat-tmpdir', "-u --tmpdir=$bad_dir --tmpdir=b fXXXX",
+      {OUT => "b/fZZZZ\n"}, {OUT_SUBST => 's,f....$,fZZZZ,'}],
+     ['repeat-suffix', '-u --suffix=.a --suffix=.b fXXXX',
+      {OUT => "fZZZZ.b\n"}, {OUT_SUBST => 's,f....\.b$,fZZZZ.b,'}],
+     ['repeat-tmpdir-reset', "-u --tmpdir=$bad_dir --tmpdir fXXXX",
+      {ENV => "TMPDIR=."}, {OUT => "./fZZZZ\n"},
+      {OUT_SUBST => 's,f....$,fZZZZ,'}],
+
      ['pipe-bad-tmpdir',
       {ENV => "TMPDIR=$bad_dir"},
       {ERR_SUBST => "s,($bad_dir/)[^']+': .*,\$1...,"},
