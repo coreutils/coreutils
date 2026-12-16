@@ -180,6 +180,16 @@ my @Tests =
                                    "$prog: WARNING: 1 listed file could not".
                                    " be read\n"},
                                 {EXIT=> 1}],
+     # A CR ending a last line that has no LF is not part of the line.
+     ['check-cr-no-lf-1', '--check', {AUX=> {f=> ''}},
+                                {IN=> {'f.md5' => "$degenerate  f\r"}},
+                                {OUT=>"f: OK\n"}],
+     ['check-cr-no-lf-2', '--check', {AUX=> {f=> ''}},
+                                {IN=> {'f.md5' => "MD5 (f) = $degenerate\r"}},
+                                {OUT=>"f: OK\n"}],
+     ['check-cr-no-lf-3', '--check', {AUX=> {f=> ''}},
+                                {IN=> {'f.md5' => "$degenerate  f\n\r"}},
+                                {OUT=>"f: OK\n"}],
      # Option conflicts are usage errors.
      (map {my ($n, $o, $e) = @$_;
            ["conflict-$n", $o, {IN=> {f=> ''}}, {EXIT=> 1},
