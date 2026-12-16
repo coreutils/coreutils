@@ -256,4 +256,19 @@ returns_ 1 ginstall e src 2>err || fail=1
 compare exp err || fail=1
 test "$(cat src)" = data || fail=1
 
+# A backed up destination is not reported as removed.
+mkdir vb || framework_failure_
+for opts in '-b src dest' '--backup=numbered src dest' '-b -t vb src' \
+            '--backup=none src dest'; do
+  echo old > dest && echo old > vb/src || framework_failure_
+  ginstall -v $opts > out || fail=1
+  case $opts in
+    -b\ -t*) echo "'src' -> 'vb/src' (backup: 'vb/src~')" ;;
+    -b*) echo "'src' -> 'dest' (backup: 'dest~')" ;;
+    *numbered*) echo "'src' -> 'dest' (backup: 'dest.~1~')" ;;
+    *) printf "removed 'dest'\n'src' -> 'dest'\n" ;;
+  esac > exp
+  compare exp out || fail=1
+done
+
 Exit $fail
