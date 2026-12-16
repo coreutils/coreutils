@@ -40,6 +40,12 @@ mv f1 f2 missing/ >> out 2>&1 && fail=1
 mv -t missing f1 >> out 2>&1 && fail=1
 mv -t missing/ f1 >> out 2>&1 && fail=1
 
+# More than one target directory.
+mkdir d1 d2 || framework_failure_
+mv -t d1 -t d2 f1 >> out 2>&1 && fail=1
+mv -t d1 -t d1 f1 >> out 2>&1 && fail=1
+test -f f1 || fail=1
+
 cat > exp <<\EOF
 mv: missing file operand
 Try 'mv --help' for more information.
@@ -51,6 +57,8 @@ mv: target 'missing': No such file or directory
 mv: target 'missing/': No such file or directory
 mv: target directory 'missing': No such file or directory
 mv: target directory 'missing/': No such file or directory
+mv: multiple target directories specified
+mv: multiple target directories specified
 EOF
 
 compare exp out || fail=1
