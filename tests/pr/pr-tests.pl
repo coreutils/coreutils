@@ -433,6 +433,20 @@ my @tv = (
 ['nonprint-tab', '-t -e4', "a\303\251\tQ\n", "a\303\251   Q\n", 0],
 # Backspaces at the left margin are dropped.
 ['bs-margin', '-t', "\bL\nx\b\bR\n\t\b\bZ\n", "L\nx\bR\n\t\b\bZ\n", 0],
+
+# Without headers, the full page length is used for text.
+['full-page-t', '-t -l12 +2:2',
+ ("first\n" x 12) . ("second\n" x 12) . "third\n", "second\n" x 12, 0],
+['full-page-T', '-T -l12 +2:2',
+ ("first\n" x 12) . ("second\n" x 12) . "third\n", "second\n" x 12, 0],
+# Input form feeds are preserved with -t, but not with -T.
+['ff-t-pages', '-t +2:2', "A\fB\fC", "B\n\f", 0],
+['ff-t-cols', '-t -2 -J -S:', "A\nB\n\fC\nD\n", "A:B\n\fC:D\n", 0],
+['ff-t-full-cols', '-t -l2 -2 -J -S: +2', "1\n2\n3\n4\nA\nB\n\fC\n",
+ "A:C\nB\n", 0],
+['ff-T', '-T', "\fA\n\f\fB\n", "A\nB\n", 0],
+['ff-t-T', '-t -T', "A\n\fB\n", "A\nB\n", 0],
+['ff-T-t', '-T -t', "A\n\fB\n", "A\n\fB\n", 0],
 );
 
 # Convert the above old-style test vectors to the newer
@@ -545,6 +559,13 @@ push @Tests,
    ['mcol-w-tabs-w-tabsep-sepstr', "-t -2 -s'\t'",
     {IN=>"x\tx\tx\tx\tx\nx\tx\tx\tx\tx\n"},
      {OUT=>"x\tx\tx\tx\tx\tx\tx\tx\tx\tx\n"} ];
+
+# Input form feeds are preserved when merging with -t.
+push @Tests,
+   ['ff-merge', '-m -t -J -S:',
+    {IN=>{1=>"A\n\f\fB\n"}},
+    {IN=>{2=>"1\n\f2\n"}},
+     {OUT=>"A:1\n\f:2\n\fB:\n"} ];
 
 @Tests = triple_test \@Tests;
 
