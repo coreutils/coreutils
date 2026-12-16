@@ -75,6 +75,10 @@ for args in '-a md5 md5sum.sum' 'b2sum.sum'; do
   cksum --check $args > out || fail=1
   compare expout out || fail=1
 done
+# A single space can follow a base64 digest, as with a hex digest.
+sed 's/  / /' md5sum.sum > single.sum || framework_failure_
+cksum -a md5 --check single.sum > out || fail=1
+compare expout out || fail=1
 # 64 hex digits are also valid base64 for a 48 byte SHA-384 digest.
 cksum -a sha256 --untagged a > sha384sum.sum || framework_failure_
 for prog in md5sum b2sum sha384sum; do
