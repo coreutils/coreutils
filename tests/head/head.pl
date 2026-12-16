@@ -29,6 +29,8 @@ my $in_1024 = substr $in, 0, 1024;
 # FIXME: set this properly
 my $x32_bit_long = 0;
 
+my $try_help = "Try '$prog --help' for more information.\n";
+
 my @Tests =
 (
   ['idem-0', {IN=>''}, {OUT=>''}],
@@ -62,6 +64,12 @@ my @Tests =
   ['obs-l-5', '-0l', {IN=>"a\n"}, {OUT=>''}],
   ['obs-l-6', '-1bl', {IN=>"x\n" x 600}, {OUT=>"x\n" x 512}],
   ['obs-l-7', '-1lb', {IN=>"x\n" x 600}, {OUT=>"x\n" x 256}],
+
+  # A malformed obsolete option is diagnosed.
+  ['obs-bad-1', '-5x', {IN=>''}, {EXIT=>1},
+   {ERR=>"$prog: invalid trailing option -- x\n$try_help"}],
+  ['obs-bad-2', '-5c3', {IN=>''}, {EXIT=>1},
+   {ERR=>"$prog: invalid trailing option -- 3\n$try_help"}],
 
   # This test fails for textutils-1.22, because head let 4096m overflow to 0
   # and did not fail.  Now head fails with a diagnostic.
