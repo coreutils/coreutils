@@ -44,6 +44,20 @@ done
 touch $file || framework_failure_
 returns_ 1 shred -n0 --remove=none $file 2>/dev/null || fail=1
 
+# Ensure the last of -u and --remove=HOW wins
+for opts in '-u --remove=unlink' '--remove=unlink -u' \
+            '--remove=wipe --remove=unlink' '-u -u'; do
+  touch f || framework_failure_
+  shred -n0 -v $opts f 2>out || fail=1
+  case $opts in
+    *unlink) printf '%s\n' 'shred: f: removing' 'shred: f: removed' ;;
+    *) printf '%s\n' 'shred: f: removing' 'shred: f: renamed to 0' \
+                    'shred: f: removed' ;;
+  esac > exp || framework_failure_
+  compare exp out || fail=1
+  test -e f && fail=1
+done
+
 # Ensure rename passes complete.
 # coreutils-8.28 did not do the decreasing length rename
 # which may have leaked the length of the removed file name
