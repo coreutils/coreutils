@@ -599,6 +599,31 @@ my @Tests =
              {ERR => "$prog: missing 'i' suffix in input: " .
                      "'12M' (e.g Ki/Mi/Gi)\n"},
              {EXIT=>2}],
+     # The rejected input is quoted as given, not as parsed or scaled.
+     ['strtod-12', '01K',
+             {ERR => "$prog: rejecting suffix " .
+                     "in input: '01K' (consider using --from)\n"},
+             {EXIT=>2}],
+     ['strtod-13', '1.50K',
+             {ERR => "$prog: rejecting suffix " .
+                     "in input: '1.50K' (consider using --from)\n"},
+             {EXIT=>2}],
+     ['strtod-14', '--from-unit=512 1K',
+             {ERR => "$prog: rejecting suffix " .
+                     "in input: '1K' (consider using --from)\n"},
+             {EXIT=>2}],
+     ['strtod-15', '--unit-separator=: --from-unit=2 1:K',
+             {ERR => "$prog: rejecting suffix " .
+                     "in input: '1:K' (consider using --from)\n"},
+             {EXIT=>2}],
+     ['strtod-16', '--from=iec-i 1.50K',
+             {ERR => "$prog: missing 'i' suffix in input: " .
+                     "'1.50K' (e.g Ki/Mi/Gi)\n"},
+             {EXIT=>2}],
+     ['strtod-17', '--from=iec-i --from-unit=2 1K',
+             {ERR => "$prog: missing 'i' suffix in input: " .
+                     "'1K' (e.g Ki/Mi/Gi)\n"},
+             {EXIT=>2}],
 
      #
      # Test double_to_human()
