@@ -62,4 +62,18 @@ sed 's/No such file or directory/Not a directory/' err > k && mv k err
 
 compare expected-err err || fail=1
 
+# A trailing slash on a symlink to a directory names the directory,
+# but moving it into that directory is not a move into itself.
+mkdir -p sd/sub && ln -s sd sl || framework_failure_
+for args in 'sl/ sd' 'sl// sd' '-t sd sl/' 'sl/ sd/sub' 'sl/ sl'; do
+  case $args in
+    *sub) dest=sd/sub/sl ;; *' sl') dest=sl/sl ;; *) dest=sd/sl ;;
+  esac
+  src=$(echo "$args" | sed 's/^-t sd //; s/ .*//')
+  returns_ 1 mv $args 2>err || fail=1
+  grep -F "mv: cannot move '$src' to '$dest'" err || { cat err; fail=1; }
+  test -h sl || fail=1
+  test -d sd/sub || fail=1
+done
+
 Exit $fail
