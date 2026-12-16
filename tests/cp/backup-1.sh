@@ -44,4 +44,10 @@ cp --backup=none --backup a b || fail=1
 test -f b~ && fail=1
 test -f b.~1~ && fail=1
 
+# An empty VERSION_CONTROL is treated as unset, so -b makes a simple backup.
+rm -f a b b~ && echo a > a && echo b > b || framework_failure_
+VERSION_CONTROL= cp -b a b || fail=1
+test "$(cat b)" = a || fail=1
+test "$(cat b~)" = b || fail=1
+
 Exit $fail
