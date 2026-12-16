@@ -43,6 +43,19 @@ compare /dev/null err || fail=1
 # check later status=noxfer overrides earlier status=none
 dd status=none status=noxfer if=$tmp_in of=/dev/null 2> err || fail=1
 compare /dev/null err && fail=1
+# Likewise for a comma-separated list, where the last level wins
+dd status=progress,none if=$tmp_in of=/dev/null 2> err || fail=1
+compare /dev/null err || fail=1
+dd status=none,noxfer if=$tmp_in of=/dev/null 2> err || fail=1
+printf '0+1 records in\n0+1 records out\n' > exp || framework_failure_
+compare exp err || fail=1
+# An invalid item in the list is diagnosed
+for item in bogus ''; do
+  returns_ 1 dd status=none,$item if=$tmp_in of=/dev/null 2> err || fail=1
+  head -n1 err > err1 || framework_failure_
+  echo "dd: invalid status level: '$item'" > exp || framework_failure_
+  compare exp err1 || fail=1
+done
 
 dd if=$tmp_in of=$tmp_out 2> /dev/null || fail=1
 compare $tmp_in $tmp_out || fail=1
