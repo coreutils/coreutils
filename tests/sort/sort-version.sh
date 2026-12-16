@@ -111,4 +111,13 @@ sort --stable --sort=version -o out0 in0 || fail=1
 tr '\0' ' ' <out0 >out1 || framework_failure_
 compare exp out1 || fail=1
 
+# Names whose stems are equal as versions are ordered by their suffixes,
+# so -u keeps both.
+printf '%s\n' tool-1.00.txt tool-1.0.exe 01.txt 1.log \
+  lib-2.010.so lib-2.10.a > in || framework_failure_
+printf '%s\n' 1.log 01.txt lib-2.10.a lib-2.010.so \
+  tool-1.0.exe tool-1.00.txt > exp || framework_failure_
+sort -V -u in > out || fail=1
+compare exp out || fail=1
+
 Exit $fail
