@@ -38,4 +38,20 @@ mv s l > out 2> err || fail=1
 compare /dev/null out || fail=1
 compare /dev/null err || fail=1
 
+# "mv l h" may succeed too: h is another link to f, so replacing it
+# leaves the content reachable through f.
+mv l h > out 2> err || fail=1
+compare /dev/null out || fail=1
+compare /dev/null err || fail=1
+test "$(readlink h)" = f || fail=1
+test -f f || fail=1
+
+# Likewise when the symlink points at h and replaces f.
+ln -f f h2 && ln -s h2 s2 || framework_failure_
+mv s2 f > out 2> err || fail=1
+compare /dev/null out || fail=1
+compare /dev/null err || fail=1
+test "$(readlink f)" = h2 || fail=1
+test -f h2 || fail=1
+
 Exit $fail
