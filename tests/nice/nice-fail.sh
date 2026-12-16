@@ -37,4 +37,9 @@ for adj in 1.5 abc --; do
   compare exp err || fail=1
 done
 
+# Diagnostics for a command that cannot be run.
+returns_ 127 nice no_such 2> err || fail=1
+echo "nice: 'no_such': No such file or directory" > exp || framework_failure_
+compare exp err || fail=1
+
 Exit $fail
