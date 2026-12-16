@@ -240,4 +240,20 @@ do
   test -e vd/td-new && fail=1
 done
 
+# A destination symlink to the source is replaced, leaving the source intact.
+for opts in '' -C -b; do
+  rm -f src e e~ && echo data > src && ln -s src e || framework_failure_
+  ginstall -m644 $opts src e || fail=1
+  test -h e && fail=1
+  test "$(cat e)" = data || fail=1
+  test "$(cat src)" = data || fail=1
+  test "$opts" = -b && { test -h e~ || fail=1; }
+done
+# ... but installing through such a symlink onto the source is refused.
+rm -f e && ln -s src e || framework_failure_
+echo "ginstall: 'e' and 'src' are the same file" > exp || framework_failure_
+returns_ 1 ginstall e src 2>err || fail=1
+compare exp err || fail=1
+test "$(cat src)" = data || fail=1
+
 Exit $fail
