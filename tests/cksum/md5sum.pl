@@ -180,6 +180,20 @@ my @Tests =
                                    "$prog: WARNING: 1 listed file could not".
                                    " be read\n"},
                                 {EXIT=> 1}],
+     # Option conflicts are usage errors.
+     (map {my ($n, $o, $e) = @$_;
+           ["conflict-$n", $o, {IN=> {f=> ''}}, {EXIT=> 1},
+            {ERR=> "$prog: $e\n$try_help"}]}
+      (['status', '--status',
+        'the --status option is meaningful only when verifying checksums'],
+       ['tag', '--check --tag',
+        'the --tag option is meaningless when verifying checksums'],
+       ['binary', '--check --binary',
+        'the --binary and --text options are meaningless'
+        . ' when verifying checksums'],
+       ['zero', '--check --zero',
+        'the --zero option is not supported when verifying checksums'],
+       ['tag-text', '--tag', '--tag does not support --text mode'])),
      ['bsd-segv', '--check', {IN=> {'z' => "MD5 ("}}, {EXIT=> 1},
       {ERR=> "$prog: z: no properly formatted checksum lines found\n"}],
 
