@@ -228,4 +228,16 @@ ginstall: creating directory 'r'
 ginstall: creating directory 'r//s'
 EOF
 
+# --target-directory is rejected with --directory.
+echo 'ginstall: target directory not allowed when installing a directory' \
+  > exp || framework_failure_
+for opts in '-d -t vd' '-t vd -d' '-dt vd' '--directory --target-directory=vd'
+do
+  returns_ 1 ginstall $opts td-new 2>err || fail=1
+  head -n1 err > err1 || framework_failure_
+  compare exp err1 || fail=1
+  test -e td-new && fail=1
+  test -e vd/td-new && fail=1
+done
+
 Exit $fail
