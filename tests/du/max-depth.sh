@@ -64,4 +64,27 @@ echo 'du: warning: summarizing conflicts with --max-depth=1' > exp-err \
   || framework_failure_
 compare exp-err err || fail=1
 
+# The depth is read as a C integer, with the base taken from its prefix.
+for depth in 2 02 0x2 +0x2 ' 2'; do
+  du -d "$depth" a > out 2>err || fail=1
+  printf 'a/b/c\na/b\na\n' > exp || framework_failure_
+  cut -f2- out > k && mv k out || framework_failure_
+  compare exp out || fail=1
+  compare /dev/null err || fail=1
+done
+for depth in 0 -0 00; do
+  du -d "$depth" a > out 2>err || fail=1
+  printf 'a\n' > exp || framework_failure_
+  cut -f2- out > k && mv k out || framework_failure_
+  compare exp out || fail=1
+  compare /dev/null err || fail=1
+done
+for depth in 08 0x '2 ' '+ 2' -0x1 9223372036854775808; do
+  returns_ 1 du -d "$depth" a >out 2>err || fail=1
+  compare /dev/null out || fail=1
+  head -n1 err > k && mv k err || framework_failure_
+  echo "du: invalid maximum depth '$depth'" > exp-err || framework_failure_
+  compare exp-err err || fail=1
+done
+
 Exit $fail
