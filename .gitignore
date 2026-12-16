@@ -216,6 +216,7 @@
 /tests/*/*.log
 /tests/*/*.trs
 /tests/.built-programs
+/tests/.monitored
 /tests/factor/t[0-9][0-9].sh
 /tests/init.sh
 /tests/t?

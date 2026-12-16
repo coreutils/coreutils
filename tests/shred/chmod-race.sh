@@ -18,6 +18,7 @@
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ shred timeout
+require_monitor_
 require_strace_ openat
 
 opens=$(get_open_syscalls_)
@@ -33,7 +34,6 @@ chmod 400 d1/f d2/f || framework_failure_
 # Note we wrap with timeout as strace ignores SIGTERM with -o.
 # Even with --interruptible=wait strace might not handle
 # stopped tracees appropriately.
-# No setsid needed as timeout runs strace in a separate process group.
 inject=$opens:error=EACCES:signal=SIGSTOP:when=1
 timeout -k 1 60 strace --quiet=all -o /dev/null -P d1/f -P f \
   -e inject=$inject true 2>/dev/null \

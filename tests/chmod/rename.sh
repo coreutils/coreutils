@@ -18,6 +18,7 @@
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ chmod timeout
+require_monitor_
 require_strace_ openat
 
 touch file && chmod 600 file || framework_failure_
@@ -27,7 +28,6 @@ strace --quiet=all -o probe -e trace=fchmodat2 chmod -h 600 file \
 grep 'fchmodat2(.* = 0' probe >/dev/null || skip_ 'fchmodat2 unavailable'
 grep 'AT_EMPTY_PATH.* = -1' probe >/dev/null && skip_ 'no empty-path chmod'
 
-# No setsid needed as timeout runs strace in a separate process group.
 inject=$(get_open_syscalls_):signal=SIGSTOP:when=1
 timeout -k 1 60 strace --quiet=all -o /dev/null -P file \
   -e inject=$inject true 2>/dev/null \

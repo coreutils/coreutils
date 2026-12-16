@@ -18,12 +18,12 @@
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ mktemp timeout
+require_monitor_
 require_strace_ 'write,writev'
 getlimits_
 
 # Stop after a failed write to standard output, before we remove the
 # just-created file or directory.
-# No setsid needed as timeout runs strace in a separate process group.
 inject=write,writev:error=ENOSPC:signal=SIGSTOP:when=1
 timeout -k 1 60 strace --quiet=all -o /dev/null \
   -e fd=1 -e inject=$inject true 2>/dev/null \

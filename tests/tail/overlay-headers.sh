@@ -19,7 +19,10 @@
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ tail sleep
+require_monitor_
 
+# Not strictly required due to require_monitor_ protection
+# but keep to be extra defensive for now
 setsid true || skip_ 'setsid required to control groups'
 
 # Function to count number of lines from tail

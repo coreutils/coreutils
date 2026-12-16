@@ -19,6 +19,10 @@
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ tail
 require_inotify_supported_
+require_monitor_
+
+# Not strictly required due to require_monitor_ protection
+# but keep to be extra defensive for now
 setsid true || skip_ 'setsid required to control groups'
 
 max_events=$(cat /proc/sys/fs/inotify/max_queued_events) &&

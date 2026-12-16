@@ -48,6 +48,19 @@ XPL_LOG_COMPILER = $(TESTSUITE_PERL) -T $(TESTSUITE_PERL_OPTIONS)
 # We don't want this to go in the top-level directory.
 TEST_SUITE_LOG = tests/test-suite.log
 
+# Probe once before any parallel test can temporarily change whether our
+# process group is orphaned.  Repeat for each run, even in the same build.
+MOSTLYCLEANFILES += tests/.monitored
+.PHONY: force-monitor
+tests/.monitored: force-monitor $(PROGRAMS) $(srcdir)/tests/monitored
+	$(AM_V_at)$(MKDIR_P) tests
+	$(AM_V_at)monitored=no;						\
+	  PATH='$(abs_top_builddir)/src$(PATH_SEPARATOR)'"$$PATH"	\
+	    SHELL='$(SHELL)' $(SHELL) $(srcdir)/tests/monitored		\
+	    && monitored=yes;						\
+	  test -f $@ && read old < $@ && test "$$old" = "$$monitored"	\
+	    || echo "$$monitored" > $@
+
 # Note that the first lines are statements.  They ensure that environment
 # variables that can perturb tests are unset or set to expected values.
 # The rest are envvar settings that propagate build-related Makefile
@@ -101,6 +114,7 @@ EXTRA_DIST +=			\
   tests/seek-data-capable	\
   tests/init.sh			\
   tests/lang-default		\
+  tests/monitored		\
   tests/no-perl			\
   tests/other-fs-tmpdir		\
   tests/sample-test		\
@@ -1088,4 +1102,4 @@ pr_data =					\
   tests/pr/ttb3-FF				\
   tests/pr/w72l24f-ll
 
-$(TEST_LOGS): $(PROGRAMS)
+$(TEST_LOGS): $(PROGRAMS) tests/.monitored
