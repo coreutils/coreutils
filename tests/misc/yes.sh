@@ -57,6 +57,14 @@ if test -w /dev/full && test -c /dev/full; then
   done
 fi
 
+# Check a closed stdout is diagnosed.  >&- does not work in HP-UX 11.23.
+if env test -w /dev/stdout >/dev/null &&
+   env test ! -w /dev/stdout >&-; then
+  printf '%s\n' "yes: standard output: $EBADF" > exp
+  returns_ 1 yes >&- 2>err || fail=1
+  compare exp err || fail=1
+fi
+
 # Check the non pipe output case, since that is different with splice
 if timeout 10 true; then
   timeout .1 yes >/dev/null
