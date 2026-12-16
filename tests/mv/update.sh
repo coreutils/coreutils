@@ -88,15 +88,23 @@ for update_option in '--update=none' '--update=none-fail' \
   case "$(cat old)" in old) ;; *) fail=1 ;; esac
 done
 
-# -u only skips non-directories, so an older directory still fails
-# to replace a non-empty one.
-rm -rf release stage || framework_failure_
-mkdir -p release stage/release && echo pkg > release/manifest &&
-  touch -d yesterday release || framework_failure_
-echo old > stage/release/old || framework_failure_
-returns_ 1 mv -u release stage 2>err || fail=1
-grep -E 'Directory not empty|File exists' err || { cat err; fail=1; }
-test "$(cat release/manifest)" = pkg || fail=1
-test -f stage/release/manifest && fail=1
+# -u only skips non-directories, so an older directory is still moved
+# onto an empty one, and fails onto a non-empty one.
+for stage in empty full; do
+  rm -rf release stage || framework_failure_
+  mkdir -p release stage/release && echo pkg > release/manifest &&
+    touch -d yesterday release || framework_failure_
+  if test $stage = empty; then
+    mv -u release stage || fail=1
+    test -d release && fail=1
+    test "$(cat stage/release/manifest)" = pkg || fail=1
+  else
+    echo old > stage/release/old || framework_failure_
+    returns_ 1 mv -u release stage 2>err || fail=1
+    grep -E 'Directory not empty|File exists' err || { cat err; fail=1; }
+    test "$(cat release/manifest)" = pkg || fail=1
+    test -f stage/release/manifest && fail=1
+  fi
+done
 
 Exit $fail
