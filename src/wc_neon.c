@@ -102,8 +102,8 @@ wc_lines_neon (int fd)
         }
 
       /* Finish up any left over bytes.  */
-      unsigned char *end = (unsigned char *) datap + bytes_read;
-      for (unsigned char *p = (unsigned char *) datap; p < end; p++)
+      unsigned char *end = datap + bytes_read;
+      for (unsigned char *p = datap; p < end; p++)
         lines += *p == '\n';
     }
 }
