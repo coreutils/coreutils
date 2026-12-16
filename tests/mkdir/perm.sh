@@ -38,6 +38,7 @@ tests='
     022  :   -m o-w   : drwxr-xr-x : drwxrwxr-x :
     027  :   -m =+x   : drwxr-x--- : d--x--x--- :
     027  :   -m =+X   : drwxr-x--- : d--x--x--- :
+    022  : -m 7 -m 751 : drwxr-xr-x : drwxr-x--x :
     -    :   -        : last       : last       :
     '
 colon_tests=$(echo $tests | sed 's/^ *//; s/ *: */:/g')
