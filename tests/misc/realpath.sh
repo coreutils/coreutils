@@ -161,4 +161,27 @@ ln -s missing dangling || framework_failure_
 returns_ 1 realpath --no-symlinks -e dangling > out 2> err || fail=1
 compare /dev/null out || fail=1
 
+# -s allows missing parent directories, even through a dangling symlink,
+# but not a non-directory component.
+realpath -s --relative-to=. missing/x dangling/x > out || fail=1
+printf '%s\n' missing/x dangling/x > exp || framework_failure_
+compare exp out || fail=1
+for f in dir1/f/x dir1/f/x/y; do
+  returns_ 1 realpath -s $f > out 2> err || fail=1
+  compare /dev/null out || fail=1
+  echo "realpath: $f: $ENOTDIR" > exp || framework_failure_
+  compare exp err || fail=1
+done
+# A missing directory must not disappear when removing '..' or '.'.
+for f in missing/dir/../x missing/dir/.//; do
+  returns_ 1 realpath -s $f > out 2> err || fail=1
+  compare /dev/null out || fail=1
+  echo "realpath: $f: $ENOENT" > exp || framework_failure_
+  compare exp err || fail=1
+done
+returns_ 1 realpath -s --relative-to=missing/dir/. . > out 2> err || fail=1
+compare /dev/null out || fail=1
+echo "realpath: missing/dir/.: $ENOENT" > exp || framework_failure_
+compare exp err || fail=1
+
 Exit $fail
