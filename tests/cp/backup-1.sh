@@ -50,4 +50,18 @@ VERSION_CONTROL= cp -b a b || fail=1
 test "$(cat b)" = a || fail=1
 test "$(cat b~)" = b || fail=1
 
+# Verbose output names the backup.
+for opts in '-vb' '-v --backup=numbered' '-vb -S .bak' '-v --backup=off'; do
+  rm -f a b b~ b.~*~ b.bak && echo a > a && echo b > b || framework_failure_
+  cp $opts a b > out || fail=1
+  case $opts in
+    *-S*) backup=" (backup: 'b.bak')" ;;
+    *numbered) backup=" (backup: 'b.~1~')" ;;
+    *off) backup= ;;
+    *) backup=" (backup: 'b~')" ;;
+  esac
+  echo "'a' -> 'b'$backup" > exp || framework_failure_
+  compare exp out || fail=1
+done
+
 Exit $fail
