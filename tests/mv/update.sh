@@ -107,4 +107,14 @@ for stage in empty full; do
   fi
 done
 
+# --debug reports a file skipped by --update.
+for update_option in '-u' '--update=older' '-u -v'; do
+  test_reset
+  mv --debug $update_option old new > out || fail=1
+  echo "skipped 'new'" > exp || framework_failure_
+  compare exp out || fail=1
+  case "$(cat new)" in new) ;; *) fail=1 ;; esac
+  test -f old || fail=1
+done
+
 Exit $fail
