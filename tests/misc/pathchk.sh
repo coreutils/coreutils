@@ -42,4 +42,10 @@ for opt in -p -P '-p -P' --portability; do
   compare exp err || fail=1
 done
 
+# -p checks only the name, without looking up the file system.
+for opt in -p --portability; do
+  pathchk $opt file/x > out 2>&1 || fail=1
+  compare /dev/null out || fail=1
+done
+
 Exit $fail
