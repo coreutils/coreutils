@@ -301,6 +301,11 @@ if ! cat . >/dev/null 2>&1; then
   compare exp out || fail=1
   echo 'cksum: .: read error' > experr || framework_failure_
   compare experr err || fail=1
+  # A read error on a list from stdin names 'standard input'.
+  returns_ 1 cksum -a md5 --check < . > out 2> err || fail=1
+  compare /dev/null out || fail=1
+  echo "cksum: 'standard input': read error" > experr || framework_failure_
+  compare experr err || fail=1
 fi
 
 # A tagged line with a malformed length suffix is improperly formatted,
