@@ -424,6 +424,15 @@ my @tv = (
 
 # This entered an infinite loop before coreutils-9.4
 ['page-length1', '-dl1', "", "", 0],
+
+# Tab stops are computed from the input column, after backspaces.
+['bs-tab', '-t -e4', "ab\b\tQ\n", "ab\b   Q\n", 0],
+['bs-ctrl-tab', '-t -e4', "a\r\b\tQ\n", "a\r\b    Q\n", 0],
+['bs-tab-char', '-t -e@3', "ab\b\@Q\tR\n", "ab\b  Q    R\n", 0],
+['bs-is-tab-char', "-t -e\b3", "\ba\bQ\n", "   a  Q\n", 0],
+['nonprint-tab', '-t -e4', "a\303\251\tQ\n", "a\303\251   Q\n", 0],
+# Backspaces at the left margin are dropped.
+['bs-margin', '-t', "\bL\nx\b\bR\n\t\b\bZ\n", "L\nx\bR\n\t\b\bZ\n", 0],
 );
 
 # Convert the above old-style test vectors to the newer
