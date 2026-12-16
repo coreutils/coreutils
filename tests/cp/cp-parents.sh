@@ -81,4 +81,15 @@ cp -R --parents rep/. rep_dest || fail=1
 test "$(cat rep_dest/file)" = summary || fail=1
 test "$(cat rep_dest/rep/file)" = current || fail=1
 
+# The destination must be a directory when copying directories, too.
+echo "cp: with --parents, the destination must be a directory" > exp ||
+  framework_failure_
+for args in 'a no-dest' 'a/b no-dest' 'a f'; do
+  returns_ 1 cp --parents -r $args 2>err || fail=1
+  head -n1 err > err1 || framework_failure_
+  compare exp err1 || fail=1
+  test -e no-dest && fail=1
+  test -f f || fail=1
+done
+
 Exit $fail
