@@ -404,6 +404,18 @@ my @Tests =
  {ERR=>"$prog: options '-C --debug' are incompatible\n"}],
 ["incompat11", qw(-c --debug -o /dev/null), {EXIT=>2},
  {ERR=>"$prog: options '-c --debug' are incompatible\n"}],
+# Conflicting global ordering options are inherited by a key
+# without its own, but are fine if every key overrides them.
+["incompat12", qw(-hg -k2,2), {EXIT=>2},
+ {ERR=>"$prog: options '-gh' are incompatible\n"}],
+["incompat13", qw(-hg +1 -2), {EXIT=>2},
+ {ERR=>"$prog: options '-gh' are incompatible\n"}],
+["incompat14", qw(-hg -k1,1n -k2,2), {EXIT=>2},
+ {ERR=>"$prog: options '-gh' are incompatible\n"}],
+["incompat15", qw(-hg -k1 -k0), {EXIT=>2},
+ {ERR=>"$prog: field number is zero: invalid field specification '0'\n"}],
+["incompat16", qw(-hg -k1,1n -k2,2r), {IN=>"10 a\n2 b\n2 c\n"},
+ {OUT=>"2 c\n2 b\n10 a\n"}],
 
 # -t '\0' is accepted, as of coreutils-5.0.91
 ['nul-tab', "-k2,2 -t '\\0'",
