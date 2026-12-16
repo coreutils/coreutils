@@ -276,6 +276,17 @@ for opts in -b '-b --remove-destination'; do
   compare exp-err err || fail=1
   test "$(cat a a~ b b~)" = "$(printf 'A2\nA1\nB2\nB1')" || fail=1
 done
+
+# Backing up a read-only file onto itself keeps both the file and a backup.
+for opts in -bf -bdf '--backup=numbered -f'; do
+  rm -f ro ro~ ro.~1~ || framework_failure_
+  echo "$contents" > ro && chmod a-w ro || framework_failure_
+  case $opts in *numbered*) backup=ro.~1~ ;; *) backup=ro~ ;; esac
+  VERSION_CONTROL=simple cp $opts ro ro > out 2>&1 || fail=1
+  compare /dev/null out || fail=1
+  test "$(cat ro)" = "$contents" || fail=1
+  test "$(cat $backup)" = "$contents" || fail=1
+done
 cd ..
 
 Exit $fail
