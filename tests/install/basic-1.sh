@@ -215,4 +215,17 @@ if test -z "$GID_T_MIN"; then
   returns_ 1 test -f testdir/file1 || fail=1
 fi
 
+# -d -v reports every directory it creates, including missing parents.
+mkdir vd || framework_failure_
+ginstall -d -v vd vd/a/b vx p/./q r//s >out 2>&1 || fail=1
+compare - out <<\EOF || fail=1
+ginstall: creating directory 'vd/a'
+ginstall: creating directory 'vd/a/b'
+ginstall: creating directory 'vx'
+ginstall: creating directory 'p'
+ginstall: creating directory 'p/./q'
+ginstall: creating directory 'r'
+ginstall: creating directory 'r//s'
+EOF
+
 Exit $fail
