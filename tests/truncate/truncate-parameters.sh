@@ -59,4 +59,20 @@ test $(stat --format %s file) = 2 || fail=1
 truncate -r /dev/null file || fail=1
 test $(stat --format %s file) = 0 || fail=1
 
+# Trailing spaces are significant
+for size in '5 ' '+5 '; do
+  returns_ 1 truncate --size="$size" file 2>err || fail=1
+  echo "truncate: Invalid number: '$size'" > exp || framework_failure_
+  compare exp err || fail=1
+done
+
+# Zero-padded sizes are decimal
+printf 'ABCDEFGHIJKL' > file || framework_failure_
+for size in 010 '<010' 009 00K; do
+  truncate --size="$size" file || fail=1
+  stat --format %s file
+done > out || fail=1
+printf '%s\n' 10 10 9 0 > exp || framework_failure_
+compare exp out || fail=1
+
 Exit $fail
