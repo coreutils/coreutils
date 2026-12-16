@@ -72,4 +72,13 @@ if test -f /bin/ls; then
   cp -t dest --parents -p /bin/ls || fail=1
 fi
 
+# A recursive --parents copy of "DIR/." keeps DIR in the destination
+# rather than copying its contents into the destination itself.
+mkdir -p rep rep_dest/rep || framework_failure_
+echo current > rep/file && echo stale > rep_dest/rep/file &&
+  echo summary > rep_dest/file || framework_failure_
+cp -R --parents rep/. rep_dest || fail=1
+test "$(cat rep_dest/file)" = summary || fail=1
+test "$(cat rep_dest/rep/file)" = current || fail=1
+
 Exit $fail
