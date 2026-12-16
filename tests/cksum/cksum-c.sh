@@ -303,6 +303,27 @@ if ! cat . >/dev/null 2>&1; then
   compare experr err || fail=1
 fi
 
+# A tagged line with a malformed length suffix is improperly formatted,
+# even though each digest is correct for the empty file.
+touch empty || framework_failure_
+b2=786a02f742015903c6c6fd852552d272912f4740e15847618a86e217f71f5419\
+d25e1031afee585313896444934eb04b903a685b1448b755d56f701afe9be2ce
+s3=a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a
+for line in "MD5-abc (empty) = d41d8cd98f00b204e9800998ecf8427e" \
+            "BLAKE2b-08 (empty) = 2e" \
+            "BLAKE2b-0 (empty) = $b2" \
+            "SHA3-+256 (empty) = $s3"; do
+  algo=${line%%-*}
+  echo "$line" > sums || framework_failure_
+  returns_ 1 cksum --warn --check sums > out 2> err || fail=1
+  compare /dev/null out || fail=1
+  cat <<EOF > experr || framework_failure_
+cksum: sums: 1: improperly formatted $algo checksum line
+cksum: sums: no properly formatted checksum lines found
+EOF
+  compare experr err || fail=1
+done
+
 # A list read from stdin is named 'standard input' in --warn messages,
 # and a line naming '-' there is improperly formatted, though it still
 # sets the line format.  From a file, '-' reads stdin.
