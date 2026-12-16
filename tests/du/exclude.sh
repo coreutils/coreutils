@@ -77,4 +77,17 @@ cut -f2 t > out || framework_failure_
 echo d/keep > exp || framework_failure_
 compare exp out || fail=1
 
+# A missing --exclude-from file is named in the diagnostic.
+for opt in --exclude-from=missing '-Xno such file'; do
+  returns_ 1 du "$opt" > out 2> err || fail=1
+  case $opt in
+    -X*) name="'no such file'" ;;
+    *) name=missing ;;
+  esac
+  echo "du: $name: No such file or directory" > exp || framework_failure_
+  compare /dev/null out || fail=1
+  head -n1 err > k && mv k err || framework_failure_
+  compare exp err || fail=1
+done
+
 Exit $fail
