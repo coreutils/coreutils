@@ -130,6 +130,25 @@ my @Tests =
        . " should never\npanic.  Therefore, you should avoid using unwrap"
        . " and expect in the code.\nSometimes the use of unreachable can"
        . " be justified with a comment.\n"}],
+     # Indentation is compared by column, so tabs and spaces can match.
+     ['indent-col-1', '', {IN=> "\talpha\n        beta\n"},
+      {OUT=> "\talpha beta\n"}],
+     ['indent-col-2', '', {IN=> "        alpha\n\tb\n"},
+      {OUT=> "\talpha b\n"}],
+     ['indent-col-3', '', {IN=> "  \talpha\n        beta\n"},
+      {OUT=> "\talpha beta\n"}],
+     ['indent-col-4', '', {IN=> "\talpha\n       beta\n"},
+      {OUT=> "\talpha\n       beta\n"}],
+     ['indent-col-5', '-c', {IN=> "alpha\n\tbeta\n        gamma\n"},
+      {OUT=> "alpha beta gamma\n"}],
+     ['indent-col-6', '-t', {IN=> "\talpha\n        beta\n"},
+      {OUT=> "\talpha\n\tbeta\n"}],
+     ['indent-col-7', '-s', {IN=> "        alpha\n\tbeta\n"},
+      {OUT=> "\talpha\n\tbeta\n"}],
+     ['indent-col-8', '-p ">"', {IN=> "\t> one\n        > two\n"},
+      {OUT=> "\t> one two\n"}],
+     ['indent-col-9', '-p ">"', {IN=> ">       a\n>\tb\n"},
+      {OUT=> ">\ta b\n"}],
 );
 
 my $save_temps = $ENV{DEBUG};
