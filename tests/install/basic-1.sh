@@ -271,4 +271,15 @@ for opts in '-b src dest' '--backup=numbered src dest' '-b -t vb src' \
   compare exp out || fail=1
 done
 
+# More than one target directory is rejected, even if it is the same one.
+mkdir mt1 mt2 || framework_failure_
+echo 'ginstall: multiple target directories specified' > exp ||
+  framework_failure_
+for opts in '-t mt1 -t mt2' '-t mt1 -t mt1' '--target-directory=mt1 -t mt2' \
+            '-t missing -t mt2' '-T -t mt1 -t mt2'; do
+  returns_ 1 ginstall $opts src 2>err || fail=1
+  compare exp err || fail=1
+  test -e mt1/src || test -e mt2/src && fail=1
+done
+
 Exit $fail
