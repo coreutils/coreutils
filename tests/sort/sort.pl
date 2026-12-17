@@ -105,6 +105,15 @@ my @Tests =
 ["02r", '-c -k 1,1fV', {IN=>"ABC\nABc\nAbC\nAbc\naBC\naBc\nabC\nabc\n"}],
 ["02s", '-c -k 1,1dfR',
                  {IN=>".ABC\n.ABc.\nA.bC\nA.bc.\naB.C\naB.c.\nabC.\nabc..\n"}],
+# -f folds case for -V too, globally or per key.
+["02t", '-Vf', {IN=>"Bb\nba\nAb\naa\n"}, {OUT=>"aa\nAb\nba\nBb\n"}],
+["02u", '--sort=version --ignore-case', {IN=>"a10\nA9\nb1\nB01\na2\n"},
+ {OUT=>"a2\nA9\na10\nB01\nb1\n"}],
+["02v", '-k2,2Vf', {IN=>"x Bb\ny ba\nz Ab\nw aa\n"},
+ {OUT=>"w aa\nz Ab\ny ba\nx Bb\n"}],
+# A key with its own ordering option does not inherit the global -f.
+["02w", '-f -k2,2V', {IN=>"x Bb\ny ba\nz Ab\nw aa\n"},
+ {OUT=>"z Ab\nx Bb\nw aa\ny ba\n"}],
 #
 ["03a", '-k1', {IN=>"B\nA\n"}, {OUT=>"A\nB\n"}],
 ["03b", '-k1,1', {IN=>"B\nA\n"}, {OUT=>"A\nB\n"}],
