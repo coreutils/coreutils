@@ -188,4 +188,14 @@ test "$(cat r)" = cur && test "$(cat r~)" = prev || fail=1
 ln -s -b missing r || fail=1
 test -L r && test "$(cat r~)" = cur || fail=1
 
+# ===================================================
+# More than one target directory is rejected, even if it is the same one.
+rm -f a && touch a && mkdir td1 td2 || framework_failure_
+echo 'ln: multiple target directories specified' > exp || framework_failure_
+for opts in '-t td1 -t td2' '-t td1 -t td1' '-s -t td1 -t td2'; do
+  returns_ 1 ln $opts a 2>err || fail=1
+  compare exp err || fail=1
+  test -e td1/a || test -e td2/a && fail=1
+done
+
 Exit $fail
