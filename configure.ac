@@ -61,6 +61,7 @@ AC_PROG_EGREP
 AC_PROG_LN_S
 gl_EARLY
 gl_SET_CRYPTO_CHECK_DEFAULT([auto-gpl-compat])
+gl_SET_REGEX_ICASE([no])
 gl_INIT
 coreutils_MACROS
 

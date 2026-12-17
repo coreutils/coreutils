@@ -27,6 +27,9 @@ my @Tests =
 ["1tok", '-w10', {IN=>"bar\n"},     {OUT=>"        bar\n"}],
 ["2tok", '-w10', {IN=>"foo bar\n"}, {OUT=>"     /   bar\n        foo/\n"}],
 
+# -f folds both the word regexp and the input via a translation table.
+["fold-word", '-f -w10 -W bar', {IN=>"BaR\n"}, {OUT=>"        BaR\n"}],
+
 # Ensure -w overrides -t
 ["width-1", '-t -w10', {IN=>"bar\n"},     {OUT=>" " x  8 . "bar\n"}],
 # Ensure default width is 72
