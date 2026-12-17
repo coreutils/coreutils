@@ -40,6 +40,9 @@ printf %s\\n "$base/a/b" >> exp || fail=1
 env -- pwd --physical >> out || fail=1
 printf %s\\n "$base/a/b" >> exp || fail=1
 
+env -- pwd -P -P --logical >> out || fail=1
+printf %s\\n "$base/c" >> exp || fail=1
+
 # By default, we use -P unless POSIXLY_CORRECT.
 env -- pwd >> out || fail=1
 printf %s\\n "$base/a/b" >> exp || fail=1
