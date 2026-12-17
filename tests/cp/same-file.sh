@@ -287,6 +287,17 @@ for opts in -bf -bdf '--backup=numbered -f'; do
   test "$(cat ro)" = "$contents" || fail=1
   test "$(cat $backup)" = "$contents" || fail=1
 done
+
+# Copying a file onto itself is not an error when it would be skipped anyway.
+mkdir ns && echo f > ns/f && echo n > n || framework_failure_
+for args in '-n n n' '--update=none n n' '-n n .' '-rn ns .'; do
+  cp $args > out 2>&1 || fail=1
+  compare /dev/null out || fail=1
+done
+cp -n --debug n n > out 2>&1 || fail=1
+echo "skipped 'n'" > exp || framework_failure_
+compare exp out || fail=1
+test "$(cat n ns/f)" = "$(printf 'n\nf')" || fail=1
 cd ..
 
 Exit $fail
