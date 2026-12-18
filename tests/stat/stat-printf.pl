@@ -87,6 +87,19 @@ my @Tests =
      # The last of --printf and --format wins.
      ['format-last', "--printf=X --format=Y .", {OUT=>"Y\n"}],
      ['printf-last', "--format=Y --printf=X .", {OUT=>"X"}],
+
+     # As with printf, an integer conversion with a precision
+     # ignores the 0 flag.
+     ['zero-prec', '--printf=%08.4s', {IN=>{f=>"hello world\n"}},
+      {OUT=>"    0012"}],
+     ['zero-no-prec', '--printf=%08s', {IN=>{f=>"hello world\n"}},
+      {OUT=>"00000012"}],
+     ['zero-prec-0', '--printf=%08.0s', {IN=>{f=>"hello world\n"}},
+      {OUT=>"      12"}],
+     ['zero-prec-dot', '--printf=%08.s', {IN=>{f=>"hello world\n"}},
+      {OUT=>"      12"}],
+     ['zero-prec-links', '--printf=%08.4h', {IN=>{f=>"hello world\n"}},
+      {OUT=>"    0001"}],
     );
 
 my $save_temps = $ENV{DEBUG};
