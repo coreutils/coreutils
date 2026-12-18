@@ -29,4 +29,21 @@ EOF
 
 compare exp out || fail=1
 
+# Invalid dates are diagnosed, even without a file operand.
+for args in '-d 2005-43-21 f' '-d zz' '-t zz'; do
+  returns_ 1 touch $args > out 2> err || fail=1
+  date=$(echo "$args" | cut -d' ' -f2)
+  echo "touch: invalid date format '$date'" > exp || framework_failure_
+  compare /dev/null out || fail=1
+  compare exp err || fail=1
+done
+test -e f && fail=1
+
+# Likewise for a missing reference file.
+returns_ 1 touch -r nope > out 2> err || fail=1
+echo "touch: failed to get attributes of 'nope': No such file or directory" \
+  > exp || framework_failure_
+compare /dev/null out || fail=1
+compare exp err || fail=1
+
 Exit $fail
