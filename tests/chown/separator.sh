@@ -66,4 +66,18 @@ for u in $id_u "$id_un" ''; do
   done
 done
 
+# Unknown names are diagnosed, even when not valid in the current locale.
+bad=$(printf 'unknown_\377')
+cat > exp <<\EOF || framework_failure_
+chown: invalid user: 'unknown_\377'
+chown: invalid user: 'unknown_\377'
+chown: invalid group: ':unknown_\377'
+chown: invalid group: ':unknown_\377'
+EOF
+for spec in "$bad" ":$bad"; do
+  returns_ 1 chown "$spec" . 2>> err || fail=1
+  returns_ 1 chown --from="$spec" "$id_u" . 2>> err || fail=1
+done
+compare exp err || fail=1
+
 Exit $fail
