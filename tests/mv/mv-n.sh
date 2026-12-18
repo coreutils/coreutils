@@ -63,4 +63,26 @@ returns_ 1 mv -bn a b 2>/dev/null || fail=1
 returns_ 1 mv -b --update=none a b 2>/dev/null || fail=1
 returns_ 1 mv -b --update=none-fail a b 2>/dev/null || fail=1
 
+# A dangling symlink destination is checked itself, not its referent.
+# The link is created last, so it is not older than the file for -u.
+for opt in -n --update=none --update=none-fail -u -i; do
+  rm -f a b && touch a && ln -s missing b || framework_failure_
+  case $opt in
+    --update=none-fail) ret=1 ;;
+    *) ret=0 ;;
+  esac
+  echo n | returns_ $ret mv $opt a b 2>/dev/null || fail=1
+  test -L b && test -f a || fail=1
+done
+
+# A dangling symlink destination is backed up.
+rm -f a b && touch a && ln -s missing b || framework_failure_
+mv -b a b || fail=1
+test -L b~ && test -f b && test ! -L b || fail=1
+
+# A directory cannot replace a newer dangling symlink with -u.
+mkdir d t && ln -s missing t/d || framework_failure_
+returns_ 1 mv -u d t 2>/dev/null || fail=1
+test -L t/d && test -d d || fail=1
+
 Exit $fail
