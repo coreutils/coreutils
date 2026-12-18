@@ -1005,6 +1005,21 @@ my @Tests =
      # precision specifier (no fractional digit).
      ['fmt-zero-prec-scale', '--to=iec --format=%.0f 5183776',
              {OUT => "5M"}],
+
+     # Only space and tab separate fields: a carriage return, vertical tab
+     # or form feed belongs to the number, which is then invalid.
+     ['blank-cr', '--to=si', {IN_PIPE => "1000\r\n"}, {EXIT => 2},
+             {ERR => "$prog: invalid suffix in input: '1000\\r'\n"}],
+     ['blank-vt', '--to=si', {IN_PIPE => "1000\x0b\n"}, {EXIT => 2},
+             {ERR => "$prog: invalid suffix in input: '1000\\v'\n"}],
+     ['blank-ff', '--to=si', {IN_PIPE => "1000\f\n"}, {EXIT => 2},
+             {ERR => "$prog: invalid suffix in input: '1000\\f'\n"}],
+     ['blank-vt-field', '--to=si --field=2', {IN_PIPE => "1000\x0b2000\n"},
+             {OUT => "1000\x0b2000"}],
+     ['blank-cr-field', '--to=si --field=2', {IN_PIPE => "1000\r2000\n"},
+             {OUT => "1000\r2000"}],
+     ['blank-cr-ignore', '--to=si --invalid=ignore', {IN_PIPE => "1000\r\n"},
+             {OUT => "1000\r"}],
     );
 
 # test null-terminated lines
