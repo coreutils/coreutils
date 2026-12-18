@@ -62,6 +62,14 @@ cat inode
 $PERL check-df space || fail=1
 $PERL check-df inode || fail=1
 
+# With a block size larger than the file system, each row rounds up to
+# one block, but the total is rounded once from the summed bytes.
+df --total --output=size --block-size=10000000000000000000 . . > out ||
+  fail=1
+printf '%s\n' 10EB-blocks 1 1 1 > exp || framework_failure_
+sed 's/^ *//' out > out2 || framework_failure_
+compare exp out2 || fail=1
+
 test "$fail" = 1 && dump_mount_list_
 
 Exit $fail
