@@ -93,4 +93,11 @@ for prg in $built_programs; do
   checkprg $prg
 done
 
+# A missing option argument is a usage error,
+# so these exit with their usage status.
+returns_ 2 sort -k </dev/null 2>/dev/null || fail=1
+for prg in ls dir vdir; do
+  returns_ 2 $prg -w 2>/dev/null || fail=1
+done
+
 Exit $fail
