@@ -108,6 +108,20 @@ my @Tests =
      ['bad-j-quote-2', "-j '1\t'", {IN=>""}, {EXIT=>1},
       {ERR=>"$prog: invalid suffix in -j argument '1\\t'\n"}],
 
+     # A leading '+' and leading blanks are accepted in -j and -N values,
+     # but not a blank after the sign, nor a second sign.
+     ['j-plus', '-An -c -j +5', {IN=>"abcdefgh"}, {OUT=>"   f   g   h\n"}],
+     ['j-blank-plus', "-An -c -j ' +5'", {IN=>"abcdefgh"},
+      {OUT=>"   f   g   h\n"}],
+     ['j-blank', "-An -c -j '  5'", {IN=>"abcdefgh"}, {OUT=>"   f   g   h\n"}],
+     ['N-plus', '-An -tx1 -N +4', {IN=>"abcdefgh"}, {OUT=>" 61 62 63 64\n"}],
+     ['j-plus-blank', "-j '+ 5'", {IN=>""}, {EXIT=>1},
+      {ERR=>"$prog: invalid -j argument '+ 5'\n"}],
+     ['j-plus-plus', '-j ++5', {IN=>""}, {EXIT=>1},
+      {ERR=>"$prog: invalid -j argument '++5'\n"}],
+     ['j-plus-minus', '-j +-5', {IN=>""}, {EXIT=>1},
+      {ERR=>"$prog: invalid -j argument '+-5'\n"}],
+
      # With -S, offsets use the same width as in the normal dump.
      ['S-Ax', '-Ax -S3', {IN=>"\001hello\000world\000ab\000"},
       {OUT=>"000001 hello\n000007 world\n"}],
@@ -128,12 +142,35 @@ my @Tests =
      ['read-err-offset', '-c', {IN=>{g=>"a\n"}}, '.', {EXIT=>1},
       {OUT=>"0000000   a  \\n\n0000002\n"},
       {ERR=>"$prog: .: $limits->{EISDIR}\n"}],
+
+     # An operand after an option with an optional argument is a file.
+     ['w-opt-file', '-An -tc -w', {IN=>{4=>"abc"}}, {OUT=>"   a   b   c\n"}],
+     ['strings-opt-file', '--strings', {IN=>{4=>"ab\0abc\0abcd\0"}},
+      {OUT=>"0000003 abc\n0000007 abcd\n"}],
+
+     # With -S, an operand like '+4' is a file name, not an offset.
+     ['strings-plus-file', '-S 4', {IN=>{f=>"hello\n"}},
+      {IN=>{'+4'=>"wxyz\0"}}, {OUT=>"0000006 wxyz\n"}],
+     ['strings-plus-missing', '-S 4', {IN=>{f=>"hello\n"}}, '+3', {EXIT=>1},
+      {ERR=>"$prog: +3: $limits->{ENOENT}\n"}],
     );
 
 push @Tests,
   map {["$_-overflow", "-$_$INTMAX_OFLOW",
         {IN_PIPE=>""}, {EXIT=>1},
         {ERR=>"od: -$_ argument '$INTMAX_OFLOW' too large\n"}]} qw(j N S w);
+push @Tests,
+  map {["$_-overflow", "--$_=$INTMAX_OFLOW",
+        {IN_PIPE=>""}, {EXIT=>1},
+        {ERR=>"od: --$_ argument '$INTMAX_OFLOW' too large\n"}]}
+    qw(skip-bytes read-bytes strings width);
+# A value past UINTMAX_MAX is too large in any base, not invalid.
+my %big = (hex => '0x10000000000000000', dec => '18446744073709551616',
+           oct => '02000000000000000000000');
+push @Tests,
+  map {["j-big-$_", "-j $big{$_}",
+        {IN_PIPE=>""}, {EXIT=>1},
+        {ERR=>"od: -j argument '$big{$_}' too large\n"}]} sort keys %big;
 
 # Ensure an output type cannot be combined with --strings.
 push @Tests,
