@@ -87,6 +87,68 @@ my @Tests =
      # A second line sets the indent.
      ['tagged-5', '-t -w10', {IN=> "ab cd ef gh\n  ij kl mn op qr\n"},
       {OUT=> "ab cd ef\n  gh ij kl\n  mn op qr\n"}],
+
+     # -0 is a width, not a file name.
+     ['width-0', '-0', {IN=> "a b c\n"}, {OUT=> "a\nb\nc\n"}],
+
+     # The blanks between words keep their input width; tabs are
+     # expanded at their input column, then output as far as they fit.
+     ['tab-1', '-c', {IN=> "hello\nworld\tbye\n"},
+      {OUT=> "hello world   bye\n"}],
+     ['tab-2', '-c', {IN=> "a\tb\n\tc\td\n"}, {OUT=> "a\tb c\t  d\n"}],
+     ['tab-3', '', {IN=> "a\tb\na\tc\n"}, {OUT=> "a\tb a\t  c\n"}],
+     ['tab-4', '', {IN=> "a  \t  b\n"}, {OUT=> "a\t  b\n"}],
+     # A lone tab that would advance only one column is output as a space.
+     ['tab-5', '', {IN=> "aaaaaaaaaaaaa\na \tb\n"},
+      {OUT=> "aaaaaaaaaaaaa a       b\n"}],
+     ['tab-6', '-w10', {IN=> "aaaaaaa bbbbbbb\tc\n"},
+      {OUT=> "aaaaaaa\nbbbbbbb c\n"}],
+     ['tab-7', '-u', {IN=> "a\tb\nc\td\n"}, {OUT=> "a b c d\n"}],
+
+     # Carriage returns, vertical tabs and form feeds are kept.
+     ['cr-1', '', {IN=> "a b\r\nc d\r\n"}, {OUT=> "a b\r c d\r\n"}],
+     ['cr-2', '-s', {IN=> "a b\r\nc d\r\n"}, {OUT=> "a b\r\nc d\r\n"}],
+     ['cr-3', '', {IN=> "a\n\r\nb\n"}, {OUT=> "a \r b\n"}],
+     ['cr-4', '-w1', {IN=> "a\rb\x0bc\fd e\n"},
+      {OUT=> "a\n\rb\n\x0bc\n\fd\ne\n"}],
+
+     # Prefer balanced lines to a last word alone on its line,
+     # but a sentence may end mid-line.
+     ['balance-1', '-w20',
+      {IN=> "The quick brown fox jumps over the lazy dog.\n"},
+      {OUT=> "The quick brown\nfox jumps over the\nlazy dog.\n"}],
+     ['balance-2', '-w15', {IN=> "one two three four five six seven\n"},
+      {OUT=> "one two three\nfour five\nsix seven\n"}],
+     ['balance-3', '-w10', {IN=> "aaa bbb ccc ddd eee\n"},
+      {OUT=> "aaa\nbbb ccc\nddd eee\n"}],
+     ['sentence-1', '',
+      {IN=> "The coreutils should be very reliable.  This means that we"
+       . " should never panic.  Therefore, you should avoid using unwrap"
+       . " and expect in the code.  Sometimes the use of unreachable can"
+       . " be justified with a comment.\n"},
+      {OUT=> "The coreutils should be very reliable.  This means that we"
+       . " should never\npanic.  Therefore, you should avoid using unwrap"
+       . " and expect in the code.\nSometimes the use of unreachable can"
+       . " be justified with a comment.\n"}],
+     # Indentation is compared by column, so tabs and spaces can match.
+     ['indent-col-1', '', {IN=> "\talpha\n        beta\n"},
+      {OUT=> "\talpha beta\n"}],
+     ['indent-col-2', '', {IN=> "        alpha\n\tb\n"},
+      {OUT=> "\talpha b\n"}],
+     ['indent-col-3', '', {IN=> "  \talpha\n        beta\n"},
+      {OUT=> "\talpha beta\n"}],
+     ['indent-col-4', '', {IN=> "\talpha\n       beta\n"},
+      {OUT=> "\talpha\n       beta\n"}],
+     ['indent-col-5', '-c', {IN=> "alpha\n\tbeta\n        gamma\n"},
+      {OUT=> "alpha beta gamma\n"}],
+     ['indent-col-6', '-t', {IN=> "\talpha\n        beta\n"},
+      {OUT=> "\talpha\n\tbeta\n"}],
+     ['indent-col-7', '-s', {IN=> "        alpha\n\tbeta\n"},
+      {OUT=> "\talpha\n\tbeta\n"}],
+     ['indent-col-8', '-p ">"', {IN=> "\t> one\n        > two\n"},
+      {OUT=> "\t> one two\n"}],
+     ['indent-col-9', '-p ">"', {IN=> ">       a\n>\tb\n"},
+      {OUT=> ">\ta b\n"}],
 );
 
 my $save_temps = $ENV{DEBUG};
