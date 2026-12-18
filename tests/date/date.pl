@@ -500,6 +500,15 @@ my @Tests =
       {OUT=>"1717214400"}, {ENV=>'TZ=IST-1GMT0,M10.5.0,M3.5.0/1'}],
      ['tz-abbrev-table-1', "-d '2024-06-01 12:00:00 CST' +%s",
       {OUT=>"1717264800"}],
+
+     # A military time zone letter followed by an hour above 23 is invalid.
+     ['military-z23', "-d z23 +%T", {OUT=>"23:00:00"}, {ENV=>'TZ=UTC0'}],
+     ['military-z24', "-d z24", {ENV=>'TZ=UTC0'},
+      {ERR=>"date: invalid date 'z24'\n"}, {EXIT=>1}],
+     ['military-m24', "-d m24", {ENV=>'TZ=UTC0'},
+      {ERR=>"date: invalid date 'm24'\n"}, {EXIT=>1}],
+     ['military-A25', "-d A25", {ENV=>'TZ=UTC0'},
+      {ERR=>"date: invalid date 'A25'\n"}, {EXIT=>1}],
     );
 
 $limits->{TIME_T_MAX} == $limits->{INTMAX_MAX}
