@@ -292,4 +292,73 @@ grep 'trunc-bad.sum: 3: improperly formatted SHA256 checksum line' err || fail=1
 # With --strict a malformed line makes the exit status non-zero.
 returns_ 1 cksum --strict --check trunc-bad.sum > out 2> err || fail=1
 
+# Ensure a read error on one checksum list doesn't stop checking the others.
+if ! cat . >/dev/null 2>&1; then
+  touch empty-f || framework_failure_
+  cksum -a md5 --untagged empty-f > sums || framework_failure_
+  returns_ 1 cksum -a md5 --check . sums > out 2> err || fail=1
+  echo 'empty-f: OK' > exp || framework_failure_
+  compare exp out || fail=1
+  echo 'cksum: .: read error' > experr || framework_failure_
+  compare experr err || fail=1
+  # A read error on a list from stdin names 'standard input'.
+  returns_ 1 cksum -a md5 --check < . > out 2> err || fail=1
+  compare /dev/null out || fail=1
+  echo "cksum: 'standard input': read error" > experr || framework_failure_
+  compare experr err || fail=1
+fi
+
+# A tagged line with a malformed length suffix is improperly formatted,
+# even though each digest is correct for the empty file.
+touch empty || framework_failure_
+b2=786a02f742015903c6c6fd852552d272912f4740e15847618a86e217f71f5419\
+d25e1031afee585313896444934eb04b903a685b1448b755d56f701afe9be2ce
+s3=a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a
+for line in "MD5-abc (empty) = d41d8cd98f00b204e9800998ecf8427e" \
+            "BLAKE2b-08 (empty) = 2e" \
+            "BLAKE2b-0 (empty) = $b2" \
+            "SHA3-+256 (empty) = $s3"; do
+  algo=${line%%-*}
+  echo "$line" > sums || framework_failure_
+  returns_ 1 cksum --warn --check sums > out 2> err || fail=1
+  compare /dev/null out || fail=1
+  cat <<EOF > experr || framework_failure_
+cksum: sums: 1: improperly formatted $algo checksum line
+cksum: sums: no properly formatted checksum lines found
+EOF
+  compare experr err || fail=1
+done
+
+# A list read from stdin is named 'standard input' in --warn messages,
+# and a line naming '-' there is improperly formatted, though it still
+# sets the line format.  From a file, '-' reads stdin.
+echo a > a || framework_failure_
+d=60b725f10c9c85c70d97880dfe8191b3
+printf 'MD5 (-) = %s\nMD5 (a) = %s\n' $d $d |
+  cksum --warn --check - > out 2> err || fail=1
+echo 'a: OK' > exp || framework_failure_
+compare exp out || fail=1
+cat <<\EOF > experr || framework_failure_
+cksum: 'standard input': 1: improperly formatted MD5 checksum line
+cksum: WARNING: 1 line is improperly formatted
+EOF
+compare experr err || fail=1
+printf '%s  -\n%s a\n' $d $d |
+  returns_ 1 cksum -a md5 --check > out 2> err || fail=1
+compare /dev/null out || fail=1
+echo "cksum: 'standard input': no properly formatted checksum lines found" \
+  > experr || framework_failure_
+compare experr err || fail=1
+echo x | returns_ 1 cksum -a md5 --warn --check > out 2> err || fail=1
+compare /dev/null out || fail=1
+cat <<\EOF > experr || framework_failure_
+cksum: 'standard input': 1: improperly formatted MD5 checksum line
+cksum: 'standard input': no properly formatted checksum lines found
+EOF
+compare experr err || fail=1
+printf '%s  -\n' $d > dash.sum || framework_failure_
+cksum -a md5 --check dash.sum < a > out || fail=1
+echo '-: OK' > exp || framework_failure_
+compare exp out || fail=1
+
 Exit $fail
