@@ -55,4 +55,39 @@ EOF
 
 compare exp out || fail=1
 
+# Read the patterns from standard input.
+printf 'b\n' | du --exclude-from=- a > t || fail=1
+sed 's/^[0-9][0-9]*	//' t | sort > out || framework_failure_
+printf 'a\na/u\na/u/v\na/x\na/x/y\n' > exp || framework_failure_
+compare exp out || fail=1
+
+# Option values may start with '-'.
+mkdir d && touch d/-skip d/keep || framework_failure_
+printf '%s\n' -skip > ./-patterns || framework_failure_
+printf 'd/keep\0' > ./-list || framework_failure_
+printf 'd/keep\nd\n' > exp || framework_failure_
+for opt in --exclude -X; do
+  test $opt = -X && pat=-patterns || pat=-skip
+  du -a $opt $pat d > t || fail=1
+  cut -f2 t > out || framework_failure_
+  compare exp out || fail=1
+done
+du --files0-from -list > t || fail=1
+cut -f2 t > out || framework_failure_
+echo d/keep > exp || framework_failure_
+compare exp out || fail=1
+
+# A missing --exclude-from file is named in the diagnostic.
+for opt in --exclude-from=missing '-Xno such file'; do
+  returns_ 1 du "$opt" > out 2> err || fail=1
+  case $opt in
+    -X*) name="'no such file'" ;;
+    *) name=missing ;;
+  esac
+  echo "du: $name: No such file or directory" > exp || framework_failure_
+  compare /dev/null out || fail=1
+  head -n1 err > k && mv k err || framework_failure_
+  compare exp err || fail=1
+done
+
 Exit $fail
