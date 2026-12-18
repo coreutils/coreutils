@@ -108,6 +108,20 @@ my @Tests =
      ['bad-j-quote-2', "-j '1\t'", {IN=>""}, {EXIT=>1},
       {ERR=>"$prog: invalid suffix in -j argument '1\\t'\n"}],
 
+     # A leading '+' and leading blanks are accepted in -j and -N values,
+     # but not a blank after the sign, nor a second sign.
+     ['j-plus', '-An -c -j +5', {IN=>"abcdefgh"}, {OUT=>"   f   g   h\n"}],
+     ['j-blank-plus', "-An -c -j ' +5'", {IN=>"abcdefgh"},
+      {OUT=>"   f   g   h\n"}],
+     ['j-blank', "-An -c -j '  5'", {IN=>"abcdefgh"}, {OUT=>"   f   g   h\n"}],
+     ['N-plus', '-An -tx1 -N +4', {IN=>"abcdefgh"}, {OUT=>" 61 62 63 64\n"}],
+     ['j-plus-blank', "-j '+ 5'", {IN=>""}, {EXIT=>1},
+      {ERR=>"$prog: invalid -j argument '+ 5'\n"}],
+     ['j-plus-plus', '-j ++5', {IN=>""}, {EXIT=>1},
+      {ERR=>"$prog: invalid -j argument '++5'\n"}],
+     ['j-plus-minus', '-j +-5', {IN=>""}, {EXIT=>1},
+      {ERR=>"$prog: invalid -j argument '+-5'\n"}],
+
      # With -S, offsets use the same width as in the normal dump.
      ['S-Ax', '-Ax -S3', {IN=>"\001hello\000world\000ab\000"},
       {OUT=>"000001 hello\n000007 world\n"}],
