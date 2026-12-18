@@ -23,6 +23,8 @@ use strict;
 # Turn off localization of executable's output.
 @ENV{qw(LANGUAGE LANG LC_ALL)} = ('C') x 3;
 
+my $limits = getlimits ();
+
 my @Tests =
     (
      ['a', '-b', {IN => {k => "exec\n"}},
@@ -76,8 +78,19 @@ my @Tests =
       {ERR => "dircolors: f:2: unrecognized keyword 'UNRECOGNIZED'\n"},
       {EXIT => 1}],
 
+     ['missing-file', '-b', 'missing',
+      {ERR => "dircolors: missing: $limits->{ENOENT}\n"},
+      {EXIT => 1}],
+
      ['print-ls-colors', '--print-ls-colors', {IN => "OWT 40;33\n"},
       {OUT => "\x1B[40;33mtw\t40;33\x1B[0m\n"}],
+     # No output at all when there are no entries.
+     ['print-ls-colors-empty', '--print-ls-colors', {IN => ""},
+      {OUT => ""}],
+     ['print-ls-colors-comment', '--print-ls-colors',
+      {IN => "# comment\n"}, {OUT => ""}],
+     ['print-ls-colors-no-term', '--print-ls-colors',
+      {IN => "TERM nomatch\nDIR 01;34\n"}, {OUT => ""}],
 
      ['csh-history-sub-1', '-c',
       {IN => "*.a!#^:s\\LS_COLORS\\' ; touch ./a; echo '\n"},
