@@ -43,12 +43,6 @@ GNU coreutils NEWS                                    -*- outline -*-
   entry following a symbolic link to '/' encountered during traversal.
   [bug introduced in coreutils-9.5]
 
-  'chroot --userspec=USER' now prefers the primary group from inside the chroot.
-  If a numeric UID is known only outside the chroot, supplementary groups are
-  cleared unless --groups is given.  Previously, chroot could assign groups
-  belonging to an unrelated user or read freed memory during group lookup.
-  [bugs introduced in coreutils-8.23]
-
   'chown -v' and 'chgrp -v' no longer emit uninitialized user and group IDs
   when operating on dangling symbolic links.
   [bug introduced in coreutils-5.3.0]
@@ -58,6 +52,12 @@ GNU coreutils NEWS                                    -*- outline -*-
   Previously on file systems that do not support changing ownership,
   nothing was changed or diagnosed and the exit status indicated success.
   [bug introduced in coreutils-5.3.0]
+
+  'chroot --userspec=USER' now prefers the primary group from inside the chroot.
+  If a numeric UID is known only outside the chroot, supplementary groups are
+  cleared unless --groups is given.  Previously, chroot could assign groups
+  belonging to an unrelated user or read freed memory during group lookup.
+  [bugs introduced in coreutils-8.23]
 
   'cksum' now detects GNU and BSD reversed formats for each checksum file.
   Previously mixing these formats across files could reject valid checksums
@@ -304,8 +304,8 @@ GNU coreutils NEWS                                    -*- outline -*-
   and exited successfully.
   [This bug was present in "the beginning".]
 
-  'numfmt -d', 'numfmt -s' and 'paste -d' no longer have buffer overflows, where
-  a decoded multi-byte character can exceed the locale's max character length.
+  'numfmt -d', 'numfmt --suffix' and 'paste -d' no longer have buffer overflows,
+  where a decoded multi-byte character can exceed the locale's max char length.
   GLIBC <= 2.44 has such an invalid behavior with CP1255 and CP1258 encodings.
   [bug introduced in numfmt in coreutils-9.9 and paste in coreutils-9.10]
 
@@ -326,7 +326,7 @@ GNU coreutils NEWS                                    -*- outline -*-
   [This bug was present in "the beginning".]
 
   'pr' no longer loops infinitely when the first character of each line in a row
-  is wider than a column.  E.g., previously, "yes $'\t' | head -n 56 | pr -W 7'"
+  is wider than a column.  E.g., previously, "yes $'\t' | head -n 56 | pr -W 7"
   would loop infinitely instead of printing an empty page.
   [This bug was present in "the beginning".]
 
@@ -447,9 +447,8 @@ GNU coreutils NEWS                                    -*- outline -*-
 
   'sync' and 'truncate' now ensure that opened file descriptors do not
   become standard input, output, or error. Previously, a system call
-  failure could be written to a file, for example, if a system call
-  failed.
-  [This bug was present in "the beginning".]
+  failure could be written to a file, for example, if a system call failed.
+  [sync bug introduced in coreutils-8.24, and truncate in coreutils-7.0]
 
   'tac' no longer silently drops data from files that report a size smaller than
   their contents, or the edge case of seekable files that return short reads.
@@ -528,6 +527,7 @@ GNU coreutils NEWS                                    -*- outline -*-
   [bug introduced in coreutils-8.24]
 
   'who -r' now reports the current and previous run levels correctly on Solaris.
+  [This bug was present in "the beginning".]
 
   Utilities that accept user supplied date formatting;
   'date', 'du', 'dir', 'vdir', 'ls', and 'pr' no longer have buffer overflows
@@ -574,7 +574,7 @@ GNU coreutils NEWS                                    -*- outline -*-
 
   Problematic locales, or specifically LC_CTYPE character sets
   that cannot be supported robustly, are now ignored and revert to "C".
-  'numfmt', 'sort', and 'wc' and will diagnose this with --debug.  Avoided
+  'numfmt', 'sort', and 'wc' will diagnose this with --debug.  Avoided
   legacy charsets include SJIS, JOHAB, TCVN5712-1, BIG5-HKSCS, CP1255, CP1258.
 
   command --help output will no longer be marked up with bold or hyperlinks
