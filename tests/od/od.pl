@@ -147,6 +147,12 @@ my @Tests =
      ['w-opt-file', '-An -tc -w', {IN=>{4=>"abc"}}, {OUT=>"   a   b   c\n"}],
      ['strings-opt-file', '--strings', {IN=>{4=>"ab\0abc\0abcd\0"}},
       {OUT=>"0000003 abc\n0000007 abcd\n"}],
+
+     # With -S, an operand like '+4' is a file name, not an offset.
+     ['strings-plus-file', '-S 4', {IN=>{f=>"hello\n"}},
+      {IN=>{'+4'=>"wxyz\0"}}, {OUT=>"0000006 wxyz\n"}],
+     ['strings-plus-missing', '-S 4', {IN=>{f=>"hello\n"}}, '+3', {EXIT=>1},
+      {ERR=>"$prog: +3: $limits->{ENOENT}\n"}],
     );
 
 push @Tests,
