@@ -105,6 +105,15 @@ my @Tests =
 ["02r", '-c -k 1,1fV', {IN=>"ABC\nABc\nAbC\nAbc\naBC\naBc\nabC\nabc\n"}],
 ["02s", '-c -k 1,1dfR',
                  {IN=>".ABC\n.ABc.\nA.bC\nA.bc.\naB.C\naB.c.\nabC.\nabc..\n"}],
+# -f folds case for -V too, globally or per key.
+["02t", '-Vf', {IN=>"Bb\nba\nAb\naa\n"}, {OUT=>"aa\nAb\nba\nBb\n"}],
+["02u", '--sort=version --ignore-case', {IN=>"a10\nA9\nb1\nB01\na2\n"},
+ {OUT=>"a2\nA9\na10\nB01\nb1\n"}],
+["02v", '-k2,2Vf', {IN=>"x Bb\ny ba\nz Ab\nw aa\n"},
+ {OUT=>"w aa\nz Ab\ny ba\nx Bb\n"}],
+# A key with its own ordering option does not inherit the global -f.
+["02w", '-f -k2,2V', {IN=>"x Bb\ny ba\nz Ab\nw aa\n"},
+ {OUT=>"z Ab\nx Bb\nw aa\ny ba\n"}],
 #
 ["03a", '-k1', {IN=>"B\nA\n"}, {OUT=>"A\nB\n"}],
 ["03b", '-k1,1', {IN=>"B\nA\n"}, {OUT=>"A\nB\n"}],
@@ -168,6 +177,21 @@ my @Tests =
 # report an error for ',' without following POS2
 ["08b", '-k 2,', {EXIT=>2},
  {ERR=>"$prog: invalid number after ',': invalid count at start of ''\n"}],
+# Blanks and one '+' are accepted before each number of a key.
+["08c", '-k+2', {IN=>"b 2\na 3\nc 1\n"}, {OUT=>"c 1\nb 2\na 3\n"}],
+["08d", '--key=+2', {IN=>"b 2\na 3\nc 1\n"}, {OUT=>"c 1\nb 2\na 3\n"}],
+["08e", '-k2.+1,+2.+2', {IN=>"b 2\na 3\nc 1\n"}, {OUT=>"c 1\nb 2\na 3\n"}],
+["08f", "-k '\t2, 2'", {IN=>"b 2\na 3\nc 1\n"}, {OUT=>"c 1\nb 2\na 3\n"}],
+["08g", '-k+0', {EXIT=>2},
+ {ERR=>"$prog: field number is zero: invalid field specification '+0'\n"}],
+["08h", "-k'+ 2'", {EXIT=>2},
+ {ERR=>"$prog: invalid number at field start: invalid count at start of"
+  . " '+ 2'\n"}],
+["08i", '-k++2', {EXIT=>2},
+ {ERR=>"$prog: invalid number at field start: invalid count at start of"
+  . " '++2'\n"}],
+["08j", '-k2.+', {EXIT=>2},
+ {ERR=>"$prog: invalid number after '.': invalid count at start of '+'\n"}],
 #
 # Test new -g option.
 ["09a", '-g', {IN=>"1e2\n2e1\n"}, {OUT=>"2e1\n1e2\n"}],
@@ -175,6 +199,10 @@ my @Tests =
 ["09b", '-n', {IN=>"1e2\n2e1\n"}, {OUT=>"1e2\n2e1\n"}],
 ["09c", '-n', {IN=>"2e1\n1e2\n"}, {OUT=>"1e2\n2e1\n"}],
 ["09d", '-k2g', {IN=>"a 1e2\nb 2e1\n"}, {OUT=>"b 2e1\na 1e2\n"}],
+# -g accepts a sign before inf and nan.
+["09e", '-g', {IN=>"+inf\n1\n-inf\n+INFx\n2\n"},
+ {OUT=>"-inf\n1\n2\n+INFx\n+inf\n"}],
+["09f", '-g', {IN=>"1\n+nan\n-inf\nx\n"}, {OUT=>"x\n+nan\n-inf\n1\n"}],
 #
 # Bug reported by Roger Peel <R.Peel@ee.surrey.ac.uk>
 ["10a", '-t : -k 2.2,2.2', {IN=>":ba\n:ab\n"}, {OUT=>":ba\n:ab\n"}],
@@ -379,6 +407,24 @@ my @Tests =
  {ERR=>"$prog: options '-nR' are incompatible\n"}],
 ["incompat8", qw(-o /dev/null --debug), {EXIT=>2},
  {ERR=>"$prog: options '-o --debug' are incompatible\n"}],
+["incompat9", qw(-c --debug), {EXIT=>2},
+ {ERR=>"$prog: options '-c --debug' are incompatible\n"}],
+["incompat10", qw(--check=quiet --debug), {EXIT=>2},
+ {ERR=>"$prog: options '-C --debug' are incompatible\n"}],
+["incompat11", qw(-c --debug -o /dev/null), {EXIT=>2},
+ {ERR=>"$prog: options '-c --debug' are incompatible\n"}],
+# Conflicting global ordering options are inherited by a key
+# without its own, but are fine if every key overrides them.
+["incompat12", qw(-hg -k2,2), {EXIT=>2},
+ {ERR=>"$prog: options '-gh' are incompatible\n"}],
+["incompat13", qw(-hg +1 -2), {EXIT=>2},
+ {ERR=>"$prog: options '-gh' are incompatible\n"}],
+["incompat14", qw(-hg -k1,1n -k2,2), {EXIT=>2},
+ {ERR=>"$prog: options '-gh' are incompatible\n"}],
+["incompat15", qw(-hg -k1 -k0), {EXIT=>2},
+ {ERR=>"$prog: field number is zero: invalid field specification '0'\n"}],
+["incompat16", qw(-hg -k1,1n -k2,2r), {IN=>"10 a\n2 b\n2 c\n"},
+ {OUT=>"2 c\n2 b\n10 a\n"}],
 
 # -t '\0' is accepted, as of coreutils-5.0.91
 ['nul-tab', "-k2,2 -t '\\0'",
@@ -411,6 +457,20 @@ my @Tests =
 ['realloc-buf', '-S1', {IN=>'a'x4000 ."\n"}, {OUT=>'a'x4000 ."\n"}],
 ['realloc-buf-2', '-S1', {IN=>'a'x5 ."\n"}, {OUT=>'a'x5 ."\n"}],
 ['long-lines-ext', '-S1K', {IN=>$long_in}, {OUT=>$long_out}],
+
+# A leading '+' and leading blanks are accepted in the -S value,
+# but trailing blanks are not.
+['S-plus-1', '--buffer-size=+5', {IN=>"b\na\n"}, {OUT=>"a\nb\n"}],
+['S-plus-2', '-S+1M', {IN=>"b\na\n"}, {OUT=>"a\nb\n"}],
+['S-plus-3', "--buffer-size=' +5K'", {IN=>"b\na\n"}, {OUT=>"a\nb\n"}],
+['S-plus-4', '--buffer-size=+K', {EXIT=>2},
+ {ERR=>"$prog: invalid --buffer-size argument '+K'\n"}],
+['S-plus-5', '--buffer-size=++5', {EXIT=>2},
+ {ERR=>"$prog: invalid --buffer-size argument '++5'\n"}],
+['S-trail-1', "--buffer-size='1M '", {EXIT=>2},
+ {ERR=>"$prog: invalid suffix in --buffer-size argument '1M '\n"}],
+['S-trail-2', "--buffer-size='50% '", {EXIT=>2},
+ {ERR=>"$prog: invalid suffix in --buffer-size argument '50% '\n"}],
 
 ["sort-numeric", '--sort=numeric', {IN=>".01\n0\n"}, {OUT=>"0\n.01\n"}],
 ["sort-gennum", '--sort=general-numeric',
