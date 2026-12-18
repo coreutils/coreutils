@@ -17,7 +17,7 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
-print_ver_ mktemp timeout
+print_ver_ mktemp timeout echo
 require_monitor_
 require_strace_ 'write,writev'
 getlimits_
@@ -48,7 +48,7 @@ for opt in '' --directory; do
   mkdir d1 d2 || framework_failure_
 
   timeout -k 1 60 strace --quiet=all -o trace -e fd=1 -e inject=$inject \
-    $SHELL -c '(echo $$ >pid); exec mktemp '$opt' --tmpdir=d1 tmpXXX' \
+    $SHELL -c 'env echo $$ >pid && exec mktemp '$opt' --tmpdir=d1 tmpXXX' \
     2>err & tracer=$!
   retry_delay_ stopped_ .1 6 || framework_failure_ 'mktemp did not stop'
 
