@@ -43,6 +43,19 @@ compare /dev/null err || fail=1
 # check later status=noxfer overrides earlier status=none
 dd status=none status=noxfer if=$tmp_in of=/dev/null 2> err || fail=1
 compare /dev/null err && fail=1
+# Likewise for a comma-separated list, where the last level wins
+dd status=progress,none if=$tmp_in of=/dev/null 2> err || fail=1
+compare /dev/null err || fail=1
+dd status=none,noxfer if=$tmp_in of=/dev/null 2> err || fail=1
+printf '0+1 records in\n0+1 records out\n' > exp || framework_failure_
+compare exp err || fail=1
+# An invalid item in the list is diagnosed
+for item in bogus ''; do
+  returns_ 1 dd status=none,$item if=$tmp_in of=/dev/null 2> err || fail=1
+  head -n1 err > err1 || framework_failure_
+  echo "dd: invalid status level: '$item'" > exp || framework_failure_
+  compare exp err1 || fail=1
+done
 
 dd if=$tmp_in of=$tmp_out 2> /dev/null || fail=1
 compare $tmp_in $tmp_out || fail=1
@@ -106,6 +119,14 @@ echo "1+0 records in
 1+0 records out" > err_ok || framework_failure_
 compare out_ok out || fail=1
 compare err_ok err || fail=1
+
+# fullblock is only an input flag
+rm -f out || framework_failure_
+returns_ 1 dd if=/dev/null of=out oflag=fullblock status=none 2>err || fail=1
+echo "dd: invalid output flag: 'fullblock'" > exp || framework_failure_
+head -n1 err > err1 || framework_failure_
+compare exp err1 || fail=1
+test -e out && fail=1
 
 test $fail -eq 0 && fail=$warn
 
