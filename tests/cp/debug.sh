@@ -29,6 +29,19 @@ touch file.cp || framework_failure_
 cp --debug --update=none file file.cp >cp.out || fail=1
 grep 'skipped' cp.out || fail=1
 
+# Files skipped by -u, --update=older or a declined -i are reported too.
+touch -d '2000-01-01' old || framework_failure_
+echo new > new && mkdir dir && echo new > dir/old || framework_failure_
+for args in '-u old new' '--update=older old new' '-u old dir/' \
+            '-i old new'; do
+  dest=new
+  case $args in *dir/) dest=dir/old ;; esac
+  echo n | cp --debug $args >cp.out 2>/dev/null || fail=1
+  echo "skipped '$dest'" > exp || framework_failure_
+  compare exp cp.out || fail=1
+  test "$(cat $dest)" = new || fail=1
+done
+
 if test -w /dev/full && test -c /dev/full; then
   returns_ 1 cp file file.cp2 --debug >/dev/full || fail=1
   test -e file.cp2 || fail=1

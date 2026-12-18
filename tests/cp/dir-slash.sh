@@ -32,4 +32,13 @@ test -r dir2/file && fail=1
 test -r dir2/dir1/file || fail=1
 test -r dir1/file || fail=1
 
+# A destination directory with a missing parent is named in the diagnostic.
+getlimits_
+echo "cp: cannot create directory 'no-such/dir': $ENOENT" > exp ||
+  framework_failure_
+for opt in -r -a -rT; do
+  returns_ 1 cp $opt dir1 no-such/dir 2>err || fail=1
+  compare exp err || fail=1
+done
+
 Exit $fail
