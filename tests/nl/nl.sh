@@ -166,4 +166,24 @@ for opt in -b -h -f -n; do
   grep -F -- "'-x'" err || { cat err; fail=1; }
 done
 
+# Numeric option values may start with whitespace.
+printf 'a\n\n\nb\n' > inp || framework_failure_
+nl -w ' 3' inp > out || fail=1
+printf '  1\ta\n    \n    \n  2\tb\n' > exp || framework_failure_
+compare exp out || fail=1
+nl --number-width="$(printf '\t+3')" inp > out || fail=1
+compare exp out || fail=1
+nl -v ' 2' inp > out || fail=1
+printf '     2\ta\n       \n       \n     3\tb\n' > exp || framework_failure_
+compare exp out || fail=1
+nl -ba -i "$(printf '\f2')" inp > out || fail=1
+printf '     1\ta\n     3\t\n     5\t\n     7\tb\n' > exp || framework_failure_
+compare exp out || fail=1
+nl -ba -l "$(printf '\v2')" inp > out || fail=1
+printf '     1\ta\n       \n     2\t\n     3\tb\n' > exp || framework_failure_
+compare exp out || fail=1
+for w in '3 ' ' -3' ' '; do
+  returns_ 1 nl --number-width="$w" </dev/null 2>/dev/null || fail=1
+done
+
 Exit $fail
