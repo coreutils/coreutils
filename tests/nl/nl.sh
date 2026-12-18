@@ -186,4 +186,13 @@ for w in '3 ' ' -3' ' '; do
   returns_ 1 nl --number-width="$w" </dev/null 2>/dev/null || fail=1
 done
 
+# An invalid numbering style is diagnosed even if a valid one follows.
+for args in '-bx -ba' '-hx -hn' '-fz -fn'; do
+  returns_ 1 nl $args </dev/null >out 2>err || fail=1
+  compare /dev/null out || fail=1
+  grep -F 'numbering style' err || { cat err; fail=1; }
+done
+returns_ 1 nl '-bp[' -ba </dev/null >out 2>err || fail=1
+compare /dev/null out || fail=1
+
 Exit $fail
