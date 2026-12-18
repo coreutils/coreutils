@@ -87,6 +87,23 @@ my @Tests =
 # Likewise for a keyword that spans a tab.
 ["ws-space-W", "-w20 -W '[^ ]+'", {IN=>"ab\tcd ef\n"},
  {OUT=>"             ab cd ef\n     ab cd   ef\n"}],
+
+# -w and -g take C integers, including octal and hexadecimal.
+["w-hex", '-w 0xa', {IN=>"bar\n"}, {OUT=>" " x 8 . "bar\n"}],
+["w-octal", '-w 012', {IN=>"foo bar\n"}, {OUT=>"     /   bar\n        foo/\n"}],
+["w-plus", "-w ' +10'", {IN=>"foo bar\n"},
+ {OUT=>"     /   bar\n        foo/\n"}],
+["g-hex", '-g 0X1 -w2', {IN=>"ta\n"}, {OUT=>"  ta\n"}],
+["w-bad-octal", '-w 08', {IN=>""}, {EXIT=>1},
+ {ERR=>"$prog: invalid line width: '08'\n"}],
+["w-no-hex-digits", '-w 0x', {IN=>""}, {EXIT=>1},
+ {ERR=>"$prog: invalid line width: '0x'\n"}],
+["w-trailing-blank", "-w '5 '", {IN=>""}, {EXIT=>1},
+ {ERR=>"$prog: invalid line width: '5 '\n"}],
+["w-sign-after-prefix", '-w 0x+5', {IN=>""}, {EXIT=>1},
+ {ERR=>"$prog: invalid line width: '0x+5'\n"}],
+["g-exponent", '-g 1e1', {IN=>""}, {EXIT=>1},
+ {ERR=>"$prog: invalid gap width: '1e1'\n"}],
 );
 
 @Tests = triple_test \@Tests;
