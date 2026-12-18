@@ -30,4 +30,22 @@ EOF
 
 compare exp out || fail=1
 
+# Ensure the starting offset of a seekable stdin is respected,
+# in both the seeking and the streaming implementations,
+# and including at or past the original end of file.
+yes prefix | head -n100000 > big || framework_failure_
+prefix_size=$(stat -c %s big) || framework_failure_
+printf 'one\ntwo\n' >> big || framework_failure_
+for mode in '' ---presume-input-pipe; do
+  for args in '4 -n10 two' '1 -n1 two' '4 -c10 two' '1 -c2 o' \
+              '1 -n+2 two' '4 -c+2 wo' '8 -n10' '9 -n10' '9 -c10'; do
+    set -- $args
+    offset=$(($prefix_size + $1))
+    { test $# = 2 || echo "$3"; } > exp || framework_failure_
+    { dd bs=1 skip=$offset iflag=skip_bytes count=0 status=none &&
+      tail $mode $2; } < big > out || fail=1
+    compare exp out || fail=1
+  done
+done
+
 Exit $fail
