@@ -52,6 +52,7 @@ TEST_SUITE_LOG = tests/test-suite.log
 # process group is orphaned.  Repeat for each run, even in the same build.
 MOSTLYCLEANFILES += tests/.monitored
 .PHONY: force-monitor
+force-monitor:
 tests/.monitored: force-monitor $(PROGRAMS) $(srcdir)/tests/monitored
 	$(AM_V_at)$(MKDIR_P) tests
 	$(AM_V_at)monitored=no;						\
