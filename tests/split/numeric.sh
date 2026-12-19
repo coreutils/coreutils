@@ -52,6 +52,20 @@ for mode in 'numeric' 'hex'; do
   # check invalid --$mode-suffixes start values are flagged
   returns_ 1 split --$mode-suffixes=-1 in 2> /dev/null || fail=1
   returns_ 1 split --$mode-suffixes=one in 2> /dev/null || fail=1
+  test $mode = 'hex' && name=hexadecimal || name=numerical
+  for start in +5 ' 5' zz; do
+    echo "split: '$start': invalid start value for $name suffix" > exp ||
+      framework_failure_
+    returns_ 1 split --$mode-suffixes="$start" in 2> err.t || fail=1
+    head -n1 err.t > err || framework_failure_
+    compare exp err || fail=1
+  done
+  test -f x05 && fail=1
+
+  # An empty start value is zero
+  rm -f x?? || framework_failure_
+  split --$mode-suffixes= --lines=5 in || fail=1
+  compare in x00 || fail=1
 done
 
 # Check hexadecimal start values that are not decimal digits
