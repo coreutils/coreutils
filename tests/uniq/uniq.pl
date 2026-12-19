@@ -86,6 +86,12 @@ sub add_z_variants($)
   return @new;
 }
 
+# Two lines that differ in their first 21 fields only.
+my $l21a = join (' ', 1..21) . " x\n";
+my $in21 = $l21a . join (' ', ('y') x 21) . " x\n";
+my $kin = "a x 1\nb y 1\nc y 1\nd z 2\n";
+my $gin = "x a\ny a\nz b\nw b\nv c\n";
+
 my @Tests =
 (
  ['1', '', {IN=>''}, {OUT=>''}],
@@ -248,6 +254,29 @@ my @Tests =
   {ERR=>"$prog: '': invalid number of fields to skip\n"}],
  ['151', "-f 'a b'", {IN=>""}, {EXIT=>1},
   {ERR=>"$prog: 'a b': invalid number of fields to skip\n"}],
+ # Digits of obsolete -N options accumulate, even when split.
+ ['obs-split-1', '-2 -1', {IN=>$in21}, {OUT=>$l21a}],
+ ['obs-split-2', '-f5 -2 -1', {IN=>$in21}, {OUT=>$l21a}],
+ ['obs-split-3', '-1 -2', {IN=>$in21}, {OUT=>$in21}],
+ # Obsolete options are recognized after an optional argument.
+ ['obs-opt-1', '--all-repeated -1', {IN=>$gin},
+  {OUT=>"x a\ny a\nz b\nw b\n"}],
+ ['obs-opt-2', '--group -1', {IN=>$gin},
+  {OUT=>"x a\ny a\n\nz b\nw b\n\nv c\n"}],
+ ['obs-plus-opt-3', '--all-repeated +1', {IN=>$gin},
+  {OUT=>"x a\ny a\nz b\nw b\n"}],
+ # Digits right after -f, -s or -w in a cluster are its value.
+ ['cluster-1', '-cf2', {IN=>$kin}, {OUT=>"      3 a x 1\n      1 d z 2\n"}],
+ ['cluster-2', '-us4', {IN=>$kin}, {OUT=>"d z 2\n"}],
+ ['cluster-3', '-cw1', {IN=>$kin},
+  {OUT=>"      1 a x 1\n      1 b y 1\n      1 c y 1\n      1 d z 2\n"}],
+ # +N is accepted unless _POSIX2_VERSION selects POSIX 1003.1-2001.
+ ['posix-plus-1', '+1', {IN=>"xa\nya\nzb\n"}, {OUT=>"xa\nzb\n"}],
+ ['posix-plus-2', '+1 +2', {IN=>"xa\nya\nzb\n"}, {OUT=>"xa\n"}],
+ ['posix-plus-3', '+1', {IN=>"xa\nya\nzb\n"}, {OUT=>"xa\nzb\n"},
+  {ENV=>'_POSIX2_VERSION=200809'}],
+ ['posix-plus-4', '+1', {EXIT=>1}, {ERR=>"$prog: +1: $limits->{ENOENT}\n"},
+  {ENV=>'_POSIX2_VERSION=200112'}],
 );
 
 # Locale related tests
@@ -303,6 +332,7 @@ if ($mb_locale ne 'C')
           }
         next if (   $test_name =~ "schar"
                  or $test_name =~ "^obs-plus"
+                 or $test_name =~ "^posix-plus"
                  or $test_name =~ "119"
                  or grep { $test_name eq $_ } (147..151));
         push @new, ["$test_name-mb", @new_t, {ENV => "LC_ALL=$mb_locale"}];
@@ -314,7 +344,20 @@ if ($mb_locale ne 'C')
     my @Locale_Tests =
     (
       ['w1-mb', '-w1',  {IN => $trouble_with_w1}, {OUT => $trouble_with_w1},
-        {ENV => "LC_ALL=$mb_locale"}]
+        {ENV => "LC_ALL=$mb_locale"}],
+      # Likewise for -s, which falls back to bytes for invalid sequences.
+      ['s2-mb', '-s2 -c', {IN => "\xc3\xa9xy\nABxy\n"},
+        {OUT => "      1 \xc3\xa9xy\n      1 ABxy\n"},
+        {ENV => "LC_ALL=$mb_locale"}],
+      ['s1w1-mb', '-s1 -w1 -c', {IN => "x\xc3\xa91\ny\xc3\xa92\nz\xc3\xa83\n"},
+        {OUT => "      2 x\xc3\xa91\n      1 z\xc3\xa83\n"},
+        {ENV => "LC_ALL=$mb_locale"}],
+      ['s3-inval-mb', '-s3 -c', {IN => "a\xff\xfeX\nb\xff\xfeY\n"},
+        {OUT => "      1 a\xff\xfeX\n      1 b\xff\xfeY\n"},
+        {ENV => "LC_ALL=$mb_locale"}],
+      ['s1w2-inval-mb', '-s1 -w2 -c', {IN => "a\xff\xfeX\nb\xff\xfeY\n"},
+        {OUT => "      2 a\xff\xfeX\n"},
+        {ENV => "LC_ALL=$mb_locale"}],
     );
     push @Tests, @Locale_Tests;
    }
