@@ -448,6 +448,7 @@ all_tests =					\
   tests/numfmt/mb-delim-len.sh			\
   tests/numfmt/mb-non-utf8.sh			\
   tests/misc/option-aliases.sh			\
+  tests/misc/option-repeat.sh			\
   tests/od/od-N.sh				\
   tests/od/od-j.sh				\
   tests/od/od-multiple-t.sh			\
