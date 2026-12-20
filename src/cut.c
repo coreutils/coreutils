@@ -1401,7 +1401,7 @@ main (int argc, char **argv)
             if (optarg[0] && optarg[g.len])
               FATAL_ERROR (_("the delimiter must be a single character"));
             /* Note NUL is copied for use with strstr.  */
-            copy_bytes (delim_bytes, optarg, g.len + 1);
+            copy_bytes (delim_bytes, optarg, g.len + !!*optarg);
             delim_specified = true;
             break;
           }
