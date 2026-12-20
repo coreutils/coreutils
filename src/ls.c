@@ -1694,7 +1694,7 @@ main (int argc, char **argv)
     {
       /* Avoid following symbolic links when possible.  */
       if (is_colored (C_ORPHAN)
-          || (is_colored (C_EXEC) && color_symlink_as_referent)
+          || color_symlink_as_referent
           || (is_colored (C_MISSING) && format == long_format))
         check_symlink_mode = true;
     }
