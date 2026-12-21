@@ -21,7 +21,7 @@ print_ver_ date ls pr
 getlimits_
 
 # Check gnulib commit 05812ed5
-returns_ 1 date -d @0 "+%${SSIZE_OFLOW}Y" 2>err || fail=1
+returns_ 1 date -d @0 "+%${OFF64_T_OFLOW}Y" >/dev/null 2>err || fail=1
 printf 'date: fprintftime error: %s\n' "$ERANGE" >exp-err || framework_failure_
 compare exp-err err || fail=1
 
@@ -30,7 +30,7 @@ ls -ld --time-style='+%504F' . >out || fail=1
 test "$(tr -cd '0' < out | wc -c)" -ge 400 || fail=1
 
 # Check gnulib commit 8189e652
-ls -ld --time-style='+%_10000z' . || fail=1
+ls -ld --time-style='+%_10000z' . >/dev/null || fail=1
 
 # Check gnulib commit 197a7b31
 # Note this requires ASAN to trigger with accelerated memset
