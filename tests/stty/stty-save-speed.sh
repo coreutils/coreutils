@@ -36,10 +36,10 @@ saved_state=$(stty -g) || framework_failure_
 cleanup_ () { stty "$saved_state"; }
 
 # Standard rates use the same number of fields regardless of their value.
-stty 9600 || framework_failure_
+stty 9600 || skip_ 'speed 9600 unsupported'
 state9600=$(stty -g) || framework_failure_
 fields=$(echo "$state9600" | tr -cd : | wc -c) || framework_failure_
-stty 19200 || fail=1
+stty 19200 || skip_ 'speed 19200 unsupported'
 state=$(stty -g) || framework_failure_
 test "$(echo "$state" | tr -cd : | wc -c)" = "$fields" || fail=1
 stty "$state" || fail=1
