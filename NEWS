@@ -336,6 +336,10 @@ GNU coreutils NEWS                                    -*- outline -*-
   the end of a heap buffer.
   [This bug was present in "the beginning".]
 
+  'pr -n' with -N near INT_MAX now exits gracefully when the line number
+  would exceed INT_MAX.  Previously, the line number wrapped negative.
+  [This bug was present in "the beginning".]
+
   'printf "%d\n" "'C"' now correctly decodes character C in multi-byte locales
   where a single byte can decode to a wide character.  Also locales that
   may have byte 0x5C (ASCII backslash) as part of a multi-byte character
