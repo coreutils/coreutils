@@ -66,9 +66,16 @@ grep -E "$inotify_failed_re" out &&
 grep 'using notification mode' out >/dev/null ||
   cleanup_fail_ 'tail did not switch to notification mode'
 
-# Remove the directory, should get the message about the deletion
-rm -r dir || framework_failure_
-grep_timeout_ 'polling' out ||
+# Note we separate the unlink() and subsequent rmdir() here
+# to avoid tail triggering concurrent dir lookups with its recheck().
+# TODO: look into addressing delayed delivery of IN_DELETE_SELF
+# when 'rm -r dir' is used.
+rm dir/file || framework_failure_
+grep_timeout_ 'has become inaccessible' out ||
+  cleanup_fail_ 'tail did not notice the file removal'
+
+rmdir dir || framework_failure_
+grep_timeout_ 'using polling mode' out ||
   cleanup_fail_ 'tail did not switch to polling mode'
 
 # Recreate the dir, must get a message about recreation
