@@ -27,9 +27,8 @@ cleanup_() { kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null; pid=; }
 
 cleanup_fail_ ()
 {
-  warn_ $1
-  cleanup_
-  fail=1
+  cat out
+  fail_ "$1"
 }
 
 # $check_re - string to be found
@@ -37,15 +36,15 @@ cleanup_fail_ ()
 check_tail_output_ ()
 {
   local delay="$1"
-  grep "$check_re" "$check_f" > /dev/null ||
-    { sleep $delay ; return 1; }
+  sleep $delay
+  grep "$check_re" "$check_f" > /dev/null
 }
 
 grep_timeout_ ()
 {
   check_re="$1"
   check_f="$2"
-  retry_delay_ check_tail_output_ .1 5
+  retry_delay_ check_tail_output_ .1 7
 }
 
 # Prepare the file to be watched
@@ -54,29 +53,28 @@ mkdir dir && echo 'inotify' > dir/file || framework_failure_
 # Speed up the fallback-to-polling phase.
 fastpoll='-s.1 --max-unchanged-stats=1'
 
-#tail must print content of the file to stdout, verify
+# tail can print the file contents before installing its inotify watches.
+# Wait for the mode before checking for errors setting up those watches.
 timeout 60 tail --debug --pid=$$ -F $fastpoll dir/file >out 2>&1 & pid=$!
-grep_timeout_ 'inotify' out ||
-{ cleanup_fail_ 'file to be tailed does not exist'; }
+grep_timeout_ 'using .* mode' out ||
+  cleanup_fail_ 'tail did not report its mode'
 
 inotify_failed_re='inotify (resources exhausted|cannot be used)'
 grep -E "$inotify_failed_re" out &&
   skip_ "inotify can't be used"
 
-grep_timeout_ 'using notification mode' out ||
-{ cleanup_fail_ 'tail did not switch to notification mode'; }
+grep 'using notification mode' out >/dev/null ||
+  cleanup_fail_ 'tail did not switch to notification mode'
 
 # Remove the directory, should get the message about the deletion
 rm -r dir || framework_failure_
 grep_timeout_ 'polling' out ||
-{ cleanup_fail_ 'tail did not switch to polling mode'; }
+  cleanup_fail_ 'tail did not switch to polling mode'
 
 # Recreate the dir, must get a message about recreation
 mkdir dir && touch dir/file || framework_failure_
 grep_timeout_ 'appeared' out ||
-{ cleanup_fail_ 'previously removed file did not appear'; }
-
-cleanup_
+  cleanup_fail_ 'previously removed file did not appear'
 
 # Expected result for the whole process
 cat <<\EOF > exp || framework_failure_
