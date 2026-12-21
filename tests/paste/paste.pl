@@ -87,12 +87,16 @@ my @Tests =
    ['delim-esc-v', q{-s -d '\v'},   {IN=>"1\n2\n"}, {OUT=>"1\0132\n"}],
    ['delim-esc-foo', q{-s -d '\q'}, {IN=>"1\n2\n"}, {OUT=>"1q2\n"}],
 
-   # Ensure the file name is diagnosed on open and read errors.
-   ['err-name-read', {IN=>"a\n"}, '.', {OUT=>"a\t\n"}, {EXIT=>1},
-    {ERR=>"$prog: .: $limits->{EISDIR}\n"}],
+   # Ensure the file name is diagnosed on open errors.
    ['err-name-open', '-s missing', {EXIT=>1},
     {ERR=>"$prog: missing: $limits->{ENOENT}\n"}],
   );
+
+# Ensure the file name is diagnosed on read errors.
+dir_read_fails ()
+  and push @Tests,
+    ['err-name-read', {IN=>"a\n"}, '.', {OUT=>"a\t\n"}, {EXIT=>1},
+     {ERR=>"$prog: .: $limits->{EISDIR}\n"}];
 
 my $save_temps = $ENV{DEBUG};
 my $verbose = $ENV{VERBOSE};

@@ -25,7 +25,7 @@ use Text::ParseWords qw(shellwords);
 
 @ISA = qw(Exporter);
 ($VERSION = '$Revision: 1.5 $ ') =~ tr/[0-9].//cd;
-@EXPORT = qw (run_tests triple_test getlimits);
+@EXPORT = qw (run_tests triple_test getlimits dir_read_fails);
 
 my $debug = $ENV{DEBUG};
 
@@ -219,6 +219,23 @@ sub getlimits()
     ($k, $v)
   } <$NV>;
   return \%limits;
+}
+
+# Return true if reading a directory fails.
+my $Dir_read_fails;
+sub dir_read_fails ()
+{
+  if (! defined $Dir_read_fails)
+    {
+      $Dir_read_fails = 1;
+      if (open (my $dir_fh, '<', '.'))
+        {
+          defined sysread ($dir_fh, my $buf, 1)
+            and $Dir_read_fails = 0;
+          close $dir_fh;
+        }
+    }
+  return $Dir_read_fails;
 }
 
 # FIXME: cleanup on interrupt
