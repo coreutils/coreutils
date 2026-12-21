@@ -131,7 +131,8 @@ if test -c /dev/tty && >/dev/tty; then
 fi
 
 # Ensure that the output file is opened with O_TRUNC.
-if strace -o /dev/null -e inject=truncate,ftruncate:error=EIO true; then
+if strace --quiet=all -o /dev/null \
+    -e inject=truncate,ftruncate:error=EIO -P a true; then
   echo a > $tmp_out || framework_failure_
   strace --quiet=all -o /dev/null \
     -e inject=truncate,ftruncate:error=EIO -P $tmp_out \
