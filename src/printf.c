@@ -212,7 +212,7 @@ print_esc_char (char c)
       putchar ('\b');
       break;
     case 'c':			/* Cancel the rest of the output. */
-      exit (EXIT_SUCCESS);
+      exit (exit_status);
       break;
     case 'e':			/* Escape. */
       putchar ('\x1B');

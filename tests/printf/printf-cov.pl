@@ -107,6 +107,10 @@ my @Tests =
   ['d-quote', q("%'d" 3333), {OUT=> '3333'}, {OUT_SUBST => 'tr/3//c'}],
   ['d-hash', q("%#d" 3333), {EXIT=>1},
     {ERR=>"$prog: %#d: invalid conversion specification\n"}],
+  # Versions before 9.13 always exited with 0 for '\c',
+  # thus swallowing any previous error.
+  ['c-esc-exit', q("%d\cdef" abc), {OUT=> '0'}, {EXIT=>1},
+    {ERR=>"$prog: 'abc': expected a numeric value\n"}],
 );
 
 my $save_temps = $ENV{DEBUG};

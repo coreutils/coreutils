@@ -343,6 +343,11 @@ GNU coreutils NEWS                                    -*- outline -*-
   E.g. the zh_CN.GBK locale has both of these characteristics.
   [These bugs were present in "the beginning".]
 
+  'printf "%d\c" x' now returns with a non-zero exit status.  Previously,
+  the '\c' escape character swallowed any previous error and made the tool
+  always exit with 0.
+  [This bug was present in "the beginning".]
+
   'ptx' no longer fails with a "regular expression has a match of length zero"
   diagnostic when an end of sentence or end of line separator starts a
   context, as happens with 'ptx -G' on input containing a blank line.
