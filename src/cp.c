@@ -248,7 +248,7 @@ Copy SOURCE to DEST, or multiple SOURCE(s) to DIRECTORY.\n\
 "));
       oputs (_("\
   -R, -r, --recursive\n\
-         copy directories recursively\n\
+         copy directories and all their contents, including subdirectories\n\
 "));
       oputs (_("\
       --reflink[=WHEN]\n\
