@@ -137,6 +137,7 @@ block_setxattr ()
 }
 
 if block_setxattr true; then
+  rm -f b || framework_failure_
   echo a >a &&
   cp a exp-b &&
   setfattr -n "$xattr_name" -v "$xattr_value" a || framework_failure_
