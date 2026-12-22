@@ -119,13 +119,18 @@ fi
 # Quiet mode must signal the command and its group even with blocked stderr.
 file_seen() { sleep "$1"; test -s "$file"; }
 file=term.seen
-timeout -q .1 $SHELL -c '
+env -u PPID timeout -q 10 $SHELL -c '
   exec 2>/dev/null  # ensure no "Terminated" message blocks the trap
   trap "echo 1 >term.seen" TERM
-  yes  # Fill the pipe
+  yes "$PPID"
   :    # Prevent shell exec optimization from discarding traps
 ' 2>&1 |
-  { retry_delay_ file_seen .1 6 || touch term.missed; }
+  { read -r pid && test "$pid" -gt 1 ||
+      framework_failure_ "invalid PPID '$pid'"
+    # wait .1s for yes(1) to fill the pipe
+    sleep .1 && kill -ALRM "$pid" &&
+      retry_delay_ file_seen .01 10 || touch term.missed
+  } || Exit $?
 test -e term.missed && fail=1
 
 # A group-wide SIGKILL must also work with blocked stderr.
@@ -143,7 +148,7 @@ compare kill.exp kill.status || fail=1
 file=kill-after.status
 for opt in '' --foreground; do
   rm -f "$file"
-  { (exec timeout -q $opt -k .1 .1 $SHELL -c 'trap "" TERM; exec yes >&2' 2>&1)
+  { (exec timeout -q $opt -s0 -k .1 .1 yes 2>&1)
     echo $? >"$file"; } |
     { retry_delay_ file_seen .1 6 || touch kill-after.missed; }
   test -e kill-after.missed && fail=1
