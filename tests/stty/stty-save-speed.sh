@@ -120,10 +120,9 @@ stty "$legacy" || fail=1
 
 # Test various invalid speeds.
 # Both speed fields must be present, valid, and in range.
-# Append a 0 (multiply by 16) to ULONG_MAX to ensure overflow.
-overflow=$(printf '%x0' "$ULONG_MAX") || framework_failure_
-for suffix in '' : 0 0: :0 0:0:0 "$overflow:0" \
-              "0:$overflow" xyz:0 0:xyz; do
+# Note ULONG_OFLOW interpreted as hex is even bigger.
+for suffix in '' : 0 0: :0 0:0:0 "$ULONG_OFLOW:0" \
+              "0:$ULONG_OFLOW" xyz:0 0:xyz; do
   returns_ 1 stty "$legacy:$suffix" 2>/dev/null || fail=1
 done
 
