@@ -32,7 +32,7 @@ run_tty_ ()
 
   # Return status of these also so commands' tty detection
   # is correlated with that of the initial 'test -t 1' probe
-  test "$(wc -l < run_tty.strace)" = 1 &&
+  test "$(grep -c 'ioctl' run_tty.strace)" = 1 &&
   grep 'ioctl.*TCGETS' run_tty.strace >/dev/null
 }
 
