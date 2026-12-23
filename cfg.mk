@@ -60,7 +60,7 @@ export XZ_OPT = -8e
 #   done; done
 export ZSTD_OPT = -T0 -18
 
-old_NEWS_hash = e5b3fbccdfc6532ed730d73ee198db29
+old_NEWS_hash = ef2d1b8f42b7e81a3e1b5822f92e26ee
 
 # Add an exemption for sc_makefile_at_at_check.
 _makefile_at_at_check_exceptions = \
