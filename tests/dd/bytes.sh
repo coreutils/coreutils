@@ -69,15 +69,14 @@ for oseek in '1x2x4 oflag=seek_bytes' '1Bx2x4' '1Bx8' '2Bx4B' '2x4B'; do
 done
 
 # Check that long multiplier chains don't exhaust a restricted stack.
-if (ulimit -S -s 256 && dd if=/dev/null count=1) 2>/dev/null; then
-  long_multiplier=$(yes 1x | head -n 10000 | tr -d '\n')1 || framework_failure_
-  if env true count="$long_multiplier" if=/dev/null of=/dev/null status=none;
-  then
-    (ulimit -S -s 256 && touch ulimit-worked &&
-      dd count="$long_multiplier" if=/dev/null of=/dev/null status=none) \
-        || { test -f ulimit-worked && fail=1; }
+long_multiplier=$(yes 1x | head -n 10000 | tr -d '\n')1 || framework_failure_
+(
+  set -- count="$long_multiplier" if=/dev/null of=/dev/null status=none
+  if { ulimit -S -s 256 && dd if=/dev/null count=1 && env true "$@"; } \
+   2>/dev/null; then
+    dd "$@"
   fi
-fi
+) || fail=1
 
 # Negative checks for integer parsing
 for count in B B1 Bx1 KBB BB KBb KBx x1 1x 1xx1; do
