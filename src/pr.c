@@ -632,6 +632,9 @@ static uintmax_t page_number;
    2    moo     4       hoo     6       zoo */
 static int line_number;
 
+/* (-n) True when LINE_NUMBER cannot be incremented without overflow. */
+static bool line_number_overflow;
+
 /* (-n) True means lines should be preceded by numbers. */
 static bool numbered_lines = false;
 
@@ -2045,10 +2048,14 @@ add_line_number (COLUMN *p)
   char *s;
   int num_width;
 
+  if (line_number_overflow)
+    integer_overflow ();
+
   /* Cutting off the higher-order digits is more informative than
      lower-order cut off. */
   num_width = sprintf (number_buff, "%*d", chars_per_number, line_number);
-  line_number++;
+  if (ckd_add (&line_number, line_number, 1))
+    line_number_overflow = true;
   s = number_buff + (num_width - chars_per_number);
   for (i = chars_per_number; i > 0; i--)
     (p->char_func) (*s++);
