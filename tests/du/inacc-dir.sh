@@ -22,20 +22,20 @@ skip_if_root_
 mkdir -p a/sub || framework_failure_
 
 
-du -s a > exp || fail=1
+du -s --inodes a > exp || fail=1
 chmod 0 a/sub || fail=1
 # Expect failure, ignore diagnostics.
-du -s a > out 2> /dev/null && fail=1
+du -s --inodes a > out 2> /dev/null && fail=1
 
 compare exp out || fail=1
 
 # Same as above, but don't use -s, so we print
 # an entry for the unreadable "sub", too.
 chmod 700 a/sub || fail=1
-du -k a > exp || fail=1
+du --inodes a > exp || fail=1
 chmod 0 a/sub || fail=1
 # Expect failure, ignore diagnostics.
-du -k a > out 2> /dev/null && fail=1
+du --inodes a > out 2> /dev/null && fail=1
 
 compare exp out || fail=1
 
