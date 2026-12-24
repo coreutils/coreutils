@@ -137,6 +137,19 @@ my @Tests =
     {OUT => "\t\t2\n"},
     {ERR => "$prog: file 1 is not in sorted order\n"}],
 
+   # both inputs out-of-order after a common line: file 1 is reported
+   ['ooo8', '--check-order', {IN=>{a=>"e\nd"}}, {IN=>{b=>"e\nc"}},
+    {EXIT=>1},
+    {OUT => "\t\te\n"},
+    {ERR => "$prog: file 1 is not in sorted order\n"}],
+
+   # no total is printed when --check-order stops at unsorted input
+   ['ooo-total', '--total', '--check-order',
+    {IN=>{a=>"a\nc\nb\nd"}}, {IN=>{b=>"a\nb\nc\nd"}},
+    {EXIT=>1},
+    {OUT => "\t\ta\n\tb\n\t\tc\n"},
+    {ERR => "$prog: file 1 is not in sorted order\n"}],
+
    # out-of-order, line 2 is a prefix of line 1
    # until coreutils-7.2, this test would fail -- no disorder detected
    ['ooo-prefix', '--check-order', {IN=>{a=>"Xa\nX\n"}}, {IN=>{b=>""}},
@@ -178,6 +191,17 @@ my @Tests =
    ['totalz-123', '--total', '-z123', '--output-delimiter=,', @zinputs,
     {OUT=>"1,2,3,total\000"} ],
  );
+
+# Lines that differ only in punctuation are not common,
+# even in a locale whose collation gives punctuation no weight.
+my $mb_locale = $ENV{LOCALE_FR_UTF8};
+if (defined $mb_locale && $mb_locale ne 'none')
+  {
+    push @Tests,
+      ['coll-punct', '-12', {IN=>{a=>"/srv/uploads\n"}},
+       {IN=>{b=>"/srv/uploads/../..\n"}}, {OUT=>""},
+       {ENV=>"LC_ALL=$mb_locale"}];
+  }
 
 my $save_temps = $ENV{DEBUG};
 my $verbose = $ENV{VERBOSE};
