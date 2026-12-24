@@ -57,6 +57,16 @@ printf '%s\n' "pr: '-e' extra characters or $INV in the argument: '=-1'" \
  >exp || framework_failure_
 compare exp err || fail=1
 
+# Before coreutils 9.4, an empty argument made pr read past its end.
+# https://bugs.debian.org/1035596
+for opt in n:number-lines e:expand-tabs; do
+  returns_ 1 pr --${opt#*:}= 2>err </dev/null || fail=1
+  printf '%s\n' "pr: '-${opt%:*}': $EINVAL: ''" \
+                "Try 'pr --help' for more information." \
+   >exp || framework_failure_
+  compare exp err || fail=1
+done
+
 # Ensure the line number width plus its separator does not overflow
 for n in -n$INT_MAX -n:$INT_MAX; do
   returns_ 1 pr $n 2>err </dev/null || fail=1
