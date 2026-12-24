@@ -78,6 +78,10 @@ ln -s blah ./-false || framework_failure_
 returns_ 1 ./-false 2>err || fail=1
 compare exp err || fail=1
 
+# --list takes no operands.
+returns_ 1 coreutils --list typo >out 2>err || fail=1
+compare /dev/null out || fail=1
+
 # Ensure empty arg is rejected
 returns_ 1 coreutils $unset_command || fail=1
 

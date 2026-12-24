@@ -245,6 +245,9 @@ main (int argc, char **argv)
         usage (EXIT_FAILURE);
       }
 
+  if (optind != argc)
+    usage (EXIT_FAILURE);
+
   if (list)
     {
       list_programs ('\n');
