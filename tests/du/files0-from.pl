@@ -37,6 +37,14 @@ my @Tests =
         . "Try '$prog --help' for more information.\n"}
     ],
 
+   # likewise when reading the list from a file
+   ['f-extra-arg-file', '--files0-from=f no-such', {AUX=>{f=>"a\0"}},
+    {EXIT=>1},
+    {ERR => "$prog: extra operand 'no-such'\n"
+        . "file operands cannot be combined with --files0-from\n"
+        . "Try '$prog --help' for more information.\n"}
+    ],
+
    # missing input file
    ['missing1', '--files0-from=missing', {EXIT=>1},
     {ERR => "$prog: cannot open 'missing' for reading: "

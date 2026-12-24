@@ -103,4 +103,26 @@ EOF
   compare exp out || fail=1
 fi
 
+# With --separate-dirs, the grand total still includes subdirectories,
+# and the block size is applied to the summed bytes.
+mkdir -p s/sub || framework_failure_
+printf aa > s/f && printf bb > s/sub/f || framework_failure_
+du -b -S -c s > out || fail=1
+printf '2\ts/sub\n2\ts\n4\ttotal\n' > exp || framework_failure_
+compare exp out || fail=1
+du -b -S -a -c -d 0 s > out || fail=1
+printf '2\ts\n4\ttotal\n' > exp || framework_failure_
+compare exp out || fail=1
+du --apparent-size -B 3 -S -c s > out || fail=1
+printf '1\ts/sub\n1\ts\n2\ttotal\n' > exp || framework_failure_
+compare exp out || fail=1
+
+# With --time, the total line shows the newest time.
+TZ=UTC0 touch -d '2020-01-01 00:00' s/f s/sub s || framework_failure_
+TZ=UTC0 touch -d '2024-03-01 18:00' s/sub/f || framework_failure_
+TZ=UTC0 du -b --time -S -c -d 0 s > out || fail=1
+printf '2\t2020-01-01 00:00\ts\n4\t2024-03-01 18:00\ttotal\n' > exp \
+  || framework_failure_
+compare exp out || fail=1
+
 Exit $fail
