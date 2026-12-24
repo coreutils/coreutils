@@ -713,6 +713,7 @@ all_tests =					\
   tests/dd/bytes.sh				\
   tests/dd/skip-seek-past-file.sh		\
   tests/dd/sparse.sh				\
+  tests/dd/sparse-sync.sh			\
   tests/dd/stderr.sh				\
   tests/dd/unblock.pl				\
   tests/dd/unblock-sync.sh			\
