@@ -94,4 +94,14 @@ compare /dev/null out8 || fail=1
 cp -v -n --update=none -i new old 2>/dev/null >out8 </dev/null || fail=1
 compare /dev/null out8 || fail=1
 
+# Before coreutils 8.31, an accepted prompt with --link failed with EEXIST.
+# https://bugs.debian.org/455522
+rm -f old new || framework_failure_
+echo old > old || framework_failure_
+echo new > new || framework_failure_
+echo n | cp -il new old 2>/dev/null || fail=1
+test "$(cat old)" = old || fail=1
+echo y | cp -il new old 2>/dev/null || fail=1
+test "$(stat -c %i new)" = "$(stat -c %i old)" || fail=1
+
 Exit $fail
