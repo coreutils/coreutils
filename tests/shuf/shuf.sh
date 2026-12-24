@@ -100,6 +100,15 @@ shuf -n10 -i0-9 -n3 -n20 > exp || framework_failure_
 c=$(wc -l < exp) || framework_failure_
 test "$c" -eq 3 || { fail=1; echo "Multiple -n failed">&2 ; }
 
+# A -n value too large for uintmax_t means no limit
+printf '%s\n' a b c > exp || framework_failure_
+for n in $UINTMAX_OFLOW 99999999999999999999999; do
+  shuf -n $n -e a b c > out 2> err || fail=1
+  sort out > out1 || framework_failure_
+  compare exp out1 || fail=1
+  compare /dev/null err || fail=1
+done
+
 # Test that the conversion from integer to string doesn't write past a buffer.
 # Note that the value is too large for shell arithmetic.
 v=$ULONG_MAX
