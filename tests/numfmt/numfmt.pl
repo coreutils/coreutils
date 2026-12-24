@@ -263,6 +263,13 @@ my @Tests =
      ['unit-sep-23', '--from=si --field=1 --unit-separator=" " -d " " "5 K 2"',
       {OUT=>"5 K 2"}],
 
+     # A field that is not converted takes no unit from the next field,
+     # so the numbering of later fields is unchanged.
+     ['unit-sep-24',
+      '--field=3 --from-unit=1024 --to=iec-i --unit-separator=" "',
+      {IN_PIPE=>"41 S 8192 2048\n42 R 8192 2048\n"},
+      {OUT=>"41 S 8.0 Mi 2048\n42 R 8.0 Mi 2048"}],
+
      ## GROUPING
 
      # "C" locale - no grouping (locale-specific tests, below)
@@ -591,6 +598,31 @@ my @Tests =
      ['strtod-11', '--from=iec-i 12M',
              {ERR => "$prog: missing 'i' suffix in input: " .
                      "'12M' (e.g Ki/Mi/Gi)\n"},
+             {EXIT=>2}],
+     # The rejected input is quoted as given, not as parsed or scaled.
+     ['strtod-12', '01K',
+             {ERR => "$prog: rejecting suffix " .
+                     "in input: '01K' (consider using --from)\n"},
+             {EXIT=>2}],
+     ['strtod-13', '1.50K',
+             {ERR => "$prog: rejecting suffix " .
+                     "in input: '1.50K' (consider using --from)\n"},
+             {EXIT=>2}],
+     ['strtod-14', '--from-unit=512 1K',
+             {ERR => "$prog: rejecting suffix " .
+                     "in input: '1K' (consider using --from)\n"},
+             {EXIT=>2}],
+     ['strtod-15', '--unit-separator=: --from-unit=2 1:K',
+             {ERR => "$prog: rejecting suffix " .
+                     "in input: '1:K' (consider using --from)\n"},
+             {EXIT=>2}],
+     ['strtod-16', '--from=iec-i 1.50K',
+             {ERR => "$prog: missing 'i' suffix in input: " .
+                     "'1.50K' (e.g Ki/Mi/Gi)\n"},
+             {EXIT=>2}],
+     ['strtod-17', '--from=iec-i --from-unit=2 1K',
+             {ERR => "$prog: missing 'i' suffix in input: " .
+                     "'1K' (e.g Ki/Mi/Gi)\n"},
              {EXIT=>2}],
 
      #
@@ -973,6 +1005,21 @@ my @Tests =
      # precision specifier (no fractional digit).
      ['fmt-zero-prec-scale', '--to=iec --format=%.0f 5183776',
              {OUT => "5M"}],
+
+     # Only space and tab separate fields: a carriage return, vertical tab
+     # or form feed belongs to the number, which is then invalid.
+     ['blank-cr', '--to=si', {IN_PIPE => "1000\r\n"}, {EXIT => 2},
+             {ERR => "$prog: invalid suffix in input: '1000\\r'\n"}],
+     ['blank-vt', '--to=si', {IN_PIPE => "1000\x0b\n"}, {EXIT => 2},
+             {ERR => "$prog: invalid suffix in input: '1000\\v'\n"}],
+     ['blank-ff', '--to=si', {IN_PIPE => "1000\f\n"}, {EXIT => 2},
+             {ERR => "$prog: invalid suffix in input: '1000\\f'\n"}],
+     ['blank-vt-field', '--to=si --field=2', {IN_PIPE => "1000\x0b2000\n"},
+             {OUT => "1000\x0b2000"}],
+     ['blank-cr-field', '--to=si --field=2', {IN_PIPE => "1000\r2000\n"},
+             {OUT => "1000\r2000"}],
+     ['blank-cr-ignore', '--to=si --invalid=ignore', {IN_PIPE => "1000\r\n"},
+             {OUT => "1000\r"}],
     );
 
 # test null-terminated lines
