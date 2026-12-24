@@ -42,6 +42,8 @@ my @Tests =
      ['5', '--from=auto 1Ki',  {OUT => "1024"}],
      ['5.1', '--from=iec-i 1Ki',  {OUT => "1024"}],
      ['5.2', '--from=iec-i 1',  {OUT => "1"}],
+     # Before 9.6 this required a suffix.  https://bugs.debian.org/1091758
+     ['5.3', '--from=iec-i 230000',  {OUT => "230000"}],
      # Unambiguous abbreviations of option values are accepted.
      ['abbrev-from', '--from=a 5',     {OUT => "5"}],
      ['abbrev-invalid', '--invalid=a 5', {OUT => "5"}],
