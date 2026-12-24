@@ -22,6 +22,7 @@ use strict;
 @ENV{qw(LANGUAGE LANG LC_ALL)} = ('C') x 3;
 
 my $prog = 'pr';
+my $limits = getlimits ();
 my $normalize_strerror = "s/': .*/'/";
 
 my @tv = (
@@ -371,6 +372,11 @@ my @tv = (
  . "Page 1\n\n\n1\n\n2\n\n\n\n\n\n\n", 0],
 # This test failed with 1.22e and earlier.
 ['dbl-sp-b', '-d -t', "1\n2\n", "1\n\n2\n\n", 0],
+# No blank line is added after a last line that lacks a newline.
+['dbl-sp-c', '-d -t', "1\n2", "1\n\n2\n", 0],
+# A page with room for a single line still gets one line of text.
+['dbl-sp-d', '-d -l 1', "1\n2\n", "1\n\n2\n\n", 0],
+['dbl-sp-e', '-d -l 3', "1\n2\n", "1\n\n2\n\n", 0],
 
 # This test would segfault with 2.0f and earlier.
 ['narrow-1', '-W1 -t', "12345\n", "1\n", 0],
@@ -418,6 +424,29 @@ my @tv = (
 
 # This entered an infinite loop before coreutils-9.4
 ['page-length1', '-dl1', "", "", 0],
+
+# Tab stops are computed from the input column, after backspaces.
+['bs-tab', '-t -e4', "ab\b\tQ\n", "ab\b   Q\n", 0],
+['bs-ctrl-tab', '-t -e4', "a\r\b\tQ\n", "a\r\b    Q\n", 0],
+['bs-tab-char', '-t -e@3', "ab\b\@Q\tR\n", "ab\b  Q    R\n", 0],
+['bs-is-tab-char', "-t -e\b3", "\ba\bQ\n", "   a  Q\n", 0],
+['nonprint-tab', '-t -e4', "a\303\251\tQ\n", "a\303\251   Q\n", 0],
+# Backspaces at the left margin are dropped.
+['bs-margin', '-t', "\bL\nx\b\bR\n\t\b\bZ\n", "L\nx\bR\n\t\b\bZ\n", 0],
+
+# Without headers, the full page length is used for text.
+['full-page-t', '-t -l12 +2:2',
+ ("first\n" x 12) . ("second\n" x 12) . "third\n", "second\n" x 12, 0],
+['full-page-T', '-T -l12 +2:2',
+ ("first\n" x 12) . ("second\n" x 12) . "third\n", "second\n" x 12, 0],
+# Input form feeds are preserved with -t, but not with -T.
+['ff-t-pages', '-t +2:2', "A\fB\fC", "B\n\f", 0],
+['ff-t-cols', '-t -2 -J -S:', "A\nB\n\fC\nD\n", "A:B\n\fC:D\n", 0],
+['ff-t-full-cols', '-t -l2 -2 -J -S: +2', "1\n2\n3\n4\nA\nB\n\fC\n",
+ "A:C\nB\n", 0],
+['ff-T', '-T', "\fA\n\f\fB\n", "A\nB\n", 0],
+['ff-t-T', '-t -T', "A\n\fB\n", "A\nB\n", 0],
+['ff-T-t', '-T -t', "A\n\fB\n", "A\n\fB\n", 0],
 );
 
 # Convert the above old-style test vectors to the newer
@@ -531,7 +560,25 @@ push @Tests,
     {IN=>"x\tx\tx\tx\tx\nx\tx\tx\tx\tx\n"},
      {OUT=>"x\tx\tx\tx\tx\tx\tx\tx\tx\tx\n"} ];
 
+# Input form feeds are preserved when merging with -t.
+push @Tests,
+   ['ff-merge', '-m -t -J -S:',
+    {IN=>{1=>"A\n\f\fB\n"}},
+    {IN=>{2=>"1\n\f2\n"}},
+     {OUT=>"A:1\n\f:2\n\fB:\n"} ];
+
 @Tests = triple_test \@Tests;
+
+# Diagnose a file that cannot be opened, but go on with the others.
+push @Tests,
+   ['open-fail', '-t a missing b',
+    {AUX=>{a=>"a\n"}}, {AUX=>{b=>"b\n"}}, {OUT=>"a\nb\n"}, {EXIT=>1},
+    {ERR=>"$prog: missing: $limits->{ENOENT}\n"}],
+   ['open-fail-r', '-t -r missing a',
+    {AUX=>{a=>"a\n"}}, {OUT=>"a\n"}, {EXIT=>1}],
+   ['open-fail-m', '-t -m -s, a missing b',
+    {AUX=>{a=>"a\n"}}, {AUX=>{b=>"b\n"}}, {OUT=>"a,b\n"}, {EXIT=>1},
+    {ERR=>"$prog: missing: $limits->{ENOENT}\n"}];
 
 my $save_temps = $ENV{DEBUG};
 my $verbose = $ENV{VERBOSE};
