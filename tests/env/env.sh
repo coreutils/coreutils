@@ -41,6 +41,11 @@ compare /dev/null out || fail=1
 env -i -- a=b > out || fail=1
 echo a=b > exp || framework_failure_
 compare exp out || fail=1
+# Options end at the first assignment, so "-Sx=y" is an assignment too.
+env -i a=b -Sx=y > out || fail=1
+printf '%s\n' -Sx=y a=b > exp || framework_failure_
+LC_ALL=C sort out > out-sorted || framework_failure_
+compare exp out-sorted || fail=1
 
 # These tests verify exact status of internal failure.
 returns_ 125 env --- || fail=1 # unknown option
