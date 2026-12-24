@@ -32,6 +32,12 @@ returns_ 1 split -n 1/0 in 2> /dev/null || fail=1
 returns_ 1 split -n 0/1 in 2> /dev/null || fail=1
 returns_ 1 split -n 2/1 in 2> /dev/null || fail=1
 
+# Before coreutils 6.10, 'M' was not accepted, only 'm'.
+# https://bugs.debian.org/342238
+for s in m M; do
+  split -b 50$s in || fail=1
+done
+
 # Make sure -C doesn't create empty files.
 rm -f x?? || fail=1
 echo x | split -C 1 || fail=1
