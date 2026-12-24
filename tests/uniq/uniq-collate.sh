@@ -60,4 +60,9 @@ test $(LC_ALL=en_US.utf8 uniq < in | wc -l) = 2 || fail=1
 gen_input ',a\n.a\n'
 test $(LC_ALL=$LOCALE_FR_UTF8 uniq < in | wc -l) = 2 || fail=1
 
+# Lines that differ only in invalid bytes are distinct.
+# https://bugs.debian.org/566645
+printf '\351\n\352\n' > in || framework_failure_
+test $(LC_ALL=$LOCALE_FR_UTF8 uniq < in | wc -l) = 2 || fail=1
+
 Exit $fail
