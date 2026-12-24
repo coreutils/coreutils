@@ -49,6 +49,14 @@ if test "$(locale charmap 2>/dev/null)" = UTF-8; then
   check_word_sep '\u2003'
 fi
 
+# WORD JOINER is zero width, so is not covered by check_word_sep.
+# It separates words, unless POSIXLY_CORRECT is set.
+if test "$LOCALE_FR_UTF8" != none; then
+  export LC_ALL=$LOCALE_FR_UTF8
+  test $(env printf 'a\u2060b' | wc -w) = 2 || fail=1
+  test $(env printf 'a\u2060b' | POSIXLY_CORRECT=1 wc -w) = 1 || fail=1
+fi
+
 export LC_ALL=ru_RU.KOI8-R
 if test "$(locale charmap 2>/dev/null)" = KOI8-R; then
   check_word_sep '\x9A'
