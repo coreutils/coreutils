@@ -122,6 +122,11 @@ export POSIXLY_CORRECT=1
 returns_ 127 nohup >/dev/null 2>&1 || fail=1
 unset POSIXLY_CORRECT
 
+# Before coreutils 8.29, the diagnostic did not name an unknown long option.
+# https://bugs.debian.org/476107
+returns_ 125 nohup --no-such-option 2>err || fail=1
+grep -e '--no-such-option' err || { cat err; fail=1; }
+
 # Make sure we create nohup.out with u+rw permissions
 (
   rm -f nohup.out
