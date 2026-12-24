@@ -116,4 +116,22 @@ compare lsexp lsed || fail=1
 compare prexp pred || fail=1
 compare /dev/null err || fail=1
 
+# Before coreutils 9.8, the diagnostic did not mention the +FORMAT style.
+# https://bugs.debian.org/1014361
+cat <<\EOF > exp || framework_failure_
+du: invalid argument 'XX' for 'time style'
+Valid arguments are:
+  - full-iso
+  - long-iso
+  - iso
+  - +FORMAT (e.g., +%H:%M) for a 'date'-style format
+Try 'du --help' for more information.
+EOF
+returns_ 1 du --time --time-style=XX a > out 2> err || fail=1
+compare /dev/null out || fail=1
+compare exp err || fail=1
+returns_ 1 env TIME_STYLE=XX du --time a > out 2> err || fail=1
+compare /dev/null out || fail=1
+compare exp err || fail=1
+
 Exit $fail
