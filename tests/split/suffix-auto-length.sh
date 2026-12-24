@@ -18,6 +18,7 @@
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ split
+getlimits_
 
 
 # ensure auto widening is off when start number specified
@@ -49,6 +50,16 @@ rm -f x*
 # That's the multi run use case which is invalid to adjust suffix len
 # as that would result in an incorrect order for the total output file set
 returns_ 1 split --numeric-suffixes=100 --number=r/100 file.in || fail=1
+
+# ensure a start num below a huge number of chunks doesn't overflow
+# the auto width calculation
+seq 5 > file.in || framework_failure_
+echo 1 > exp || framework_failure_
+for args in "r/1/$UINTMAX_MAX --numeric-suffixes=5" \
+            "l/1/$UINTMAX_MAX --hex-suffixes=5"; do
+  split -n $args file.in > out || fail=1
+  compare exp out || fail=1
+done
 
 # coreutils v8.24 - v8.31 inclusive would incorrectly auto calculate
 # a suffix length that was too small, when the number of files was
