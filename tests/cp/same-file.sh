@@ -262,6 +262,42 @@ returns_ 1 cp --remove-destination foo ./foo 2> err || fail=1
 grep -F 'are the same file' err || { cat err; fail=1; }
 test -f foo || fail=1
 test "$(cat foo)" = "$contents" || fail=1
+
+# Likewise when backing up: copying files into their own directory
+# must neither overwrite the existing backups nor lose the sources.
+cat <<\EOF > exp-err || framework_failure_
+cp: 'a' and './a' are the same file
+cp: 'b' and './b' are the same file
+EOF
+for opts in -b '-b --remove-destination'; do
+  echo A2 > a && echo A1 > a~ && echo B2 > b && echo B1 > b~ ||
+    framework_failure_
+  returns_ 1 cp $opts a b . 2> err || fail=1
+  compare exp-err err || fail=1
+  test "$(cat a a~ b b~)" = "$(printf 'A2\nA1\nB2\nB1')" || fail=1
+done
+
+# Backing up a read-only file onto itself keeps both the file and a backup.
+for opts in -bf -bdf '--backup=numbered -f'; do
+  rm -f ro ro~ ro.~1~ || framework_failure_
+  echo "$contents" > ro && chmod a-w ro || framework_failure_
+  case $opts in *numbered*) backup=ro.~1~ ;; *) backup=ro~ ;; esac
+  VERSION_CONTROL=simple cp $opts ro ro > out 2>&1 || fail=1
+  compare /dev/null out || fail=1
+  test "$(cat ro)" = "$contents" || fail=1
+  test "$(cat $backup)" = "$contents" || fail=1
+done
+
+# Copying a file onto itself is not an error when it would be skipped anyway.
+mkdir ns && echo f > ns/f && echo n > n || framework_failure_
+for args in '-n n n' '--update=none n n' '-n n .' '-rn ns .'; do
+  cp $args > out 2>&1 || fail=1
+  compare /dev/null out || fail=1
+done
+cp -n --debug n n > out 2>&1 || fail=1
+echo "skipped 'n'" > exp || framework_failure_
+compare exp out || fail=1
+test "$(cat n ns/f)" = "$(printf 'n\nf')" || fail=1
 cd ..
 
 Exit $fail

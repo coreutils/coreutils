@@ -655,6 +655,7 @@ all_tests =					\
   tests/cp/link-no-deref.sh			\
   tests/cp/link-preserve.sh			\
   tests/cp/link-symlink.sh			\
+  tests/cp/multiple-target-dirs.sh		\
   tests/cp/nfs-removal-race.sh			\
   tests/cp/non-utf8-name.sh			\
   tests/cp/no-deref-link1.sh			\
