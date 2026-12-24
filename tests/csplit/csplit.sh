@@ -132,6 +132,22 @@ csplit: '1': line number out of range
 EOF
 compare experr err || fail=1
 
+# Ensure out of range repeat counts and offsets are diagnosed.
+seq 50 > in || framework_failure_
+for count in $UINTMAX_MAX 99999999999999999999999999999999; do
+  returns_ 1 csplit in 10 "{$count}" > out 2> err || fail=1
+  grep "integer required between '{' and '}'" err || fail=1
+done
+returns_ 1 csplit in '/9$/99999999999999999999999' > out 2> err || fail=1
+echo "csplit: '/9\$/99999999999999999999999': integer expected after" \
+  "delimiter" > experr || framework_failure_
+compare experr err || fail=1
+returns_ 1 csplit in "/9\$/$INT_UFLOW" > out 2> err || fail=1
+echo "csplit: '/9\$/$INT_UFLOW': line number out of range" > experr ||
+  framework_failure_
+compare experr err || fail=1
+rm -f in xx??
+
 # Test the behavior of an empty pattern.
 rm -f xx?? || framework_failure_
 echo a >inp || framework_failure_
