@@ -61,6 +61,12 @@ my @Tests =
      ['builtin-unknown-term-ls', '--print-ls-colors',
       {ENV => 'TERM=no-such-terminal COLORTERM='}, {OUT => ""}],
 
+     # Not recognized before coreutils 8.25.  https://bugs.debian.org/801654
+     ['builtin-screen-xterm', '-b',
+      {ENV => 'TERM=screen.xterm-256color COLORTERM='},
+      {OUT_SUBST => "s/='.+'/='...'/"},
+      {OUT => "LS_COLORS='...';\nexport LS_COLORS\n"}],
+
      ['print-clash1', '-p', '--print-ls',
       {ERR => "dircolors: options --print-database and --print-ls-colors " .
               "are mutually exclusive\n" .
