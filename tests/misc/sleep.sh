@@ -52,4 +52,10 @@ if test -n "$LOCALE_FR_UTF8" && test "$LOCALE_FR_UTF8" != "none"; then
   esac
 fi
 
+# Up to v9.13 inclusive -- was incorrectly accepted to mean 0
+returns_ 1 timeout 10 sleep -- || fail=1
+timeout 10 sleep -- .1 || fail=1
+timeout 10 sleep .1 -- .1 || fail=1
+timeout 10 sleep .1 -- || fail=1
+
 Exit $fail
