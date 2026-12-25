@@ -42,6 +42,9 @@ my @Tests =
      ['hex-3',   q!--printf='\x' .!,           {OUT=>'x'},
          {ERR=>"$prog: warning: unrecognized escape '\\x'\n"}],
 
+     # %F needs the file size even when the format omits %s.
+     ['type', '--printf=%F', {IN=>'x'}, {OUT=>'regular file'}],
+     ['type-empty', '--printf=%F', {IN=>''}, {OUT=>'regular empty file'}],
      # With --format, there *is* a trailing newline.
      ['f-nl', "--format=%n .",          {OUT=>".\n"}],
      ['f-nl2', "--format=%n . .",       {OUT=>".\n.\n"}],
