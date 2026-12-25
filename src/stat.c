@@ -1307,7 +1307,7 @@ fmt_to_mask (char fmt)
     case 'f':
       return STATX_MODE|STATX_TYPE;
     case 'F':
-      return STATX_TYPE;
+      return STATX_TYPE|STATX_SIZE;
     case 'h':
       return STATX_NLINK;
     case 'u':

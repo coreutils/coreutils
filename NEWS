@@ -2,6 +2,12 @@ GNU coreutils NEWS                                    -*- outline -*-
 
 * Noteworthy changes in release ?.? (????-??-??) [?]
 
+** Bug fixes
+
+  'stat -c %F' no longer reports nonempty regular files as empty on
+  file systems where statx omits the size unless explicitly requested.
+  [bug introduced in coreutils-8.32]
+
 
 * Noteworthy changes in release 9.13 (2026-12-23) [stable]
 
