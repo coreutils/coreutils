@@ -4180,8 +4180,8 @@ For @samp{blake2b} this is optional, with 512 being the default.  If the
 option is given it must be a multiple of 8.  For @samp{sha2} or @samp{sha3} this
 option is required, and the @var{length} must be one of 224, 256, 384, or 512.
 
-This option is ignored when @option{--check} is specified,
-as the length is automatically determined when checking.
+This option is ignored, though still validated, when @option{--check}
+is specified, as the length is automatically determined when checking.
 
 @optItem{cksum,--raw,}
 @cindex raw binary checksum
@@ -4418,8 +4418,8 @@ Specify the digest size used by the algorithm.  This option is optional.
 By default a 512 bit digest will be used.  If the option is given it
 must be a multiple of 8.
 
-This option is ignored when @option{--check} is specified,
-as the length is automatically determined when checking.
+This option is ignored, though still validated, when @option{--check}
+is specified, as the length is automatically determined when checking.
 
 @end table
 
