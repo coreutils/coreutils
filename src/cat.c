@@ -930,12 +930,19 @@ main (int argc, char **argv)
             ok &= 0 < copy_cat_status;
           else
             {
-              /* Note 32768 was determined as the limit when splice
+              /* On Linux, splice can race with other writers updating a shared
+                 file offset.  Avoid it for regular files on standard output
+                 when input is a pipe (not controlled by cat).
+
+                 Note 32768 was determined as the limit when splice
                  starts to have a performance advantage.
                  It also excludes zero length files which may not
                  be compatible with splice in some edge cases.  */
-              int splice_cat_status = ((usable_st_size (&istat_buf)
-                                        && istat_buf.st_size <= 32768)
+              int splice_cat_status = ((out_isreg
+                                        && (S_ISFIFO (istat_buf.st_mode)
+                                            || S_ISSOCK (istat_buf.st_mode)))
+                                       || (usable_st_size (&istat_buf)
+                                           && istat_buf.st_size <= 32768)
                                        ? 0 : splice_cat ());
               if (splice_cat_status != 0)
                 ok &= 0 < splice_cat_status;

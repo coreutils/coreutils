@@ -50,4 +50,33 @@ if no_pipe true; then
   test $? = 124 || fail=1
 fi
 
+# Demonstrate that splice() doesn't support concurrent readers.
+# This is not a supported/practical use case for cat as one can't have
+# any defined record delimiting with concurrent readers.
+truncate -s 1M in
+reader() { cat "$@" <&3 >&4; }
+{ reader | reader -; } 3<in 4>&1 | wc -c >out
+test "$(wc -c <in)" -eq "$(cat out)" ||
+  { echo 'expected splice() shared read pos failure' >&2; }
+
+# Demonstrate that copy_file_range() doesn't support concurrent writers.
+# This is not a supported/practical use case for cat as one can't have
+# any defined ordering in the output with concurrent writers.
+truncate -s12345 f1 f2 f3 f4
+echo f1 f2 f3 f4 | xargs -P4 -n1 cat >combined
+test $(stat -c %s combined) -eq $((12345*4)) ||
+  { echo 'expected copy_file_range() shared write pos failure' >&2; }
+
+# When cat and the shell share an output offset, neither should
+# overwrite the other's data.  The order of the writes can vary.
+(
+  set +x  # Keep shell tracing out of the log.
+  exec >log 2>&1
+  for i in $(seq 2000); do
+    echo out
+    echo err >&2
+  done | ${EXAMPLE_FILTER_WITH_FALLBACK_TO:-cat}
+) || fail=1
+test "$(wc -l <log)" -eq 4000 || fail=1
+
 Exit $fail
