@@ -4164,7 +4164,8 @@ Each base64-encoded digest has zero, one or two trailing padding
 (@samp{=}) bytes.  The length of that padding is the checksum-bit-length
 modulo 3, and the @option{--check} parser requires precisely the same
 input digest string as what is output.  I.e., removing or adding any
-@samp{=} padding renders a digest non-matching.
+@samp{=} padding causes the line to be treated as improperly formatted,
+or as a hexadecimal digest if it happens to form a valid one.
 
 @optItem{cksum,--debug,}
 Output extra information to standard error,
