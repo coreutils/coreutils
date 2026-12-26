@@ -33,6 +33,19 @@ saved_state=.saved-state
 stty --save > $saved_state || fail=1
 stty $(cat $saved_state) || fail=1
 
+# From coreutils 5.3.0 through 9.13, stty ignored settings after '--'
+# or rejected '--' following a setting.
+stty -echo || fail=1
+stty -g > exp || fail=1
+for settings in '-- -echo' 'echo -- -echo' '-echo --' '-drain -- -echo'; do
+  stty echo || fail=1
+  stty $settings > out || fail=1
+  compare /dev/null out || fail=1
+  stty -g > out || fail=1
+  compare exp out || fail=1
+done
+stty "$(cat "$saved_state")" || fail=1
+
 # This would segfault prior to sh-utils-2.0j.
 stty erase - || fail=1
 

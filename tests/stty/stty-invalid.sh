@@ -28,6 +28,11 @@ trap '' TTOU # Ignore SIGTTOU
 saved_state=$(stty -g) || fail=1
 stty $saved_state || fail=1
 
+# Settings after '--' must still be validated.
+returns_ 1 stty -- invalid || fail=1
+returns_ 1 stty -- --help || fail=1
+returns_ 1 stty -g -- echo || fail=1
+
 # Before coreutils-6.9.90, if stty were given an argument with 35 colons
 # separating 36 hexadecimal strings, stty would fail to diagnose as invalid
 # any number that was out of range as long as sscanf happened to

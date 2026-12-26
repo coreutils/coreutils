@@ -1398,6 +1398,15 @@ main (int argc, char **argv)
         argv[argi + opti++] = NULL;
     }
 
+  /* If getopt_long consumed "--", clear it and count any following
+     arguments as settings.  */
+  if (opti < optind)
+    {
+      argv[argi + opti] = NULL;
+      if (argi + optind < argc)
+        noargs = false;
+    }
+
   /* Specifying both -a and -g gets an error.  */
   if (verbose_output && recoverable_output)
     error (EXIT_FAILURE, 0,
