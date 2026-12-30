@@ -213,6 +213,13 @@ my @tv = (
 ['invalid-j', '-j x', ["", ""], "", 1,
  "$prog: invalid field number: 'x'\n"],
 
+# Before coreutils 9.6, these were diagnosed as an invalid field number.
+# https://bugs.debian.org/1068864
+['invalid-a', '-a 3', ["", ""], "", 1,
+ "$prog: invalid file number: '3'\n"],
+['invalid-v', '-v 3', ["", ""], "", 1,
+ "$prog: invalid file number: '3'\n"],
+
 # With ordering check, inputs in order
 ['chkodr-1', '--check-order',
   [" a 1\n b 2\n", " a Y\n b Z\n"], "a 1 Y\nb 2 Z\n", 0],
@@ -433,8 +440,8 @@ if ($mb_locale ne 'C')
 
 @Tests = triple_test \@Tests;
 
-#skip invalid-j-mb test, it is failing because of the format
-@Tests = grep {$_->[0] ne 'invalid-j-mb'} @Tests;
+#skip the invalid-*-mb tests, they are failing because of the format
+@Tests = grep {$_->[0] !~ /^invalid-[ajv]-mb$/} @Tests;
 
 my $save_temps = $ENV{DEBUG};
 my $verbose = $ENV{VERBOSE};
