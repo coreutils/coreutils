@@ -30,4 +30,13 @@ EOF
 
 compare exp-err err || fail=1
 
+# Before coreutils 8.31, with ln=target, a valid symlink that was not
+# dereferenced got the color of an orphan one.
+# https://bugs.debian.org/662909
+mkdir dir || framework_failure_
+ln -s dir link || framework_failure_
+printf '\033[0m\033[34mlink\033[0m\n' > exp || framework_failure_
+LS_COLORS='ln=target:or=31:di=34' ls -d --color=always link > out || fail=1
+compare exp out || fail=1
+
 Exit $fail
