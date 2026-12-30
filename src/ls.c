@@ -3804,44 +3804,21 @@ xstrcoll (char const *a, char const *b)
 typedef void const *V;
 typedef int (*qsortFunc)(V a, V b);
 
-/* Used below in DEFINE_SORT_FUNCTIONS for _df_ sort function variants.  */
-static int
-dirfirst_check (struct fileinfo const *a, struct fileinfo const *b,
-                int (*cmp) (V, V))
-{
-  int diff = is_linked_directory (b) - is_linked_directory (a);
-  return diff ? diff : cmp (a, b);
-}
-
-/* Define the 8 different sort function variants required for each sortkey.
+/* Define the four sort function variants for each sort key.
    KEY_NAME is a token describing the sort key, e.g., ctime, atime, size.
    KEY_CMP_FUNC is a function to compare records based on that key, e.g.,
-   ctime_cmp, atime_cmp, size_cmp.  Append KEY_NAME to the string,
-   '[rev_][x]str{cmp|coll}[_df]_', to create each function name.  */
-#define DEFINE_SORT_FUNCTIONS(key_name, key_cmp_func)			\
-  /* direct, non-dirfirst versions */					\
-  static int xstrcoll_##key_name (V a, V b)				\
-  { return key_cmp_func (a, b, xstrcoll); }				\
-  ATTRIBUTE_PURE static int strcmp_##key_name (V a, V b)		\
-  { return key_cmp_func (a, b, strcmp); }				\
+   cmp_ctime, cmp_atime, cmp_size.  Append KEY_NAME to the string,
+   '[rev_][x]str{cmp|coll}_', to create each function name.  */
+#define DEFINE_SORT_FUNCTIONS(key_name, key_cmp_func)                   \
+  static int xstrcoll_##key_name (V a, V b)                             \
+  { return key_cmp_func (a, b, xstrcoll); }                             \
+  ATTRIBUTE_PURE static int strcmp_##key_name (V a, V b)                \
+  { return key_cmp_func (a, b, strcmp); }                               \
                                                                         \
-  /* reverse, non-dirfirst versions */					\
-  static int rev_xstrcoll_##key_name (V a, V b)				\
-  { return key_cmp_func (b, a, xstrcoll); }				\
-  ATTRIBUTE_PURE static int rev_strcmp_##key_name (V a, V b)	\
-  { return key_cmp_func (b, a, strcmp); }				\
-                                                                        \
-  /* direct, dirfirst versions */					\
-  static int xstrcoll_df_##key_name (V a, V b)				\
-  { return dirfirst_check (a, b, xstrcoll_##key_name); }		\
-  ATTRIBUTE_PURE static int strcmp_df_##key_name (V a, V b)		\
-  { return dirfirst_check (a, b, strcmp_##key_name); }			\
-                                                                        \
-  /* reverse, dirfirst versions */					\
-  static int rev_xstrcoll_df_##key_name (V a, V b)			\
-  { return dirfirst_check (a, b, rev_xstrcoll_##key_name); }		\
-  ATTRIBUTE_PURE static int rev_strcmp_df_##key_name (V a, V b)	\
-  { return dirfirst_check (a, b, rev_strcmp_##key_name); }
+  static int rev_xstrcoll_##key_name (V a, V b)                         \
+  { return key_cmp_func (b, a, xstrcoll); }                             \
+  ATTRIBUTE_PURE static int rev_strcmp_##key_name (V a, V b)            \
+  { return key_cmp_func (b, a, strcmp); }
 
 static int
 cmp_ctime (struct fileinfo const *a, struct fileinfo const *b,
@@ -3968,62 +3945,26 @@ rev_xstrcoll_version (V a, V b)
 {
   return cmp_version (b, a);
 }
-static int
-xstrcoll_df_version (V a, V b)
-{
-  return dirfirst_check (a, b, xstrcoll_version);
-}
-static int
-rev_xstrcoll_df_version (V a, V b)
-{
-  return dirfirst_check (a, b, rev_xstrcoll_version);
-}
 
+/* Index this array by sort key, use_strcmp and sort_reverse.
+   The order of the sort keys corresponds to the time_type and sort_type
+   enums.  */
 
-/* We have 2^3 different variants for each sort-key function
-   (for 3 independent sort modes).
-   The function pointers stored in this array must be dereferenced as:
-
-    sort_variants[sort_key][use_strcmp][reverse][dirs_first]
-
-   Note that the order in which sort keys are listed in the function pointer
-   array below is defined by the order of the elements in the time_type and
-   sort_type enums!  */
-
-#define LIST_SORTFUNCTION_VARIANTS(key_name)                        \
-  {                                                                 \
-    {                                                               \
-      { xstrcoll_##key_name, xstrcoll_df_##key_name },              \
-      { rev_xstrcoll_##key_name, rev_xstrcoll_df_##key_name },      \
-    },                                                              \
-    {                                                               \
-      { strcmp_##key_name, strcmp_df_##key_name },                  \
-      { rev_strcmp_##key_name, rev_strcmp_df_##key_name },          \
-    }                                                               \
+#define LIST_SORTFUNCTION_VARIANTS(key_name)                       \
+  {                                                                \
+    { xstrcoll_##key_name, rev_xstrcoll_##key_name },              \
+    { strcmp_##key_name, rev_strcmp_##key_name }                   \
   }
 
-static qsortFunc const sort_functions[][2][2][2] =
+static qsortFunc const sort_functions[][2][2] =
   {
     LIST_SORTFUNCTION_VARIANTS (name),
     LIST_SORTFUNCTION_VARIANTS (extension),
     LIST_SORTFUNCTION_VARIANTS (width),
     LIST_SORTFUNCTION_VARIANTS (size),
 
-    {
-      {
-        { xstrcoll_version, xstrcoll_df_version },
-        { rev_xstrcoll_version, rev_xstrcoll_df_version },
-      },
-
-      /* We use NULL for the strcmp variants of version comparison
-         since as explained in cmp_version definition, version comparison
-         does not rely on xstrcoll, so it will never longjmp, and never
-         need to try the strcmp fallback. */
-      {
-        { NULL, NULL },
-        { NULL, NULL },
-      }
-    },
+    /* Version comparison never calls xstrcoll, so needs no fallback.  */
+    { { xstrcoll_version, rev_xstrcoll_version }, { NULL, NULL } },
 
     /* last are time sort functions */
     LIST_SORTFUNCTION_VARIANTS (mtime),
@@ -4063,10 +4004,26 @@ update_current_files_info (void)
     {
       for (idx_t i = 0; i < cwd_n_used; i++)
         {
-          struct fileinfo *f = sorted_file[i];
+          struct fileinfo *f = &cwd_file[i];
           f->width = fileinfo_name_width (f);
         }
     }
+}
+
+/* Collect and sort the directories if DIRS, the other files otherwise.
+   Start at SORTED_FILE[START] and return the index of the next free slot.
+   Collect each group in input order so that the sort remains stable.  */
+
+static idx_t
+sort_file_group (idx_t start, bool dirs, qsortFunc cmp)
+{
+  idx_t end = start;
+  for (idx_t i = 0; i < cwd_n_used; i++)
+    if (is_linked_directory (&cwd_file[i]) == dirs)
+      sorted_file[end++] = &cwd_file[i];
+
+  mpsort ((void const **) sorted_file + start, end - start, cmp);
+  return end;
 }
 
 /* Sort the files now in the table.  */
@@ -4083,12 +4040,13 @@ sort_files (void)
       sorted_file_alloc = 3 * cwd_n_used;
     }
 
-  initialize_ordering_vector ();
-
   update_current_files_info ();
 
-  if (sort_type == sort_none)
-    return;
+  if (sort_type == sort_none || cwd_n_used < 2)
+    {
+      initialize_ordering_vector ();
+      return;
+    }
 
   /* Try strcoll.  If it fails, fall back on strcmp.  We can't safely
      ignore strcoll failures, as a failing strcoll might be a
@@ -4101,14 +4059,25 @@ sort_files (void)
     {
       use_strcmp = true;
       affirm (sort_type != sort_version);
-      initialize_ordering_vector ();
     }
 
   /* When sort_type == sort_time, use time_type as subindex.  */
-  mpsort ((void const **) sorted_file, cwd_n_used,
-          sort_functions[sort_type + (sort_type == sort_time ? time_type : 0)]
-                        [use_strcmp][sort_reverse]
-                        [directories_first]);
+  int key = sort_type + (sort_type == sort_time ? time_type : 0);
+  qsortFunc cmp = sort_functions[key][use_strcmp][sort_reverse];
+
+  if (directories_first)
+    {
+      /* mpsort uses the slots following the directories as scratch space,
+         so populate them only after sorting the directories.  */
+      idx_t ndirs = sort_file_group (0, true, cmp);
+      if (ndirs < cwd_n_used)
+        sort_file_group (ndirs, false, cmp);
+    }
+  else
+    {
+      initialize_ordering_vector ();
+      mpsort ((void const **) sorted_file, cwd_n_used, cmp);
+    }
 }
 
 /* List all the files now in the table.  */

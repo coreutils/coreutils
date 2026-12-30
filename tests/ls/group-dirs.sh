@@ -60,4 +60,22 @@ compare exp out || fail=1
 ls --group-directories-first --sort=size dir2 > out || fail=1
 compare exp out || fail=1
 
+# Reverse the order within each group, keeping directories first.
+ls --group-directories-first -rv dir2 > out || fail=1
+cat <<\EOF > exp
+dir_c
+dir_b
+dir_a
+file_c
+file_b
+file_a
+EOF
+compare exp out || fail=1
+
+# Without sorting, leave interleaved command line arguments in input order.
+set -- dir/a dir/bl dir/b
+printf '%s\n' "$@" > exp || framework_failure_
+ls --group-directories-first -dU "$@" > out || fail=1
+compare exp out || fail=1
+
 Exit $fail
