@@ -70,6 +70,9 @@ my @Tests =
      ['4', "-d '$d1' +'%I_%j_%k_%l_%m'", {OUT=>"08_019_ 8_ 8_01"}],
      ['5', "-d '$d1' +'%M_%n_%p_%r'", {OUT=>"17_\n_AM_$t0 AM"}],
      ['6', "-d '$d1' +'%s_%S_%t_%T'", {OUT=>"853661868_48_\t_$t0"}],
+     # %n and %t are padded with spaces by default.
+     ['6w', "-d '$d1' +'[%5n|%5t|%^5n|%05t]'",
+      {OUT=>"[    \n|    \t|    \n|0000\t]"}],
      ['7', "-d '$d1' +'%U_%V_%w_%W'", {OUT=>"03_03_0_02"}],
      ['8', "-d '$d1' +'%x_%X_%y_%Y'", {OUT=>"01/19/97_${t0}_97_1997"}],
      ['9', "-d '$d1' +'%z'", {OUT=>"+0000"}],
@@ -486,6 +489,26 @@ my @Tests =
       {ERR=>"date: invalid date 'PDT PDT'\n"}, {EXIT=>1}],
      ['multiple-tz-abbrev2',  "-d '2026-06-14 PDT PDT'",
       {ERR=>"date: invalid date '2026-06-14 PDT PDT'\n"}, {EXIT=>1}],
+
+     # A zone abbreviation is resolved against the current zone first,
+     # and only otherwise against the built-in table.
+     ['tz-abbrev-local-1', "-d '2024-06-01 12:00:00 CST' +%s",
+      {OUT=>"1717214400"}, {ENV=>'TZ=CST-8'}],
+     ['tz-abbrev-local-2', "-d '2024-06-01 08:00:00 CDT' +%s",
+      {OUT=>"1717243200"}, {ENV=>'TZ=CST5CDT,M3.2.0,M11.1.0'}],
+     ['tz-abbrev-local-3', "-d '2024-06-01 05:00:00 IST' +%s",
+      {OUT=>"1717214400"}, {ENV=>'TZ=IST-1GMT0,M10.5.0,M3.5.0/1'}],
+     ['tz-abbrev-table-1', "-d '2024-06-01 12:00:00 CST' +%s",
+      {OUT=>"1717264800"}],
+
+     # A military time zone letter followed by an hour above 23 is invalid.
+     ['military-z23', "-d z23 +%T", {OUT=>"23:00:00"}, {ENV=>'TZ=UTC0'}],
+     ['military-z24', "-d z24", {ENV=>'TZ=UTC0'},
+      {ERR=>"date: invalid date 'z24'\n"}, {EXIT=>1}],
+     ['military-m24', "-d m24", {ENV=>'TZ=UTC0'},
+      {ERR=>"date: invalid date 'm24'\n"}, {EXIT=>1}],
+     ['military-A25', "-d A25", {ENV=>'TZ=UTC0'},
+      {ERR=>"date: invalid date 'A25'\n"}, {EXIT=>1}],
     );
 
 $limits->{TIME_T_MAX} == $limits->{INTMAX_MAX}
