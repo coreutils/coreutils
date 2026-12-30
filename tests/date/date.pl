@@ -393,6 +393,10 @@ my @Tests =
      ['mtz5', '-u -d "09:00X" +%T', {OUT => '20:00:00'}],
      ['mtz6', '-u -d "09:00Z" +%T', {OUT => '09:00:00'}],
 
+     # Rejected before coreutils 8.13.  https://bugs.debian.org/475790
+     ['iso8601-Z', '-u -d 2008-04-12T05:21:44Z "+%F %T"',
+      {OUT => '2008-04-12 05:21:44'}],
+
      # test with %%-N
      ['pct-pct', '+%%-N', {OUT => '%-N'}],
 
