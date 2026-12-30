@@ -18,6 +18,7 @@
 
 . "${srcdir=.}/tests/init.sh"; path_prepend_ ./src
 print_ver_ rmdir
+getlimits_
 
 mkdir dir || framework_failure_
 ln -s dir sl || framework_failure_
@@ -40,6 +41,15 @@ returns_ 1 rmdir -p sl/dir2 2> err || fail=1
 # Ensure we diagnose symlink behavior.
 printf '%s\n' "rmdir: failed to remove 'sl': Not a directory" > exp
 compare exp err || fail=1
+
+# A failure to remove a non-empty parent directory with -p
+# mentions "directory" and the reason.
+mkdir -p a/b/c && touch a/b/f || framework_failure_
+returns_ 1 rmdir -p a/b/c 2> errt || fail=1
+sed "s/: $EEXIST$/: $ENOTEMPTY/" errt > err || framework_failure_
+printf '%s\n' "rmdir: failed to remove directory 'a/b': $ENOTEMPTY" > exp
+compare exp err || fail=1
+test -d a/b/c && fail=1
 
 # Only perform the following on systems that don't follow the symlink
 if ! rmdir sl/ 2>/dev/null; then
