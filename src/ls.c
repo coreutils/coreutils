@@ -100,6 +100,7 @@
 
 #include "system.h"
 
+#define DIRCOLORS_TERM_ONLY 1
 #include "dircolors.h"
 #include "ls.h"
 #include "statx.h"
@@ -2698,16 +2699,9 @@ known_term_type (void)
   if (! term || ! *term)
     return false;
 
-  char const *line = G_line;
-  while (line - G_line < sizeof (G_line))
-    {
-      if (STRNCMP_LIT (line, "TERM ") == 0)
-        {
-          if (fnmatch (line + 5, term, 0) == 0)
-            return true;
-        }
-      line += strlen (line) + 1;
-    }
+  for (char const *p = G_term; p < G_term + sizeof G_term; p += strlen (p) + 1)
+    if (fnmatch (p, term, 0) == 0)
+      return true;
 
   return false;
 }
