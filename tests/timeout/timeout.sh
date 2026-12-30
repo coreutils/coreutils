@@ -103,6 +103,22 @@ for opt in '' '--foreground'; do
     echo $? >timeout.status; } | :
   compare timeout.exp timeout.status || fail=1
 done
+# Before coreutils 9.10, these signals terminated timeout itself,
+# and left the command running.  https://bugs.debian.org/1076047
+command_started() { sleep "$1"; test -s command.pid; }
+for sig in USR1 USR2 ILL SYS VTALRM XCPU; do
+  rm -f command.pid || framework_failure_
+  (ulimit -c 0
+   exec timeout -v 20 $SHELL -c 'echo $$ >command.pid; exec sleep 20'
+  ) 2>err & pid=$!
+  retry_delay_ command_started .1 6 || framework_failure_
+  kill -$sig $pid || framework_failure_
+  wait $pid
+  grep "sending signal $sig to command" err || { cat err; fail=1; }
+  command_pid=$(cat command.pid)
+  kill -0 $command_pid 2>/dev/null && { fail=1; kill $command_pid; }
+done
+
 # Ensure we don't catch/propagate ignored signals
 (trap '' PIPE && timeout 10 yes |:) 2>&1 |
   grep 'Broken pipe' >/dev/null || fail=1
