@@ -114,14 +114,16 @@ if test "$(locale charmap 2>/dev/null)" = CP1255; then
 
   delims=$(env printf '\351\304')
   paste -s -d "$delims" f3 > out || fail=1
+  env printf '1\3512\3043\n' > exp.b &&
+  env printf '1\351\3042\351\3043\n' > exp.c || framework_failure_
   if test "$(locale ctype-mb-cur-max 2>/dev/null)" = 1; then
-    # Since coreutils 9.13 we always take this path
-    # as the CP1255 charset will be ignored and revert to C
-    env printf '1\3512\3043\n' > exp || framework_failure_
+    # Ensure the byte oriented path is taken.
+    compare exp.b out || fail=1
   else
-    env printf '1\351\3042\351\3043\n' > exp || framework_failure_
+    # Since coreutils 9.13 we generally match exp.b
+    # if the CP1255 charset is ignored and reverts to C
+    compare exp.b out || compare exp.c out || fail=1
   fi
-  compare exp out || fail=1
 fi
 
 Exit $fail
