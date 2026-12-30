@@ -116,4 +116,12 @@ compare lsexp lsed || fail=1
 compare prexp pred || fail=1
 compare /dev/null err || fail=1
 
+# From coreutils 6.0 to 8.5, --time-style=locale used the long-iso format
+# in locales without translated time formats.
+# https://bugs.debian.org/474436
+for loc in C.UTF-8 "$LOCALE_FR_UTF8"; do
+  LC_ALL=$loc ls -no --time-style=locale a > out 2>/dev/null || fail=1
+  grep 1970-07-08 out && fail=1
+done
+
 Exit $fail
