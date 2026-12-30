@@ -67,6 +67,11 @@ my @Tests =
      ['trad-dot1', '+1.', {IN_PIPE=>'a'}, {OUT=>"0000001\n"}],
      ['trad-dot512', '+1.b', {IN_PIPE => 'a' x 512}, {OUT=>"0001000\n"}],
 
+     # Likewise after a file name.  Before coreutils 9.8, '+10.' was then
+     # treated as a file name.  https://bugs.debian.org/1037211
+     ['trad-file-dot', '-c', {IN=>{f=>'0123456789ab'}}, '+10.',
+      {OUT=>"0000012   a   b\n0000014\n"}],
+
      # Invalid traditional offsets should be treated as file names.
      ['invalid-off-1', '++0', {IN_PIPE=>""}, {EXIT=>1},
       {ERR=>"$prog: ++0: No such file or directory\n"}],
