@@ -88,4 +88,33 @@ for update_option in '--update=none' '--update=none-fail' \
   case "$(cat old)" in old) ;; *) fail=1 ;; esac
 done
 
+# -u only skips non-directories, so an older directory is still moved
+# onto an empty one, and fails onto a non-empty one.
+for stage in empty full; do
+  rm -rf release stage || framework_failure_
+  mkdir -p release stage/release && echo pkg > release/manifest &&
+    touch -d yesterday release || framework_failure_
+  if test $stage = empty; then
+    mv -u release stage || fail=1
+    test -d release && fail=1
+    test "$(cat stage/release/manifest)" = pkg || fail=1
+  else
+    echo old > stage/release/old || framework_failure_
+    returns_ 1 mv -u release stage 2>err || fail=1
+    grep -E 'Directory not empty|File exists' err || { cat err; fail=1; }
+    test "$(cat release/manifest)" = pkg || fail=1
+    test -f stage/release/manifest && fail=1
+  fi
+done
+
+# --debug reports a file skipped by --update.
+for update_option in '-u' '--update=older' '-u -v'; do
+  test_reset
+  mv --debug $update_option old new > out || fail=1
+  echo "skipped 'new'" > exp || framework_failure_
+  compare exp out || fail=1
+  case "$(cat new)" in new) ;; *) fail=1 ;; esac
+  test -f old || fail=1
+done
+
 Exit $fail
