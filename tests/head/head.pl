@@ -82,6 +82,16 @@ my @Tests =
    {ERR=>"$prog: invalid number of bytes: '1-3'\n"}],
   ['overridden-n', '-n 1-3 -c 1', {IN=>"a\n"}, {OUT=>''}, {EXIT=>1},
    {ERR=>"$prog: invalid number of lines: '1-3'\n"}],
+
+  # A count that is empty after its sign is still quoted.
+  ['empty-c', "-c ''", {IN=>''}, {EXIT=>1},
+   {ERR=>"$prog: invalid number of bytes: ''\n"}],
+  ['empty-n', "-n ''", {IN=>''}, {EXIT=>1},
+   {ERR=>"$prog: invalid number of lines: ''\n"}],
+  ['sign-c', '-c +', {IN=>''}, {EXIT=>1},
+   {ERR=>"$prog: invalid number of bytes: '+'\n"}],
+  ['blank-n', "-n ' '", {IN=>''}, {EXIT=>1},
+   {ERR=>"$prog: invalid number of lines: ' '\n"}],
 );
 
 @Tests = triple_test \@Tests;

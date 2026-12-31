@@ -80,6 +80,12 @@ my @tv = (
 ['overridden-n', '-n 1,2 -c 2', "a\n", '', 1,
  "$prog: invalid number of lines: '1,2'\n"],
 
+# A count that is empty after its sign is still quoted.
+['empty-c', "-c ''", '', '', 1, "$prog: invalid number of bytes: ''\n"],
+['empty-n', "-n ''", '', '', 1, "$prog: invalid number of lines: ''\n"],
+['sign-c', '-c +', '', '', 1, "$prog: invalid number of bytes: '+'\n"],
+['blank-n', "-n ' '", '', '', 1, "$prog: invalid number of lines: ' '\n"],
+
 # Same as -n 10
 ['minus-1', '-', '', '', 0],
 ['minus-2', '-', "x\n" . ("y\n" x 10) . 'z', ("y\n" x 9) . 'z', 0],
