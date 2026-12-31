@@ -456,6 +456,7 @@ all_tests =					\
   tests/paste/paste.pl				\
   tests/paste/closed-stdio.sh			\
   tests/paste/multi-byte.sh			\
+  tests/paste/bounded-memory.sh		\
   tests/printf/printf.sh			\
   tests/printf/printf-cov.pl			\
   tests/printf/printf-hex.sh			\
