@@ -73,6 +73,17 @@ rm -f x*
 returns_ 1 split -a2 -n1000 < /dev/null || fail=1
 test -f xaa && fail=1
 
+# Likewise with a start value and a huge -n, which is clamped to INTMAX_MAX
+getlimits_
+for mode_len in numeric:19 hex:16; do
+  mode=${mode_len%:*}
+  echo "split: the suffix length needs to be at least ${mode_len#*:}" > exp ||
+    framework_failure_
+  returns_ 1 split -a2 -n$UINTMAX_MAX --$mode-suffixes=5 in 2>err || fail=1
+  compare exp err || fail=1
+done
+test -f x05 && fail=1
+
 # Ensure that an excessively large suffix length fails gracefully,
 # rather than crashing or hanging.
 rm -f x*

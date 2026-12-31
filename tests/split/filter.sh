@@ -47,6 +47,19 @@ returns_ 1 stat x?? 2>/dev/null || fail=1
 # Ensure this invalid combination is flagged
 returns_ 1 split -n 1/2 --filter='true' /dev/null 2>&1 || fail=1
 
+# Ensure --verbose reports the command run for each chunk
+printf 'a\nb\n' > in || framework_failure_
+printf 'executing with FILE=%s\n' xaa xab > exp || framework_failure_
+for opt in -l1 -b2 -C2; do
+  split --verbose --filter='cat >/dev/null' $opt in > out || fail=1
+  compare exp out || fail=1
+done
+printf 'executing with FILE=%s\n' "'x yaa'" "'x yab'" > exp ||
+  framework_failure_
+split --verbose --filter='cat >/dev/null' -l1 in 'x y' > out || fail=1
+compare exp out || fail=1
+rm -f in
+
 # Ensure SIGPIPEs sent by the children don't propagate back
 # where they would result in a non zero exit from split.
 yes | head -n200K | split -b1G --filter='head -c1 >/dev/null' || fail=1

@@ -61,4 +61,22 @@ rm x*
 (ulimit -n 20; yes | head -n90 | split -n r/30 ) || fail=1
 test "$(stat -c %s x* | uniq -c | sed 's/^ *//; s/ /x/')" = "30x6" || fail=1
 
+# Ensure chunks deferred due to the open files limit are still truncated
+# when they receive no data.
+(ulimit -n 20; echo '!' | split -n r/30 ) || fail=1
+test "$(stat -c %s x* | uniq -c | sed 's/^ *//; s/ /x/' | paste -s -d' ')" \
+  = "1x2 29x0" || fail=1
+
+# Ensure -u handles records longer than the input buffer
+rm x*
+printf 'abcde\nf\nghijk\nl\n' > in || framework_failure_
+printf 'abcde\nghijk\n' > exp-1 || framework_failure_
+printf 'f\nl\n' > exp-2 || framework_failure_
+split -u ---io-blksize=2 -n r/2 in > out || fail=1
+compare /dev/null out || fail=1
+compare exp-1 xaa || fail=1
+compare exp-2 xab || fail=1
+split -u ---io-blksize=2 -n r/1/2 in > out || fail=1
+compare exp-1 out || fail=1
+
 Exit $fail

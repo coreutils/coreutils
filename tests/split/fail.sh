@@ -32,6 +32,14 @@ returns_ 1 split -n 1/0 in 2> /dev/null || fail=1
 returns_ 1 split -n 0/1 in 2> /dev/null || fail=1
 returns_ 1 split -n 2/1 in 2> /dev/null || fail=1
 
+# Only one split type can be given, even if repeated.
+echo "split: cannot split in more than one way" > exp || framework_failure_
+for opt in -b -C -l -n; do
+  returns_ 1 split $opt 2 $opt 3 in 2> err || fail=1
+  head -n1 err > err1 || framework_failure_
+  compare exp err1 || fail=1
+done
+
 # Make sure -C doesn't create empty files.
 rm -f x?? || fail=1
 echo x | split -C 1 || fail=1
