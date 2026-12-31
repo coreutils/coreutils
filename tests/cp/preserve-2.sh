@@ -26,4 +26,16 @@ touch f || framework_failure_
 
 cp --preserve=mode,links f g || fail=1
 
+# A non-root user cannot give the copy another owner,
+# and that permission failure is silently ignored.
+if test "$(id -u)" != 0; then
+  for f in /etc/passwd /etc/hosts; do
+    test "$(stat -c %u $f 2>/dev/null)" = 0 || continue
+    cp -p $f copy > out 2> err || fail=1
+    compare /dev/null out || fail=1
+    compare /dev/null err || fail=1
+    break
+  done
+fi
+
 Exit $fail

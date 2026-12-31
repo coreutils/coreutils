@@ -34,4 +34,29 @@ test -e new && fail=1
 returns_ 1 cp --link --symbolic-link src new 2> err || fail=1
 test -e new && fail=1
 
+# --remove-destination reports the removal of a symlink destination,
+# whether it points to the source or to another file.
+echo src > src && echo other > other || framework_failure_
+printf "removed 'dl'\n'src' -> 'dl'\n" > exp || framework_failure_
+for target in src other; do
+  rm -f dl && ln -s $target dl || framework_failure_
+  cp --link --remove-destination --verbose src dl > out || fail=1
+  compare exp out || fail=1
+  test -L dl && fail=1
+  test "$(cat dl)" = src || fail=1
+  test "$(cat other)" = other || fail=1
+done
+
+# Diagnostics name the full destination file within a target directory.
+getlimits_
+mkdir s d && echo a > s/n && echo b > d/n || framework_failure_
+returns_ 1 cp -l s/n d 2>err || fail=1
+echo "cp: cannot create hard link 'd/n' to 's/n': $EEXIST" > exp ||
+  framework_failure_
+compare exp err || fail=1
+returns_ 1 cp -s "$PWD/s/n" d 2>err || fail=1
+echo "cp: cannot create symbolic link 'd/n' to '$PWD/s/n': $EEXIST" > exp ||
+  framework_failure_
+compare exp err || fail=1
+
 Exit $fail
