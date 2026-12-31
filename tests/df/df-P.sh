@@ -34,4 +34,9 @@ head -n1 t2 | tr -s ' ' > out || framework_failure_
 
 compare exp out || fail=1
 
+# -v is accepted and ignored.
+df -v -P . > t3 || fail=1
+head -n1 t3 | tr -s ' ' > out || framework_failure_
+compare exp out || fail=1
+
 Exit $fail
