@@ -554,7 +554,8 @@ copy_cat (void)
           return 0;
         if (copy_file_range_write_error (errno))
           write_error ();
-        error (0, errno, "%s", quotef (infile));
+        error (0, errno, _("error copying %s to standard output"),
+               quoteaf (infile));
         return -1;
       }
 }

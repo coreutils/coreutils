@@ -35,7 +35,8 @@ for errnum in ENOSPC EDQUOT EROFS EIO; do
   eval msg=\$$errnum
   if test "$errnum" = EIO; then
     # EIO can also indicate a read error.  cat should try the next file.
-    echo "cat: in: $msg" >exp-cat || framework_failure_
+    echo "cat: error copying 'in' to standard output: $msg" >exp-cat ||
+      framework_failure_
     echo "cp: error copying 'in' to 'dst': $msg" >exp-cp || framework_failure_
     expected=next
   else

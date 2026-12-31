@@ -33,7 +33,8 @@ errf='/proc/self/mem'
 if returns_ 1 dd if=$errf bs=1 count=1 status=none 2>errt; then
   err_mem=$(sed 's/dd: .*: //' <errt) || framework_failure_
   echo "cat: $errf: $err_mem" >exp || framework_failure_
-  returns_ 1 cat $errf 2>err || fail=1
+  # Use a non-regular output to avoid copy_file_range.
+  returns_ 1 cat $errf >/dev/null 2>err || fail=1
   compare exp err || fail=1
 fi
 
