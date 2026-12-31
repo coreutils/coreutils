@@ -69,6 +69,11 @@ my @Tests =
  ['opt-r3', qw(-r -s '^'), {IN=>"a\nb\nc\n"}, {OUT=>"c\nb\na\n"}],
  ['opt-r4', qw(-r -s '$'), {IN=>"a\nb\nc\n"}, {OUT=>"\n\nc\nba"}],
  ['opt-r5', qw(-r -s '^$'), {IN=>"a\nb\nc\n"}, {OUT=>"a\nb\nc\n"}],
+  # An empty separator means NUL only without --regex.
+  ['opt-r-empty', qw(-r -s ''), {IN=>"a\0b\0"}, {EXIT=>1},
+   {ERR=>"$prog: separator cannot be empty\n"}],
+  ['opt-rs-empty', qw(-rs ''), {IN=>"a\0b\0"}, {EXIT=>1},
+   {ERR=>"$prog: separator cannot be empty\n"}],
 
   # This gave incorrect output (.___4._2.__3._1) with tac-1.22.
   ['opt-br', qw(-b -r -s '\._+'),
