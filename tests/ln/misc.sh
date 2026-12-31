@@ -172,4 +172,30 @@ ln -sv a soft > out || fail=1
 echo "'soft' -> 'a'" > exp || framework_failure_
 compare exp out || fail=1
 
+# ===================================================
+# A source that cannot be linked must not cause the target to be
+# backed up, overwriting an existing backup.
+rm -f r r~ r.~1~
+echo cur > r && echo prev > r~ && mkdir sd || framework_failure_
+for opts in -b --backup=simple --backup=numbered '-f -b' '-i -b'; do
+  returns_ 1 ln $opts missing r </dev/null 2>/dev/null || fail=1
+  test "$(cat r)" = cur && test "$(cat r~)" = prev || fail=1
+  test -e r.~1~ && fail=1
+done
+returns_ 1 ln -b sd r 2>/dev/null || fail=1
+test "$(cat r)" = cur && test "$(cat r~)" = prev || fail=1
+# A symlink to a missing source is still created, with a backup.
+ln -s -b missing r || fail=1
+test -L r && test "$(cat r~)" = cur || fail=1
+
+# ===================================================
+# More than one target directory is rejected, even if it is the same one.
+rm -f a && touch a && mkdir td1 td2 || framework_failure_
+echo 'ln: multiple target directories specified' > exp || framework_failure_
+for opts in '-t td1 -t td2' '-t td1 -t td1' '-s -t td1 -t td2'; do
+  returns_ 1 ln $opts a 2>err || fail=1
+  compare exp err || fail=1
+  test -e td1/a || test -e td2/a && fail=1
+done
+
 Exit $fail

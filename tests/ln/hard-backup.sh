@@ -29,4 +29,23 @@ EOF
 
 compare exp out || fail=1
 
+# A symlink hard-linked onto itself is the same file,
+# even when it dangles or is named differently.
+ln -s f link && ln -s missing dangling || framework_failure_
+for args in '-f link link' '-f link ./link' '-f -t . link' '-fT link link' \
+            '-fP link link' '-f dangling dangling'; do
+  returns_ 1 ln $args 2>err || fail=1
+  grep -F 'are the same file' err || { cat err; fail=1; }
+done
+test "$(readlink link)" = f || fail=1
+test "$(readlink dangling)" = missing || fail=1
+
+# With --backup, a symlink to the source is backed up and replaced.
+for opt in -b -bf; do
+  rm -f link link~ && ln -s f link || framework_failure_
+  ln $opt f link || fail=1
+  test -L link && fail=1
+  test "$(readlink link~)" = f || fail=1
+done
+
 Exit $fail
