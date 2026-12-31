@@ -65,6 +65,14 @@ returns_ 124 timeout -s KILL 10 timeout -s CHLD .1 sleep .5 || fail=1
   exec timeout 10 true
 ) || fail=1
 
+# Ensure the command is terminated even if the parent ignores the signal
+(
+  trap '' TERM
+
+  exec timeout -s KILL 10 timeout .1 sleep 10
+)
+test $? = 124 || fail=1
+
 # Don't be confused when starting off with a child (Bug#9098).
 # Run timeout in a separate session so its exit can't orphan the
 # test's process group and trigger a group-wide SIGHUP.  With setsid
