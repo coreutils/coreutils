@@ -43,6 +43,16 @@ my @Tests =
     {ERR=>"$prog: invalid number of columns: '0': $limits->{ERANGE}\n"},
     {ERR_SUBST=>"s/‘([^’]+)’/'\$1'/g"}],
 
+   # Leading blanks are allowed in the width, but not trailing ones.
+   ['width-blank-1', "-w ' 3'", {IN=>"abcdef\n"}, {OUT=>"abc\ndef\n"}],
+   ['width-blank-2', "-w ' +3'", {IN=>"abcdef\n"}, {OUT=>"abc\ndef\n"}],
+   ['width-blank-3', "-w '3 '", {IN=>"a\n"}, {EXIT=>1},
+    {ERR=>"$prog: invalid number of columns: '3 '\n"},
+    {ERR_SUBST=>"s/‘([^’]+)’/'\$1'/g"}],
+   ['width-blank-4', "-w ' -3'", {IN=>"a\n"}, {EXIT=>1},
+    {ERR=>"$prog: invalid number of columns: ' -3'\n"},
+    {ERR_SUBST=>"s/‘([^’]+)’/'\$1'/g"}],
+
    # The downstream I18N patch made fold(1) exit with success for non-existing
    # files since v5.2.1-1158-g3d3030da6 (2004) changed int to bool for booleans.
    # The I18N patch was fixed only in July 2024.  (rhbz#2296201).
