@@ -30,4 +30,18 @@ returns_ 2 nice sh -c 'exit 2' || fail=1 # exit status propagation
 returns_ 126 env . && { returns_ 126 nice . || fail=1; } # invalid command
 returns_ 127 nice no_such || fail=1 # no such command
 
+# Diagnostics for an invalid adjustment.
+for adj in 1.5 abc -- '3 ' ' '; do
+  returns_ 125 nice -n "$adj" true 2> err || fail=1
+  echo "nice: invalid adjustment '$adj'" > exp || framework_failure_
+  compare exp err || fail=1
+done
+# Leading blanks are accepted in an adjustment.
+nice -n ' 1' true || fail=1
+
+# Diagnostics for a command that cannot be run.
+returns_ 127 nice no_such 2> err || fail=1
+echo "nice: 'no_such': No such file or directory" > exp || framework_failure_
+compare exp err || fail=1
+
 Exit $fail
