@@ -753,6 +753,7 @@ all_tests =					\
   tests/id/uid.sh				\
   tests/id/zero.sh				\
   tests/id/smack.sh				\
+  tests/id/unmapped-groups.sh			\
   tests/install/basic-1.sh			\
   tests/install/create-leading.sh		\
   tests/install/d-slashdot.sh			\
