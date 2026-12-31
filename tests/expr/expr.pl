@@ -184,6 +184,29 @@ my @Tests =
      ['bignum-mul', "$big_p1 '*' $big", {OUT => $big_prod}],
      ['bignum-div', "$big_prod / $big", {OUT => $big_p1}],
 
+     # substr takes the rest of the string for a huge length.
+     ['substr-huge-1', "substr abc 1 $big", {OUT => 'abc'}],
+     ['substr-huge-2', "substr abc 3 $big", {OUT => 'c'}],
+     ['substr-huge-3', "substr abc 4 $big", {OUT => ''}, {EXIT => 1}],
+     ['substr-huge-4', "substr abc 1 -$big", {OUT => ''}, {EXIT => 1}],
+
+     # Only an optional '-' followed by digits is an integer.
+     ['int-plus-1', '+1 + 1', {ERR => "$prog: non-integer argument\n"},
+      {EXIT => 2}],
+     ['int-plus-2', '6 / +2', {ERR => "$prog: non-integer argument\n"},
+      {EXIT => 2}],
+     ['int-us-1', '1_0 + 5', {ERR => "$prog: non-integer argument\n"},
+      {EXIT => 2}],
+     ['int-plus-3', '+5 = 5', {OUT => '0'}, {EXIT => 1}],
+     ['int-us-2', '1_0 = 10', {OUT => '0'}, {EXIT => 1}],
+     ['int-zero', '-00 = 0', {OUT => '1'}],
+     ['int-plus-4', 'substr abcdef +2 3', {OUT => ''}, {EXIT => 1}],
+
+     # String equality is exact, even where collation ignores punctuation.
+     ['str-eq-1', '/srv/uploads/../.. = /srv/uploads', {OUT => '0'},
+      {EXIT => 1}],
+     ['str-eq-2', 'r.o.o.t = root', {OUT => '0'}, {EXIT => 1}],
+
 
      # Test syntax error messages
      ['se0', '9 9',
@@ -200,6 +223,20 @@ my @Tests =
       {ERR=>"$prog: syntax error: expecting ')' after '2'\n"}],
      ['se6', "'(' 2 a", {EXIT=>2},
       {ERR=>"$prog: syntax error: expecting ')' instead of 'a'\n"}],
+     # ')' is not a value.
+     ['se7', "')'", {EXIT=>2},
+      {ERR=>"$prog: syntax error: unexpected ')'\n"}],
+     ['se8', "length ')'", {EXIT=>2},
+      {ERR=>"$prog: syntax error: unexpected ')'\n"}],
+     ['se9', "'(' ')'", {EXIT=>2},
+      {ERR=>"$prog: syntax error: unexpected ')'\n"}],
+     ['se10', "1 + ')'", {EXIT=>2},
+      {ERR=>"$prog: syntax error: unexpected ')'\n"}],
+     ['se11', "a '|' ')'", {EXIT=>2},
+      {ERR=>"$prog: syntax error: unexpected ')'\n"}],
+     # unless quoted with '+'.
+     ['se12', "+ ')'", {OUT=>")"}],
+     ['se13', "'(' + ')' ')'", {OUT=>")"}],
     );
 
 # Append a newline to end of each expected 'OUT' string.
