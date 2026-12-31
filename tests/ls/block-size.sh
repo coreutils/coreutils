@@ -233,4 +233,12 @@ if test $suitable = 1; then
   compare exp out || fail=1
 fi
 
+# A leading "'" only enables digit grouping, which is a no-op in C.
+head -c 123456 /dev/zero > round/big || framework_failure_
+LC_ALL=C ls -og --time-style=+ --block-size="'1" round/big > out || fail=1
+echo '-rw-r--r-- 1 123456  round/big' > exp || framework_failure_
+sed 's/^-[^ ]*/-rw-r--r--/' out > out2 || framework_failure_
+compare exp out2 || fail=1
+returns_ 2 ls --block-size="'" round 2>/dev/null || fail=1
+
 Exit $fail

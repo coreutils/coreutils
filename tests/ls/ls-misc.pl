@@ -350,6 +350,13 @@ my @Tests =
       {EXIT => 2},
      ],
 
+     # -r is ignored when sorting is disabled.
+     (map { ["sort-none-reverse-$_->[0]", "-1 $_->[1] b a c",
+             {OUT => "b\na\nc\n"},
+             {PRE => sub { mk_file qw(b a c) }},
+             {POST => sub { unlink qw(b a c) }},
+            ] } (['U', '-U -r'], ['none', '-r --sort=none'], ['f', '-f -r'])),
+
      # Negative, non-numeric and fractional --tabsize values are invalid.
      (map { ["tabsize-invalid-$_", "--tabsize=$_",
              {ERR => "$prog: invalid tab size: '$_'\n"},
