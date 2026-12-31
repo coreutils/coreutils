@@ -173,6 +173,8 @@ sparse_copy (int src_fd, int dest_fd, char **abuf, idx_t buf_size,
 
             if (errno == EINTR)
               n_copied = 0;
+            else if (copy_file_range_write_error (errno))
+              goto write_failed;
             else
               {
                 error (0, errno, _("error copying %s to %s"),
@@ -244,11 +246,7 @@ sparse_copy (int src_fd, int dest_fd, char **abuf, idx_t buf_size,
               if (!prev_hole || (transition && last_chunk))
                 {
                   if (full_write (dest_fd, pbuf, psize) != psize)
-                    {
-                      error (0, errno, _("error writing %s"),
-                             quoteaf (dst_name));
-                      return -1;
-                    }
+                    goto write_failed;
                   psize = !prev_hole && transition ? csize : 0;
                 }
             }
@@ -274,6 +272,10 @@ sparse_copy (int src_fd, int dest_fd, char **abuf, idx_t buf_size,
   if (hole_size)
     *hole_size = make_hole ? psize : 0;
   return total_n_read;
+
+ write_failed:
+  error (0, errno, _("error writing %s"), quoteaf (dst_name));
+  return -1;
 }
 
 /* Write to FD.  Write data consisting of N_BYTES' worth of '\0's.

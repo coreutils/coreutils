@@ -88,6 +88,14 @@
 static inline bool
 ignorable_traversal_errno (int errnum) { return errnum == ENOENT; }
 
+/* Return true if a copy_file_range failure with ERRNUM indicates a
+   write error.  Handle EFBIG separately as it can be spurious at EOF.  */
+static inline bool
+copy_file_range_write_error (int errnum)
+{
+  return errnum == ENOSPC || errnum == EDQUOT || errnum == EROFS;
+}
+
 #include <stdlib.h>
 #include "version.h"
 

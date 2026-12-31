@@ -200,6 +200,7 @@ all_tests =					\
   tests/cp/link-heap.sh				\
   tests/cp/no-ctx.sh				\
   tests/misc/tty-eof.pl				\
+  tests/misc/copy-file-range.sh			\
   tests/misc/io-errors.sh			\
   tests/misc/read-errors.sh			\
   tests/misc/responsive.sh			\

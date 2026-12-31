@@ -552,6 +552,8 @@ copy_cat (void)
             || errno == EBADF || errno == EXDEV || errno == ETXTBSY
             || errno == EPERM || errno == EFBIG)
           return 0;
+        if (copy_file_range_write_error (errno))
+          write_error ();
         error (0, errno, "%s", quotef (infile));
         return -1;
       }

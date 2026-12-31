@@ -4,6 +4,11 @@ GNU coreutils NEWS                                    -*- outline -*-
 
 ** Bug fixes
 
+  'cat' now stops immediately when copy_file_range reports a write error
+  such as a full file system.  Previously it blamed the input file and
+  continued with subsequent files.
+  [bug introduced in coreutils-9.1]
+
   'cat' no longer uses splice() to copy data from a pipe to a regular file.
   This could lose data when concurrent writers shared the file offset.
   [bug introduced in coreutils-9.11]
