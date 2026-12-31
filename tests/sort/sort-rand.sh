@@ -49,4 +49,22 @@ if (locale --version) > /dev/null 2>&1; then
     { fail=1; echo "not a permutation with LC_ALL=$locale" 1>&2; }
 fi
 
+# Keys that compare equal under -f, -d or -i must hash equal with -R,
+# so that -u keeps only one of them.
+printf 'Alice ticket-1\nalice ticket-2\nXena ticket-3\n' > in-f ||
+  framework_failure_
+test $(sort -Rfu -k1,1 in-f | wc -l) = 2 || fail=1
+printf 'Alice\nalice\nXena\n a\na\nb.\nb\n' > in-d || framework_failure_
+test $(sort -Rdu in-d | wc -l) = 6 || fail=1
+
+# Keys that differ only in length must remain distinct.
+for opt_noise in f d. i$(printf '\001'); do
+  opt=${opt_noise%"${opt_noise#?}"}
+  noise=${opt_noise#?}
+  for k in a aa aaa aaaa ab abb XZ XZZ; do
+    printf '%s%s\n' $k "$noise"
+  done > in-len || framework_failure_
+  test $(sort -R${opt}u in-len | wc -l) = 8 || fail=1
+done
+
 Exit $fail
