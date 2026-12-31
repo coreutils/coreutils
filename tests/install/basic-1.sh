@@ -215,4 +215,71 @@ if test -z "$GID_T_MIN"; then
   returns_ 1 test -f testdir/file1 || fail=1
 fi
 
+# -d -v reports every directory it creates, including missing parents.
+mkdir vd || framework_failure_
+ginstall -d -v vd vd/a/b vx p/./q r//s >out 2>&1 || fail=1
+compare - out <<\EOF || fail=1
+ginstall: creating directory 'vd/a'
+ginstall: creating directory 'vd/a/b'
+ginstall: creating directory 'vx'
+ginstall: creating directory 'p'
+ginstall: creating directory 'p/./q'
+ginstall: creating directory 'r'
+ginstall: creating directory 'r//s'
+EOF
+
+# --target-directory is rejected with --directory.
+echo 'ginstall: target directory not allowed when installing a directory' \
+  > exp || framework_failure_
+for opts in '-d -t vd' '-t vd -d' '-dt vd' '--directory --target-directory=vd'
+do
+  returns_ 1 ginstall $opts td-new 2>err || fail=1
+  head -n1 err > err1 || framework_failure_
+  compare exp err1 || fail=1
+  test -e td-new && fail=1
+  test -e vd/td-new && fail=1
+done
+
+# A destination symlink to the source is replaced, leaving the source intact.
+for opts in '' -C -b; do
+  rm -f src e e~ && echo data > src && ln -s src e || framework_failure_
+  ginstall -m644 $opts src e || fail=1
+  test -h e && fail=1
+  test "$(cat e)" = data || fail=1
+  test "$(cat src)" = data || fail=1
+  test "$opts" = -b && { test -h e~ || fail=1; }
+done
+# ... but installing through such a symlink onto the source is refused.
+rm -f e && ln -s src e || framework_failure_
+echo "ginstall: 'e' and 'src' are the same file" > exp || framework_failure_
+returns_ 1 ginstall e src 2>err || fail=1
+compare exp err || fail=1
+test "$(cat src)" = data || fail=1
+
+# A backed up destination is not reported as removed.
+mkdir vb || framework_failure_
+for opts in '-b src dest' '--backup=numbered src dest' '-b -t vb src' \
+            '--backup=none src dest'; do
+  echo old > dest && echo old > vb/src || framework_failure_
+  ginstall -v $opts > out || fail=1
+  case $opts in
+    -b\ -t*) echo "'src' -> 'vb/src' (backup: 'vb/src~')" ;;
+    -b*) echo "'src' -> 'dest' (backup: 'dest~')" ;;
+    *numbered*) echo "'src' -> 'dest' (backup: 'dest.~1~')" ;;
+    *) printf "removed 'dest'\n'src' -> 'dest'\n" ;;
+  esac > exp
+  compare exp out || fail=1
+done
+
+# More than one target directory is rejected, even if it is the same one.
+mkdir mt1 mt2 || framework_failure_
+echo 'ginstall: multiple target directories specified' > exp ||
+  framework_failure_
+for opts in '-t mt1 -t mt2' '-t mt1 -t mt1' '--target-directory=mt1 -t mt2' \
+            '-t missing -t mt2' '-T -t mt1 -t mt2'; do
+  returns_ 1 ginstall $opts src 2>err || fail=1
+  compare exp err || fail=1
+  test -e mt1/src || test -e mt2/src && fail=1
+done
+
 Exit $fail
