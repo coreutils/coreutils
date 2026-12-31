@@ -107,4 +107,18 @@ test "$(ls -C -c -t f g)" = 'f  g' || \
     esac
   }
 
+# -R --from changes each matching entry; with -H, a symlink in the tree
+# is changed through, so --from is checked against its referent.
+rm -rf d t || framework_failure_
+mkdir d && touch d/f t && ln -s ../t d/link || framework_failure_
+for opt in '' -H; do
+  chgrp -h $g1 d d/f d/link t || framework_failure_
+  chgrp -R $opt --from=:$g1 $g2 d || fail=1
+  test $(stat --p=%g: d d/f) = "$g2:$g2:" || fail=1
+  case $opt in
+    -H) test $(stat --p=%g: d/link t) = "$g1:$g2:" || fail=1 ;;
+    *) test $(stat --p=%g: d/link t) = "$g2:$g1:" || fail=1 ;;
+  esac
+done
+
 Exit $fail
