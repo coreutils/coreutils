@@ -47,4 +47,13 @@ echo x > exp && cp exp file || framework_failure_
 returns_ 1 truncate -s+"$OFF_T_MAX" file 2>&- || fail=1
 compare exp file || fail=1
 
+# A reference file without a size is diagnosed, leaving the file unchanged.
+if python3 -c "import os, stat; os.mknod('sock', stat.S_IFSOCK | 0o600)" \
+     2>/dev/null &&
+   test -S sock; then
+  returns_ 1 truncate -r sock file 2>err || fail=1
+  compare exp file || fail=1
+  grep "^truncate: cannot get the size of 'sock': " err || fail=1
+fi
+
 Exit $fail
