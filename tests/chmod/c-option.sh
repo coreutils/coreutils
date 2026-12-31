@@ -56,4 +56,18 @@ if chmod -h 1755 link 2>/dev/null; then
   compare /dev/null err || fail=1
 fi
 
+# A write error on stdout is reported once, and all modes are still changed.
+if test -w /dev/full && test -c /dev/full; then
+  touch w1 w2 || framework_failure_
+  for opt in -v -c; do
+    chmod 600 w1 w2 || framework_failure_
+    returns_ 1 chmod $opt 755 w1 missing w2 >/dev/full 2>err || fail=1
+    sed 's/: [^:]*$//' err > out || framework_failure_
+    printf '%s\n' "chmod: cannot access 'missing'" "chmod: write error" \
+      > exp || framework_failure_
+    compare exp out || fail=1
+    test "$(stat -c %a w1 w2)" = "$(printf '755\n755')" || fail=1
+  done
+fi
+
 Exit $fail

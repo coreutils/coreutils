@@ -52,4 +52,17 @@ EOF
   compare exp err || fail=1
 fi
 
+# A file below the -R operand that cannot be changed is reported
+# with the real error, here following a link to a file we do not own.
+if test "$(id -u)" != 0 && test "$(stat -c %u /etc/passwd)" = 0; then
+  mkdir tree && ln -s /etc/passwd tree/link || framework_failure_
+  echo "chmod: changing permissions of 'tree/link': $EPERM" > exp ||
+    framework_failure_
+  returns_ 1 chmod -R -L u+r tree 2> err || fail=1
+  compare exp err || fail=1
+  returns_ 1 chmod -v -R -L u+r tree > out 2> err || fail=1
+  compare exp err || fail=1
+  grep "^failed to change mode of 'tree/link' from " out || fail=1
+fi
+
 Exit $fail
