@@ -314,6 +314,9 @@ if ($mb_locale ne 'C')
     my @Locale_Tests =
     (
       ['w1-mb', '-w1',  {IN => $trouble_with_w1}, {OUT => $trouble_with_w1},
+        {ENV => "LC_ALL=$mb_locale"}],
+      # Likewise for -s.  https://bugs.debian.org/1017482
+      ['s1-mb', '-s1',  {IN => $trouble_with_w1}, {OUT => "à\n"},
         {ENV => "LC_ALL=$mb_locale"}]
     );
     push @Tests, @Locale_Tests;
