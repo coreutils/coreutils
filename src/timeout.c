@@ -96,6 +96,7 @@ static bool foreground;      /* whether to use another program group.  */
 static bool preserve_status; /* whether to use a timeout status or not.  */
 static enum { V_quiet, V_normal, V_verbose } verbosity = V_normal;
 static char const *command;
+static char const *quoted_command;
 
 static struct option const long_options[] =
 {
@@ -284,7 +285,7 @@ cleanup (int sig)
           if (sig == 0 || sig2str (sig, signame) != 0)
             snprintf (signame, sizeof signame, "%d", sig);
           error (0, 0, _("sending signal %s to command %s"),
-                 signame, quote (command));
+                 signame, quoted_command);
         }
       send_sig (monitored_pid, sig);
 
@@ -644,6 +645,11 @@ main (int argc, char **argv)
 
   argv += optind;
   command = argv[0];
+
+  /* Quote before fork so that allocation failure cannot prevent cleanup
+     from signaling the command.  Keep the result in its own buffer.  */
+  if (verbosity == V_verbose)
+    quoted_command = quotearg_alloc (command, -1, &quote_quoting_options);
 
   /* Ensure we're in our own group so all subprocesses can be killed.
      Note we don't just put the child in a separate group as
