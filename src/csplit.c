@@ -31,6 +31,7 @@
 #include "fcntl--.h"
 #include "fd-reopen.h"
 #include "quote.h"
+#include "quote-noalloc.h"
 #include "safe-read.h"
 #include "term-sig.h"
 #include "xdectoint.h"
@@ -164,6 +165,9 @@ static bool suppress_count;
 /* If true, remove output files on error. */
 static bool volatile remove_files = true;
 
+/* True once all output files have been successfully produced.  */
+static bool split_succeeded;
+
 /* If true, remove all output files which have a zero length. */
 static bool elide_empty_files;
 
@@ -202,33 +206,14 @@ static struct option const longopts[] =
   {NULL, 0, NULL, 0}
 };
 
-/* Optionally remove files created so far; then exit.
-   Called when an error detected. */
-
-static void
-cleanup (void)
-{
-  sigset_t oldset;
-
-  close_output_file ();
-
-  sigprocmask (SIG_BLOCK, &caught_signals, &oldset);
-  delete_all_files (false);
-  sigprocmask (SIG_SETMASK, &oldset, NULL);
-}
+/* Keep the output files on normal exit.  Leave signal cleanup enabled
+   in case closing standard output raises SIGPIPE.  */
 
 static _Noreturn void
-cleanup_fatal (void)
+exit_success (void)
 {
-  cleanup ();
-  exit (EXIT_FAILURE);
-}
-
-extern void
-xalloc_die (void)
-{
-  error (0, 0, "%s", _("memory exhausted"));
-  cleanup_fatal ();
+  split_succeeded = true;
+  exit (EXIT_SUCCESS);
 }
 
 static void
@@ -268,10 +253,7 @@ read_input (char *dest, idx_t max_n_bytes)
     have_read_eof = true;
 
   if (bytes_read < 0)
-    {
-      error (0, errno, _("read error"));
-      cleanup_fatal ();
-    }
+    error (EXIT_FAILURE, errno, _("read error"));
 
   return bytes_read;
 }
@@ -640,11 +622,8 @@ write_to_file (intmax_t last_line, bool ignore, int argnum)
   first_line = get_first_line_in_buffer ();
 
   if (! first_line || first_line > last_line)
-    {
-      error (0, 0, _("%s: line number out of range"),
-             quote (global_argv[argnum]));
-      cleanup_fatal ();
-    }
+    error (EXIT_FAILURE, 0, _("%s: line number out of range"),
+           quote (global_argv[argnum]));
 
   lines = last_line - first_line;
 
@@ -652,11 +631,8 @@ write_to_file (intmax_t last_line, bool ignore, int argnum)
     {
       line = remove_line ();
       if (line == NULL)
-        {
-          error (0, 0, _("%s: line number out of range"),
-                 quote (global_argv[argnum]));
-          cleanup_fatal ();
-        }
+        error (EXIT_FAILURE, 0, _("%s: line number out of range"),
+               quote (global_argv[argnum]));
       if (!ignore)
         save_line_to_file (line);
     }
@@ -688,7 +664,7 @@ handle_line_error (const struct control *p, intmax_t repetition)
   else
     fprintf (stderr, "\n");
 
-  cleanup_fatal ();
+  exit (EXIT_FAILURE);
 }
 
 /* Determine the line number that marks the end of this file,
@@ -748,7 +724,7 @@ regexp_error (struct control *p, intmax_t repetition, bool ignore)
       dump_rest_of_file ();
       close_output_file ();
     }
-  cleanup_fatal ();
+  exit (EXIT_FAILURE);
 }
 
 /* Read the input until a line matches the regexp in P, outputting
@@ -784,7 +760,7 @@ process_regexp (struct control *p, intmax_t repetition)
                       dump_rest_of_file ();
                       close_output_file ();
                     }
-                  exit (EXIT_SUCCESS);
+                  exit_success ();
                 }
               else
                 regexp_error (p, repetition, ignore);
@@ -795,10 +771,7 @@ process_regexp (struct control *p, intmax_t repetition)
           ret = re_search (&p->re_compiled, line->str, line_len,
                            0, line_len, NULL);
           if (ret == -2)
-            {
-              error (0, 0, _("error in regular expression search"));
-              cleanup_fatal ();
-            }
+            error (EXIT_FAILURE, 0, _("error in regular expression search"));
           if (ret == -1)
             {
               line = remove_line ();
@@ -824,7 +797,7 @@ process_regexp (struct control *p, intmax_t repetition)
                       dump_rest_of_file ();
                       close_output_file ();
                     }
-                  exit (EXIT_SUCCESS);
+                  exit_success ();
                 }
               else
                 regexp_error (p, repetition, ignore);
@@ -835,10 +808,7 @@ process_regexp (struct control *p, intmax_t repetition)
           ret = re_search (&p->re_compiled, line->str, line_len,
                            0, line_len, NULL);
           if (ret == -2)
-            {
-              error (0, 0, _("error in regular expression search"));
-              cleanup_fatal ();
-            }
+            error (EXIT_FAILURE, 0, _("error in regular expression search"));
           if (ret != -1)
             break;
         }
@@ -960,16 +930,10 @@ create_output_file (void)
     }
 
   if (overwrites_input)
-    {
-      error (0, 0, _("%s would overwrite input; aborting"),
-             quoteaf (output_filename));
-      cleanup_fatal ();
-    }
+    error (EXIT_FAILURE, 0, _("%s would overwrite input; aborting"),
+           quoteaf (output_filename));
   if (! fopen_ok)
-    {
-      error (0, fopen_errno, "%s", quotef (output_filename));
-      cleanup_fatal ();
-    }
+    error (EXIT_FAILURE, fopen_errno, "%s", quotef (output_filename));
   bytes_written = 0;
 }
 
@@ -986,55 +950,74 @@ delete_all_files (bool in_signal_handler)
     {
       char const *name = make_filename (i);
       if (unlink (name) != 0 && errno != ENOENT && !in_signal_handler)
-        error (0, errno, "%s", quotef (name));
+        error (0, errno, "%s", quotef_noalloc (name));
     }
 
   files_created = 0;
 }
 
-/* Close the current output file and print the count
-   of characters in this file. */
+/* Close the current output file and print its byte count.
+   Return false on write error, leaving the caller to handle failure.  */
+
+static bool
+finish_output_file (void)
+{
+  FILE *fp = output_stream;
+  output_stream = NULL;
+  bool write_failed = ferror (fp);
+  if (fclose (fp) != 0 || write_failed)
+    {
+      if (write_failed)
+        error (0, 0, _("write error for %s"),
+               quoteaf_noalloc (output_filename));
+      else
+        error (0, errno, "%s", quotef_noalloc (output_filename));
+      return false;
+    }
+
+  if (bytes_written == 0 && elide_empty_files)
+    {
+      /* Remove the output file in a critical section, to avoid races.  */
+      sigset_t oldset;
+      sigprocmask (SIG_BLOCK, &caught_signals, &oldset);
+      bool unlink_ok = unlink (output_filename) == 0;
+      int unlink_errno = errno;
+      files_created--;
+      sigprocmask (SIG_SETMASK, &oldset, NULL);
+
+      if (! unlink_ok && unlink_errno != ENOENT)
+        error (0, unlink_errno, "%s", quotef_noalloc (output_filename));
+    }
+  else if (!suppress_count)
+    fprintf (stdout, "%jd\n", bytes_written);
+  return true;
+}
 
 static void
 close_output_file (void)
 {
-  if (output_stream)
+  if (!finish_output_file ())
+    exit (EXIT_FAILURE);
+}
+
+/* Clean up even if a library function such as xalloc_die exits.
+   Finish any open file before closing stdout to report its byte count.  */
+
+static void
+exit_cleanup (void)
+{
+  if (!split_succeeded && files_created)
     {
-      if (ferror (output_stream))
-        {
-          error (0, 0, _("write error for %s"), quoteaf (output_filename));
-          output_stream = NULL;
-          cleanup_fatal ();
-        }
-      if (fclose (output_stream) != 0)
-        {
-          error (0, errno, "%s", quotef (output_filename));
-          output_stream = NULL;
-          cleanup_fatal ();
-        }
-      if (bytes_written == 0 && elide_empty_files)
-        {
-          sigset_t oldset;
-          bool unlink_ok;
-          int unlink_errno;
+      if (output_stream)
+        finish_output_file ();
 
-          /* Remove the output file in a critical section, to avoid races.  */
-          sigprocmask (SIG_BLOCK, &caught_signals, &oldset);
-          unlink_ok = (unlink (output_filename) == 0);
-          unlink_errno = errno;
-          files_created--;
-          sigprocmask (SIG_SETMASK, &oldset, NULL);
-
-          if (! unlink_ok && unlink_errno != ENOENT)
-            error (0, unlink_errno, "%s", quotef (output_filename));
-        }
-      else
-        {
-          if (!suppress_count)
-            fprintf (stdout, "%jd\n", bytes_written);
-        }
-      output_stream = NULL;
+      sigset_t oldset;
+      sigprocmask (SIG_BLOCK, &caught_signals, &oldset);
+      delete_all_files (false);
+      sigprocmask (SIG_SETMASK, &oldset, NULL);
     }
+
+  close_stdout ();
 }
 
 /* Save line LINE to the output file and
@@ -1046,9 +1029,11 @@ save_line_to_file (const struct cstring *line)
   idx_t l = fwrite (line->str, sizeof (char), line->len, output_stream);
   if (l != line->len)
     {
-      error (0, errno, _("write error for %s"), quoteaf (output_filename));
+      int e = errno;
+      fclose (output_stream);
       output_stream = NULL;
-      cleanup_fatal ();
+      error (0, e, _("write error for %s"), quoteaf_noalloc (output_filename));
+      exit (EXIT_FAILURE);
     }
   bytes_written += line->len;
 }
@@ -1153,10 +1138,8 @@ extract_regexp (int argnum, bool ignore, char const *str)
     RE_SYNTAX_POSIX_BASIC & ~RE_CONTEXT_INVALID_DUP & ~RE_NO_EMPTY_RANGES;
   err = re_compile_pattern (str + 1, len, &p->re_compiled);
   if (err)
-    {
-      error (0, 0, _("%s: invalid regular expression: %s"), quote (str), err);
-      cleanup_fatal ();
-    }
+    error (EXIT_FAILURE, 0, _("%s: invalid regular expression: %s"),
+           quote (str), err);
 
   if (closing_delim[1])
     check_for_offset (p, str, closing_delim + 1);
@@ -1339,7 +1322,7 @@ main (int argc, char **argv)
   bindtextdomain (PACKAGE, LOCALEDIR);
   textdomain (PACKAGE);
 
-  atexit (close_stdout);
+  atexit (exit_cleanup);
 
   global_argv = argv;
 
@@ -1436,12 +1419,9 @@ main (int argc, char **argv)
   split_file ();
 
   if (close (STDIN_FILENO) != 0)
-    {
-      error (0, errno, _("read error"));
-      cleanup_fatal ();
-    }
+    error (EXIT_FAILURE, errno, _("read error"));
 
-  return EXIT_SUCCESS;
+  exit_success ();
 }
 
 void

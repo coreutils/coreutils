@@ -13,6 +13,11 @@ GNU coreutils NEWS                                    -*- outline -*-
   This could lose data when concurrent writers shared the file offset.
   [bug introduced in coreutils-9.11]
 
+  'env', 'ls', and 'sort', when configured with --enable-single-binary,
+  now exit with the correct status on memory exhaustion.
+  Previously they could exit with status 1 if 'csplit' was in the same binary.
+  [bug introduced with multi-call binary support in coreutils-8.23]
+
   'sleep --' no longer exits immediately with success.
   Instead the missing operand is diagnosed.
   [bug introduced in sh-utils-2.0a]
