@@ -90,7 +90,7 @@ my $rmdir2 = {POST => sub {rmdir 'd/e' or die "d/e: $!\n";
 my $target = {PRE => sub {
                 mkdir 'd',0755 or die "d: $!\n";
                 symlink '.', 'd/X' or die "d/X: $!\n";
-                push_ls_colors('ln=target')
+                push_ls_colors('ln=target:ex=0:or=0')
               }};
 my $target2 = {POST => sub {unlink 'd/X' or die "d/X: $!\n";
                             rmdir 'd' or die "d: $!\n";
