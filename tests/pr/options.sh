@@ -64,6 +64,21 @@ for n in -n$INT_MAX -n:$INT_MAX; do
   compare exp err || fail=1
 done
 
+# Ensure -N near INT_MAX does not wrap the line number negative
+printf 'a\nb\n' >in || framework_failure_
+returns_ 1 pr -N$INT_MAX -nX12 -t in >out 2>err || fail=1
+printf '%12dX%s\n' "$INT_MAX" a >exp || framework_failure_
+compare exp out || fail=1
+printf '%s\n' "pr: integer overflow" >exp || framework_failure_
+compare exp err || fail=1
+
+# A single line at INT_MAX is still numbered successfully
+printf 'a\n' >in || framework_failure_
+returns_ 0 pr -N$INT_MAX -nX12 -t in >out 2>err || fail=1
+printf '%12dX%s\n' "$INT_MAX" a >exp || framework_failure_
+compare exp out || fail=1
+compare /dev/null err || fail=1
+
 # Ensure we exit gracefully upon internal overflow limits
 # Tag as expensive as it uses little mem, but about 10s on a 2020 class machine.
 if { test "$RUN_VERY_EXPENSIVE_TESTS" = yes ||
