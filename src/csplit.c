@@ -915,17 +915,15 @@ create_output_file (void)
               fd = -1;
               errno = err;
             }
+          else
+            /* Include this output in cleanup even if fdopen fails.  */
+            files_created = nfiles + 1;
         }
       output_stream = 0 <= fd ? fdopen (fd, "w") : NULL;
-      if (0 <= fd && !output_stream)
-        {
-          int e = errno;
-          close (fd);
-          errno = e;
-        }
       fopen_ok = (output_stream != NULL);
       fopen_errno = errno;
-      files_created = nfiles + fopen_ok;
+      if (0 <= fd && !fopen_ok)
+        close (fd);
       sigprocmask (SIG_SETMASK, &oldset, NULL);
     }
 
