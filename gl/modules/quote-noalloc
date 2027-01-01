@@ -1,0 +1,23 @@
+Description:
+Quote file names for diagnostics without allocating memory.
+
+Files:
+lib/quote-noalloc.c
+lib/quote-noalloc.h
+
+Depends-on:
+quotearg
+
+configure.ac:
+
+Makefile.am:
+lib_SOURCES += quote-noalloc.c quote-noalloc.h
+
+Include:
+"quote-noalloc.h"
+
+License:
+LGPLv2+
+
+Maintainer:
+all

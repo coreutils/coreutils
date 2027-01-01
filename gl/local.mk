@@ -32,6 +32,8 @@ gl/lib/heap.c \
 gl/lib/heap.h \
 gl/lib/mbbuf.c \
 gl/lib/mbbuf.h \
+gl/lib/quote-noalloc.c \
+gl/lib/quote-noalloc.h \
 gl/lib/rand-isaac.c \
 gl/lib/rand-isaac.h \
 gl/lib/randint.c \
@@ -70,6 +72,7 @@ gl/modules/fd-reopen \
 gl/modules/heap \
 gl/modules/link-tests.diff \
 gl/modules/mbbuf \
+gl/modules/quote-noalloc \
 gl/modules/randint \
 gl/modules/randperm \
 gl/modules/randread \
