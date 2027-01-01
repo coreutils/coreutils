@@ -969,7 +969,7 @@ write_error (void)
   fflush (stdout);    /* Last attempt to write any buffered data.  */
   fpurge (stdout);    /* Ensure nothing buffered that might induce an error. */
   clearerr (stdout);  /* Avoid extraneous diagnostic from close_stdout.  */
-  error (EXIT_FAILURE, saved_errno, _("write error"));
+  error (exit_failure, saved_errno, _("write error"));
 }
 
 /* Like stpncpy, but do ensure that the result is NUL-terminated,
