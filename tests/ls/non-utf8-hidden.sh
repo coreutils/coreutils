@@ -2,7 +2,7 @@
 # Test that files starting with a dot are treated as hidden
 # even with invalid UTF-8
 
-# Copyright 2026 Free Software Foundation, Inc.
+# Copyright 2026-2027 Free Software Foundation, Inc.
 
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

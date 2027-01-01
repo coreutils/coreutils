@@ -2,7 +2,7 @@
 # Ensure names with invalid multi-byte characters output without quoting
 # are given a sensible width for column layout and --sort=width.
 
-# Copyright (C) 2026 Free Software Foundation, Inc.
+# Copyright (C) 2026-2027 Free Software Foundation, Inc.
 
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

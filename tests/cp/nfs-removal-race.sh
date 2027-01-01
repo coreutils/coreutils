@@ -15,7 +15,7 @@
 # Note: glibc 2.33+ removed __xstat, so we intercept both __xstat (old glibc)
 # and stat (new glibc) to support all systems.
 
-# Copyright (C) 2012-2026 Free Software Foundation, Inc.
+# Copyright (C) 2012-2027 Free Software Foundation, Inc.
 
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

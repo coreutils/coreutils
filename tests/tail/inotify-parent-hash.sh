@@ -2,7 +2,7 @@
 # Exercise Follow_name directory-event lookup keyed by (parent_wd, basename).
 # Covers several names in one directory and the same basename in two dirs.
 
-# Copyright (C) 2026 Free Software Foundation, Inc.
+# Copyright (C) 2026-2027 Free Software Foundation, Inc.
 
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

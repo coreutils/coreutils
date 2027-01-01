@@ -2,7 +2,7 @@
 # ensure chown and chgrp say "cannot access" for a missing operand,
 # and "cannot dereference" only for a dangling symlink
 
-# Copyright (C) 2026 Free Software Foundation, Inc.
+# Copyright (C) 2026-2027 Free Software Foundation, Inc.
 
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

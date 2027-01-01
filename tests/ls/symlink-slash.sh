@@ -2,7 +2,7 @@
 # Do dereference a symlink arg if its name is written with a trailing
 # slash, or with a trailing '/.' (both denote the directory itself).
 
-# Copyright (C) 1999-2026 Free Software Foundation, Inc.
+# Copyright (C) 1999-2027 Free Software Foundation, Inc.
 
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

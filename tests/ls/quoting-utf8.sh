@@ -1,7 +1,7 @@
 #!/bin/sh
 # Ensure --quoting-style=locale/clocale uses Unicode quotes in UTF-8 locales
 
-# Copyright (C) 2026 Free Software Foundation, Inc.
+# Copyright (C) 2026-2027 Free Software Foundation, Inc.
 
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

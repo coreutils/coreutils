@@ -4,7 +4,7 @@
 # Requires root access to do chattr +i, as well as a file system
 # that supports the immutable attribute (e.g., ext2/3/4, xfs, btrfs).
 
-# Copyright (C) 2026 Free Software Foundation, Inc.
+# Copyright (C) 2026-2027 Free Software Foundation, Inc.
 
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

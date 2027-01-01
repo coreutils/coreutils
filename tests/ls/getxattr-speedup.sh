@@ -2,7 +2,7 @@
 # Show that we've eliminated most of ls' failing xattr syscalls,
 # regardless of how many files are in a directory we list.
 
-# Copyright (C) 2012-2026 Free Software Foundation, Inc.
+# Copyright (C) 2012-2027 Free Software Foundation, Inc.
 
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

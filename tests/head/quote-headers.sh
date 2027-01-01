@@ -2,7 +2,7 @@
 # Ensure head quotes file names appropriately in headers
 # Before coreutils 9.12 'head ...' would not quote problematic file names.
 
-# Copyright (C) 2026 Free Software Foundation, Inc.
+# Copyright (C) 2026-2027 Free Software Foundation, Inc.
 
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

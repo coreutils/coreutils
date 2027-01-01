@@ -1,7 +1,7 @@
 #!/bin/sh
 # Make sure that 'head -n 0' and 'head -c 0' opens files for reading.
 
-# Copyright (C) 2026 Free Software Foundation, Inc.
+# Copyright (C) 2026-2027 Free Software Foundation, Inc.
 
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
