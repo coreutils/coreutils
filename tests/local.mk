@@ -379,6 +379,7 @@ all_tests =					\
   tests/comm/dash-dash.sh			\
   tests/csplit/csplit.sh			\
   tests/csplit/csplit-1000.sh			\
+  tests/csplit/csplit-dir-swap.sh		\
   tests/csplit/csplit-heap.sh			\
   tests/csplit/csplit-io-err.sh			\
   tests/csplit/guard-input.sh			\

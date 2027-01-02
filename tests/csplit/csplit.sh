@@ -78,6 +78,13 @@ compare 'xx   000' experr || fail=1
 compare 'xx 0x001' in || fail=1
 rm -f in out exp err experr xx*
 
+# The %% contributes one byte to the directory name.  The first %.0d
+# contributes none, so the next slash must not start an absolute name.
+mkdir -p parts%/sub parts%/1/sub || framework_failure_
+seq 2 > in || framework_failure_
+csplit -s -f parts -b '%%/%.0d/sub/xx' in 2 || fail=1
+cat parts%/sub/xx parts%/1/sub/xx | compare - in || fail=1
+
 # make sure 'csplit FILE 0' fails.
 echo > in
 csplit in 0 > out 2> err && fail=1
